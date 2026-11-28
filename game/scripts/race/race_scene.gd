@@ -305,6 +305,7 @@ func _show_results() -> void:
 	else:
 		panel.add_line("Bestzeit: %s" % Save.format_time(Save.best_time(def.id)), 28, Color(0.8, 0.85, 0.9))
 	var menu := panel.add_menu()
+	menu.lock_time = 1.5
 	menu.add_item("again", "Nochmal fliegen")
 	menu.add_item("meadow", "Zur Drachenwiese")
 	menu.chosen.connect(_on_menu)

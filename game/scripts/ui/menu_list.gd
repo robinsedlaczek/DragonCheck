@@ -12,6 +12,8 @@ const SELECTED := Color(1.0, 0.82, 0.25)
 
 var font_size := 34
 var index := 0
+## Solange > 0, werden Eingaben ignoriert (Schutz vor versehentlichem Bestaetigen).
+var lock_time := 0.0
 
 var _ids: Array[String] = []
 var _labels: Array[Label] = []
@@ -21,6 +23,10 @@ var _adjustable: Array[bool] = []
 
 func _init() -> void:
 	add_theme_constant_override("separation", 10)
+
+
+func _process(delta: float) -> void:
+	lock_time = maxf(lock_time - delta, 0.0)
 
 
 func add_item(id: String, text: String, adjustable: bool = false) -> void:
@@ -78,7 +84,7 @@ func current_id() -> String:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not is_visible_in_tree() or _labels.is_empty():
+	if not is_visible_in_tree() or _labels.is_empty() or lock_time > 0.0:
 		return
 	if event.is_action_pressed("ui_down"):
 		_move(1)

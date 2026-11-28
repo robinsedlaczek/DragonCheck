@@ -28,7 +28,7 @@ func _ready() -> void:
 
 func boot(host: Node) -> void:
 	_host = host
-	vr_active = VrRig.try_start(host.get_viewport())
+	vr_active = VrRig.try_start(host)
 	if opts.has("players") and int(opts["players"]) == 2 and not vr_active:
 		mode = Mode.TWO_PLAYER
 	if opts.has("p1"):
@@ -98,7 +98,7 @@ func _take_shots() -> void:
 		var img := get_viewport().get_texture().get_image()
 		var file := path if count == 1 else path.replace(".png", "_%d.png" % i)
 		img.save_png(file)
-		print("Bildschirmfoto: ", file)
+		print("Bildschirmfoto: ", file, "  (", Engine.get_frames_per_second(), " Bilder/s)")
 		if i < count - 1:
 			await get_tree().create_timer(float(opts.get("shot-interval", "5")), true, false, true).timeout
 	quit()

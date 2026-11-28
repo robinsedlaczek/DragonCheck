@@ -93,7 +93,7 @@ func _place_on_track(s: float, lateral: Vector2) -> void:
 
 
 func _process(delta: float) -> void:
-	var dt := minf(delta, 0.05)
+	var dt := minf(delta, 0.05 * maxf(Engine.time_scale, 1.0))
 	if not active:
 		visual.flap_rate = 1.5
 		visual.flap_amp = 0.85

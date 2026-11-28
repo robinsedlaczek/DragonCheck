@@ -94,7 +94,12 @@ func steer(player: int) -> Vector2:
 		Kind.KEYS_B:
 			v = _keys_b_steer()
 		Kind.XR:
+			# VR-Controller; ein zusaetzlich angeschlossenes Gamepad funktioniert ebenfalls.
 			v = xr_state.get("steer", Vector2.ZERO)
+			for pad in Input.get_connected_joypads():
+				var stick := Vector2(Input.get_joy_axis(pad, JOY_AXIS_LEFT_X), -Input.get_joy_axis(pad, JOY_AXIS_LEFT_Y))
+				if stick.length() > DEADZONE:
+					v += stick
 	v = v.limit_length(1.0)
 	if invert_y:
 		v.y = -v.y
@@ -119,7 +124,10 @@ func throttle(player: int) -> float:
 		Kind.KEYS_B:
 			return 1.0 if Input.is_physical_key_pressed(KEY_ENTER) else 0.0
 		Kind.XR:
-			return float(xr_state.get("throttle", 0.0))
+			var t := float(xr_state.get("throttle", 0.0))
+			for pad in Input.get_connected_joypads():
+				t = maxf(t, Input.get_joy_axis(pad, JOY_AXIS_TRIGGER_RIGHT))
+			return clampf(t, 0.0, 1.0)
 	return 0.0
 
 
@@ -141,7 +149,10 @@ func brake(player: int) -> float:
 		Kind.KEYS_B:
 			return 1.0 if Input.is_physical_key_pressed(KEY_BACKSPACE) else 0.0
 		Kind.XR:
-			return float(xr_state.get("brake", 0.0))
+			var t := float(xr_state.get("brake", 0.0))
+			for pad in Input.get_connected_joypads():
+				t = maxf(t, Input.get_joy_axis(pad, JOY_AXIS_TRIGGER_LEFT))
+			return clampf(t, 0.0, 1.0)
 	return 0.0
 
 

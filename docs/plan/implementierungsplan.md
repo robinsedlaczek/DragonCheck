@@ -8,20 +8,37 @@ Legende: ⬜ offen · 🔄 in Arbeit · ✅ fertig · ⚠️ fertig mit Einschr�
 
 | Phase | Inhalt | Status | Bemerkung |
 |-------|--------|--------|-----------|
-| 0 | Engine, Repository, Anforderungen, Plan | ✅ | Godot 4.7.2 installiert |
-| 1 | Projektgerüst, Eingabe, Spielzustand | ⬜ | |
-| 2 | Prozedurale Drachen (rot, blau) | ⬜ | |
-| 3 | Flugmodell und Kameras | ⬜ | |
-| 4 | Strecke, Tore, Rundenlogik | ⬜ | |
-| 5 | Leckerlis und Gegenwind | ⬜ | |
-| 6 | Welt 1: Mittelalter | ⬜ | |
-| 7 | Welt 2: Science-Fiction | ⬜ | |
-| 8 | Drachenwiese mit Stall (Startbildschirm) | ⬜ | |
-| 9 | Menüs, HUD, Splitscreen, Rennablauf | ⬜ | |
-| 10 | Computergegner | ⬜ | |
-| 11 | Ton (prozedural) | ⬜ | |
-| 12 | VR-Modus und Export (Windows, Quest 3) | ⬜ | |
-| 13 | Test, Feinschliff, Dokumentation | ⬜ | |
+| 0 | Engine, Repository, Anforderungen, Plan | ✅ | Godot 4.7.2 per winget installiert |
+| 1 | Projektgerüst, Eingabe, Spielzustand | ✅ | Xbox-Controller wird erkannt; Tastatur als Rückfall |
+| 2 | Prozedurale Drachen (rot, blau) | ✅ | Glut und Azur, per Bildschirmfoto geprüft |
+| 3 | Flugmodell und Kameras | ✅ | Verfolgerkamera, Sichtfeld weitet sich beim Turbo |
+| 4 | Strecke, Tore, Rundenlogik | ✅ | automatischer Testlauf über 3 Runden bestanden |
+| 5 | Leckerlis und Gegenwind | ✅ | Turbo 2,4 s; Wind schiebt mit bis zu 62 m/s zurück |
+| 6 | Welt 1: Mittelalter | ✅ | 1645 m je Runde, Rennen ca. 1:25–1:35 |
+| 7 | Welt 2: Science-Fiction | ✅ | 1712 m je Runde, Rennen ca. 1:30–1:40 |
+| 8 | Drachenwiese mit Stall (Startbildschirm) | ✅ | Stationen Futter / Tränke / Ruheplatz |
+| 9 | Menüs, HUD, Splitscreen, Rennablauf | ✅ | Pause, Ergebnis, Bestzeiten |
+| 10 | Computergegner | ✅ | weicht Winden aus, holt Leckerlis, Gummiband |
+| 11 | Ton (prozedural) | ⚠️ | erzeugt und fehlerfrei geladen, aber noch nicht nach Gehör abgestimmt |
+| 12 | VR-Modus und Export (Windows, Quest 3) | ⚠️ | Code und Presets fertig; ohne Headset und Android-SDK nicht getestet |
+| 13 | Test, Feinschliff, Dokumentation | ⚠️ | automatische Tests und README fertig; Probespiel mit Controller durch Menschen steht aus |
+
+### Gemessen (Windows, RTX 4000 Ada, 1600×900, VSync aus)
+
+| Szene | Bilder/s |
+|-------|----------|
+| Drachenwiese | 104 |
+| Mittelalter, 1 Spieler | 113 |
+| Science-Fiction, 1 Spieler | 184 |
+| Science-Fiction, 2 Spieler (geteilter Bildschirm) | 184 |
+
+### Offene Punkte
+
+- **Probespiel:** Steuerungsgefühl (Wendigkeit, Tempo, Stärke des Gegenwinds) mit echten Spielern abstimmen.
+- **VR:** am Headset testen (Sitzposition, Lesbarkeit der Anzeigetafel, Bildrate). Quest-Build braucht Android-SDK, JDK und das OpenXR-Vendors-Plugin.
+- **Windows-EXE:** Exportvorlagen im Editor herunterladen, dann exportieren. Bis dahin startet `DragonCheck.bat` das Spiel über die Engine.
+- **Kollisionen:** Gelände, Burg, Felsinseln und Hochhäuser sind Hindernisse; Tore, Bäume und Dorfhäuser noch nicht.
+- **Standpose der Drachen:** Flügel klappen als zwei starre Teile; ein Skelett mit mehr Gelenken würde natürlicher wirken.
 
 ## 1. Architektur
 
@@ -186,3 +203,5 @@ tools/                  Startskripte (Editor, Spiel, VR, Screenshots)
 | Datum | Änderung |
 |-------|----------|
 | 28.11.2026 | Plan erstellt, Phase 0 abgeschlossen |
+| 28.11.2026 | Phasen 1–10 umgesetzt und automatisch getestet; Phasen 11–13 mit Einschränkungen (siehe Fortschritt) |
+| 28.11.2026 | Abweichung vom Plan: Streckenlänge auf ca. 1,65 km erhöht und Leckerlis reduziert, damit ein Rennen etwa 1,5 Minuten dauert |
