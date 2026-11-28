@@ -92,7 +92,7 @@ tools/godot.sh --headless --export-release "Windows Desktop"
 ```
 
 Voraussetzung sind die Exportvorlagen für Godot 4.7.2 (Windows x86_64). Sie liegen unter
-`%APPDATA%\Godot\export_templates.7.2.stable\`. Auf einem anderen Rechner: `Editor.bat` starten,
+`%APPDATA%\Godot\export_templates\4.7.2.stable\`. Auf einem anderen Rechner: `Editor.bat` starten,
 *Editor → Exportvorlagen verwalten → Herunterladen*.
 
 ## Meta Quest 3 (eigenständige App)
