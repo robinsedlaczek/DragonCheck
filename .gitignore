@@ -1,0 +1,15 @@
+# Godot
+game/.godot/
+game/android/
+*.translation
+*.tmp
+
+# Builds und Testausgaben
+build/
+game/_shots/
+
+# Betriebssystem / Editor
+Thumbs.db
+.DS_Store
+.vscode/
+.claude/
