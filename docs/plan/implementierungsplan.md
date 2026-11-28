@@ -204,4 +204,5 @@ tools/                  Startskripte (Editor, Spiel, VR, Screenshots)
 | 28.11.2026 | Plan erstellt, Phase 0 abgeschlossen |
 | 28.11.2026 | Phasen 1–10 umgesetzt und automatisch getestet; Phasen 11–13 mit Einschränkungen (siehe Fortschritt) |
 | 28.11.2026 | Windows-EXE exportiert (`build/windows/DragonCheck.exe`), startet im Vollbild, F11 schaltet um |
+| 28.11.2026 | Fehler behoben: A-Taste des Controllers bestätigte in Menüs nicht (Godot belegt `ui_accept` nur mit Tastatur). A ist jetzt für alle Controller belegt; Test über `--press-a` |
 | 28.11.2026 | Abweichung vom Plan: Streckenlänge auf ca. 1,65 km erhöht und Leckerlis reduziert, damit ein Rennen etwa 1,5 Minuten dauert |

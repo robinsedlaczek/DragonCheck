@@ -20,9 +20,21 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	invert_y = bool(Save.setting("invert_y", false))
 	Input.joy_connection_changed.connect(_on_joy_changed)
+	_map_menu_buttons()
 	assign(1)
 	for pad in Input.get_connected_joypads():
 		print("Controller erkannt: ", Input.get_joy_name(pad), " (Geraet ", pad, ", GUID ", Input.get_joy_guid(pad), ")")
+
+
+## Godot belegt "Bestaetigen" (ui_accept) von Haus aus nur mit Eingabe und Leertaste.
+## Damit die Menues mit dem Controller bedienbar sind, kommt hier die A-Taste dazu -
+## fuer alle angeschlossenen Controller (device = -1).
+func _map_menu_buttons() -> void:
+	var ev := InputEventJoypadButton.new()
+	ev.device = -1
+	ev.button_index = JOY_BUTTON_A
+	if not InputMap.action_has_event("ui_accept", ev):
+		InputMap.action_add_event("ui_accept", ev)
 
 
 func _on_joy_changed(device: int, connected: bool) -> void:

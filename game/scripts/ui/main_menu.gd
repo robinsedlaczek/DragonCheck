@@ -34,6 +34,7 @@ func _ready() -> void:
 
 	box.add_child(_text("DragonCheck", 92, Color(1.0, 0.82, 0.25)))
 	box.add_child(_text("Drachenrennen am Himmel", 30, Color(0.9, 0.93, 1.0)))
+	box.add_child(_text("Produziert von Berenike und Papi", 24, Color(1.0, 0.9, 0.6)))
 	box.add_child(_text(" ", 26, Color.WHITE))
 
 	menu = MenuList.new()

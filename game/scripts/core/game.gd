@@ -53,6 +53,8 @@ func boot(host: Node) -> void:
 		show_meadow()
 	if opts.has("shot"):
 		_take_shots()
+	if opts.has("press-a"):
+		_press_a(float(opts["press-a"]))
 
 
 func player_count() -> int:
@@ -113,3 +115,17 @@ func _take_shots() -> void:
 		if i < count - 1:
 			await get_tree().create_timer(float(opts.get("shot-interval", "5")), true, false, true).timeout
 	quit()
+
+
+## Testhilfe: simuliert nach einer Wartezeit einen Druck auf die A-Taste von Controller 1
+## (--press-a=<Sekunden>). So laesst sich die Menuebedienung ohne Menschen pruefen.
+func _press_a(delay: float) -> void:
+	await get_tree().create_timer(delay, true, false, true).timeout
+	for pressed: bool in [true, false]:
+		var ev := InputEventJoypadButton.new()
+		ev.device = 0
+		ev.button_index = JOY_BUTTON_A
+		ev.pressed = pressed
+		Input.parse_input_event(ev)
+		await get_tree().process_frame
+	print("Test: A-Taste gedrueckt")

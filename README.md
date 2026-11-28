@@ -1,5 +1,7 @@
 # DragonCheck – Drachenrennen am Himmel
 
+**Produziert von Berenike und Papi.**
+
 Ein 3D-Rennspiel: Mit Drachen fliegt man ein Wettrennen durch Tore am Himmel – alleine gegen den
 Computer oder zu zweit am geteilten Bildschirm. Gespielt wird mit Controllern.
 
@@ -120,4 +122,6 @@ tools/godot.sh --headless -- --race=scifi --autopilot --timescale=12 --quit-afte
 tools/godot.sh -- --shot=_shots/wiese.png
 tools/godot.sh -- --race=scifi --players=2 --shot=_shots/split.png --shot-delay=8
 tools/godot.sh -- --showcase --view=close --shot=_shots/drache.png
+# Menübedienung: simulierter Druck auf die A-Taste nach 2 Sekunden (5 = Rennen starten, 6 = Beenden)
+tools/godot.sh --headless -- --menu=5 --press-a=2
 ```
