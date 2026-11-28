@@ -18,8 +18,9 @@ var winds: Array = []
 
 
 ## Hilfsfunktion: Rundkurs aus [Winkel in Grad, Abstand zur Mitte, Hoehe].
-func ring(points: Array) -> void:
+func ring(points: Array, radius_scale: float = 1.0) -> void:
 	control_points.clear()
 	for p in points:
 		var a := deg_to_rad(p[0])
-		control_points.append(Vector3(cos(a) * p[1], p[2], -sin(a) * p[1]))
+		var r: float = p[1] * radius_scale
+		control_points.append(Vector3(cos(a) * r, p[2], -sin(a) * r))

@@ -22,11 +22,11 @@ func _ready() -> void:
 	Input.joy_connection_changed.connect(_on_joy_changed)
 	assign(1)
 	for pad in Input.get_connected_joypads():
-		print("Controller erkannt: ", Input.get_joy_name(pad), " (Geraet ", pad, ")")
+		print("Controller erkannt: ", Input.get_joy_name(pad), " (Geraet ", pad, ", GUID ", Input.get_joy_guid(pad), ")")
 
 
 func _on_joy_changed(device: int, connected: bool) -> void:
-	print("Controller ", device, " ", "verbunden" if connected else "getrennt")
+	print("Controller ", device, " ", ("verbunden: " + Input.get_joy_name(device)) if connected else "getrennt")
 	assign(_count)
 
 

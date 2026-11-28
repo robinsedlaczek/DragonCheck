@@ -6,7 +6,7 @@ signal lap_done(racer: Racer, lap_time: float)
 signal finished(racer: Racer)
 signal message(text: String, seconds: float, color: Color)
 
-const BOOST_SECONDS := 2.6
+const BOOST_SECONDS := 2.4
 const CORRIDOR := 48.0
 const MAX_PITCH := 0.84
 

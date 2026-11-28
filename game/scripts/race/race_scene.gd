@@ -316,7 +316,7 @@ func _show_results() -> void:
 # ---------------------------------------------------------------- Pause
 
 func _unhandled_input(event: InputEvent) -> void:
-	if state == State.RESULTS:
+	if state == State.RESULTS or _autopilot:
 		return
 	var start: bool = event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_START
 	var esc: bool = event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE

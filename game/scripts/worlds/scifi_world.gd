@@ -25,7 +25,7 @@ func build() -> void:
 			"nebula_amount": 0.5, "planet_amount": 1.0,
 			"planet_dir": Vector3(0.55, 0.36, -0.75), "moon_dir": Vector3(-0.7, 0.5, 0.3),
 		},
-		"sun_dir": Vector3(-0.35, 0.6, 0.45), "sun_color": Color(0.62, 0.72, 1.0), "sun_energy": 1.0,
+		"sun_dir": Vector3(-0.35, 0.6, 0.45), "sun_color": Color(0.7, 0.78, 1.0), "sun_energy": 1.7,
 		"ambient": 3.0, "fog_color": Color(0.3, 0.12, 0.45), "fog_density": 0.0007, "aerial": 0.15,
 		"volumetric": 0.002, "glow": 1.0, "exposure": 1.1, "shadow_distance": 600.0,
 	})
@@ -102,7 +102,7 @@ func _central_tower() -> void:
 		rr.append(Vector2(p[1], p[1]))
 	var sm := MeshKit.smooth_path(pts, rr, 4)
 	k.loft(sm[0], sm[1], 28, Vector3.BACK, true)
-	k.attach(self, Mat.shader("city", {"window_size": 5.0, "brightness": 1.6}))
+	k.attach(self, Mat.shader("city", {"window_size": 5.0, "brightness": 1.0}))
 	# Leuchtringe um den Turm
 	var kr := MeshKit.new()
 	var kr2 := MeshKit.new()
@@ -187,13 +187,13 @@ func decorate_track() -> void:
 		var s := 0.0
 		while s < path.length:
 			pts.append(path.point(s, Vector2(side * (def.gate_radius + 5.0), -6.0)))
-			rr.append(Vector2(0.55, 0.55))
+			rr.append(Vector2(0.3, 0.3))
 			s += 8.0
 		pts.append(pts[0])
 		rr.append(rr[0])
 		var k := MeshKit.new()
 		k.loft(pts, rr, 6, Vector3.UP, false, true)
-		k.attach(self, Mat.glow(CYAN if side < 0.0 else MAGENTA, 4.0, true), false)
+		k.attach(self, Mat.glow(CYAN if side < 0.0 else MAGENTA, 2.5, true), false)
 
 
 func make_gate(radius: float, is_start: bool) -> Node3D:

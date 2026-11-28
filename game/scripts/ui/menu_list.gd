@@ -5,6 +5,7 @@ extends VBoxContainer
 
 signal chosen(id: String)
 signal changed(id: String, direction: int)
+signal moved(id: String)
 
 const NORMAL := Color(0.86, 0.88, 0.92)
 const SELECTED := Color(1.0, 0.82, 0.25)
@@ -69,6 +70,11 @@ func _move(step: int) -> void:
 			break
 	Sfx.play("click", -8.0)
 	_refresh()
+	moved.emit(_ids[index])
+
+
+func current_id() -> String:
+	return _ids[index] if not _ids.is_empty() else ""
 
 
 func _unhandled_input(event: InputEvent) -> void:

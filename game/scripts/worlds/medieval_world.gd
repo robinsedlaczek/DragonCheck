@@ -38,8 +38,8 @@ func build() -> void:
 			"sun_glow": 1.6,
 		},
 		"sun_dir": Vector3(-0.55, 0.38, -0.6), "sun_color": Color(1.0, 0.86, 0.7), "sun_energy": 1.8,
-		"ambient": 0.9, "fog_color": Color(0.95, 0.76, 0.62), "fog_density": 0.00042, "aerial": 0.45,
-		"volumetric": 0.0016, "glow": 0.45, "shadow_distance": 800.0,
+		"ambient": 1.0, "fog_color": Color(0.95, 0.78, 0.66), "fog_density": 0.00022, "aerial": 0.5,
+		"volumetric": 0.00045, "glow": 0.45, "shadow_distance": 800.0,
 	})
 
 	_stone = Mat.surface(1, Color(0.56, 0.53, 0.48), Color(0.4, 0.38, 0.35), 0.45)

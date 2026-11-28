@@ -21,6 +21,9 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		var kv := arg.trim_prefix("--").split("=", true, 1)
 		opts[kv[0]] = kv[1] if kv.size() > 1 else "1"
+	if opts.has("shot"):
+		# Testlaeufe sollen dem Benutzer nicht den Tastaturfokus wegnehmen.
+		DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_NO_FOCUS, true)
 
 
 func boot(host: Node) -> void:

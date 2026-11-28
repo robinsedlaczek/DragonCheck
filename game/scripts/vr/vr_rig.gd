@@ -14,3 +14,7 @@ func ui_container(_owner_node: Node) -> Node:
 
 func ride(_racer: Racer) -> void:
 	pass
+
+
+func stand_at(_pos: Vector3, _yaw: float) -> void:
+	pass

@@ -39,7 +39,7 @@ func setup(path: TrackPath, s: float, lat: Vector2, r: float, zone_length: float
 		k.loft(pts, rr, 16, Vector3.UP, false)
 		var mat := Mat.shader("wind", {
 			"tint": color, "tube_length": zone_length,
-			"strength": 0.75 if layer == 0 else 0.5,
+			"strength": 0.42 if layer == 0 else 0.3,
 			"speed": 2.4 if layer == 0 else 3.4,
 		})
 		k.attach(self, mat, false)
