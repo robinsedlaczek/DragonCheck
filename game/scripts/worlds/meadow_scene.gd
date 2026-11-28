@@ -11,6 +11,7 @@ var _look := Vector3(-3.0, 4.0, -8.0)
 var _dist := 36.0
 var _height := 8.5
 var _centre := 0.0
+var _pan := 0.0
 
 
 func _ready() -> void:
@@ -54,13 +55,38 @@ func _move_camera(blend: float) -> void:
 		want_look = d.global_position + Vector3(0, 2.6, 0)
 		want_dist = 17.0
 		want_height = 4.5
-		# schraeg von vorn auf den Drachen schauen
-		want_centre = d.rotation.y + PI + 0.6
-	_look = _look.lerp(want_look, blend)
+		# Immer von der offenen Wiese aus auf den Drachen schauen, damit weder Stall noch
+		# Baeume zwischen Kamera und Drache stehen - auch wenn er laeuft oder fliegt.
+		var dir := Vector3(6.0, 0.0, 34.0) - d.global_position
+		dir.y = 0.0
+		if dir.length() < 4.0:
+			dir = Vector3(0, 0, 1)
+		want_centre = atan2(dir.x, dir.z)
+	elif not world.dragons.is_empty():
+		# Uebersicht: beide Drachen im Bild behalten, wohin sie auch laufen oder fliegen.
+		var mid := Vector3.ZERO
+		for d in world.dragons:
+			mid += d.global_position
+		mid /= world.dragons.size()
+		var spread := 0.0
+		for d in world.dragons:
+			spread = maxf(spread, d.global_position.distance_to(mid))
+		want_look = Vector3(mid.x, minf(mid.y, 9.0) + 3.0, mid.z)
+		want_dist = clampf(24.0 + spread * 1.5, 32.0, 80.0)
+		want_height = 6.0 + want_dist * 0.12
+		var away := Vector3(4.0, 0.0, 40.0) - mid
+		away.y = 0.0
+		if away.length() > 6.0:
+			want_centre = atan2(away.x, away.z) * 0.6
+	# Einem laufenden oder fliegenden Drachen zuegig folgen.
+	_look = _look.lerp(want_look, minf(blend * (3.0 if _focus >= 0 else 1.0), 1.0))
 	_dist = lerpf(_dist, want_dist, blend)
 	_height = lerpf(_height, want_height, blend)
 	_centre = lerp_angle(_centre, want_centre, blend)
-	var ang := _centre + sin(_t * 0.09) * 0.4
+	var ang := _centre + sin(_t * 0.09) * (0.4 if _focus < 0 else 0.18)
 	var pos := _look + Vector3(sin(ang) * _dist, _height - _look.y, cos(ang) * _dist)
 	pos.y = maxf(pos.y, world.height_at(pos.x, pos.z) + 1.5)
 	cam.look_at_from_position(pos, _look)
+	# Leicht nach links schwenken: der Drache steht dann rechts neben dem Menue statt dahinter.
+	_pan = lerpf(_pan, 0.2 if _focus >= 0 else 0.13, blend)
+	cam.rotate_object_local(Vector3.UP, _pan)

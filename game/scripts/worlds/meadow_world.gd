@@ -6,10 +6,15 @@ extends WorldBase
 const POND := Vector3(-24.0, 0.0, 4.0)
 const STABLE := Vector3(0.0, 0.0, -34.0)
 const TROUGH := Vector3(15.0, 0.0, 1.0)
-const NEST := Vector3(34.0, 0.0, -14.0)
+const NEST := Vector3(34.0, 0.0, -15.0)
+const STABLE_SIZE := Vector3(34.0, 12.0, 24.0)
+const TREE_SPOTS: Array[Vector3] = [
+	Vector3(40, 0, -22), Vector3(-44, 0, -20), Vector3(-50, 0, 30), Vector3(52, 0, 26),
+	Vector3(-12, 0, 52), Vector3(24, 0, -62), Vector3(-30, 0, -58),
+]
 
 var stations: Array[Station] = []
-var dragons: Array[DragonVisual] = []
+var dragons: Array[MeadowDragon] = []
 
 var _noise := FastNoiseLite.new()
 var _wood: ShaderMaterial
@@ -17,7 +22,8 @@ var _wood_dark: ShaderMaterial
 var _stone: ShaderMaterial
 var _straw: ShaderMaterial
 var _roof: ShaderMaterial
-var _timers: Array[float] = []
+## Hindernisse fuer die Wegfindung: x, z = Mitte, y = Radius
+var _blocks: Array[Vector3] = []
 
 
 func build() -> void:
@@ -67,30 +73,90 @@ func height_at(x: float, z: float) -> float:
 	return h
 
 
-func _process(delta: float) -> void:
-	# Die Drachen fressen bzw. trinken von Zeit zu Zeit von selbst.
-	for i in dragons.size():
-		_timers[i] -= delta
-		if _timers[i] <= 0.0:
-			var d := dragons[i]
-			if d.eat > 0.5:
-				d.eat = 0.0
-				_timers[i] = rng.randf_range(6.0, 12.0)
-			else:
-				d.eat = 1.0
-				_timers[i] = rng.randf_range(4.0, 7.0)
-
-
 func _spawn_dragons() -> void:
+	_blocks = [
+		Vector3(POND.x, 16.5, POND.z), Vector3(TROUGH.x, 5.5, TROUGH.z),
+		Vector3(NEST.x, 8.5, NEST.z), Vector3(STABLE.x, 23.0, STABLE.z),
+	]
+	for t in TREE_SPOTS:
+		_blocks.append(Vector3(t.x, 3.5, t.z))
 	var defs := DragonRegistry.all()
 	for i in defs.size():
-		var d := DragonVisual.new()
+		var d := MeadowDragon.new()
 		add_child(d)
-		d.setup(defs[i])
-		d.set_pose(DragonVisual.Pose.STAND)
-		stations[i % stations.size()].place(d)
+		d.setup(defs[i], self, i)
 		dragons.append(d)
-		_timers.append(rng.randf_range(2.0, 6.0) + i * 3.0)
+	# Zu Beginn trinkt der erste Drache am Teich, der zweite frisst am Trog.
+	for i in dragons.size():
+		var kind := Station.Kind.DRINK if i == 0 else Station.Kind.FEED
+		if i < 2:
+			dragons[i].start_at(station_of(kind))
+		else:
+			dragons[i].start_free(random_spot(rng))
+
+
+func station_of(kind: int) -> Station:
+	for st in stations:
+		if st.kind == kind:
+			return st
+	return null
+
+
+## Punkt vor dem Stalltor.
+func stable_door() -> Vector3:
+	return STABLE + Vector3(0, 0, STABLE_SIZE.z * 0.5 + 5.0)
+
+
+## Hoehe, auf der ein Drache an dieser Stelle steht (Gelaende, Stallboden, Heunest).
+func ground_at(x: float, z: float) -> float:
+	if absf(x - STABLE.x) < STABLE_SIZE.x * 0.5 - 0.5 and absf(z - STABLE.z) < STABLE_SIZE.z * 0.5:
+		return 0.3
+	if Vector2(x - NEST.x, z - NEST.z).length() < 5.0:
+		return 0.3
+	return height_at(x, z)
+
+
+## Zufaelliger freier Platz auf der Wiese vor dem Stall.
+func random_spot(r: RandomNumberGenerator) -> Vector3:
+	for attempt in 30:
+		var p := Vector3(r.randf_range(-42.0, 46.0), 0.0, r.randf_range(-10.0, 42.0))
+		var free := true
+		for b in _blocks:
+			if Vector2(p.x - b.x, p.z - b.z).length() < b.y + 3.5:
+				free = false
+		for d in dragons:
+			if Vector2(p.x - d.position.x, p.z - d.position.z).length() < 9.0:
+				free = false
+		if free:
+			return p
+	return Vector3(8.0, 0.0, 22.0)
+
+
+## Weg von from nach to als Folge von Wegpunkten. Liegt ein Hindernis (Teich, Trog, Nest,
+## Stall, Baum) auf der Geraden, wird ein Ausweichpunkt daneben eingefuegt.
+func route(from: Vector3, to: Vector3) -> Array[Vector3]:
+	var a := Vector2(from.x, from.z)
+	var b := Vector2(to.x, to.z)
+	var ab := b - a
+	var detours: Array[Vector2] = []
+	if ab.length() > 1.0:
+		for blk in _blocks:
+			var c := Vector2(blk.x, blk.z)
+			var radius := blk.y
+			# Start oder Ziel am Hindernis selbst (z. B. Trinkplatz am Teich): nicht ausweichen.
+			if a.distance_to(c) < radius or b.distance_to(c) < radius:
+				continue
+			var t := clampf((c - a).dot(ab) / ab.length_squared(), 0.0, 1.0)
+			var off := a + ab * t - c
+			if off.length() < radius:
+				var dir := off.normalized() if off.length() > 0.2 else ab.orthogonal().normalized()
+				detours.append(c + dir * (radius + 3.0))
+	detours.sort_custom(func(p: Vector2, q: Vector2) -> bool: return (p - a).dot(ab) < (q - a).dot(ab))
+	var result: Array[Vector3] = []
+	for p in detours:
+		result.append(Vector3(p.x, 0.0, p.y))
+	result.append(to)
+	return result
 
 
 func _station(kind: Station.Kind, title: String, stand: Vector3, look: Vector3) -> void:
@@ -154,24 +220,30 @@ func _pond() -> void:
 
 func _nest() -> void:
 	var k := MeshKit.new()
-	k.torus(NEST + Vector3(0, 0.5, 0), Basis.IDENTITY, 6.0, Vector2(1.6, 1.0), 28, 8)
-	k.sphere(NEST + Vector3(0, 0.1, 0), Vector3(5.6, 0.5, 5.6), 5, 18)
+	# Flaches Heunest unter dem grossen Baum
+	k.torus(NEST + Vector3(0, 0.15, 0), Basis.IDENTITY, 6.2, Vector2(1.5, 0.45), 28, 8)
+	k.sphere(NEST + Vector3(0, 0.0, 0), Vector3(6.0, 0.3, 6.0), 5, 18)
 	k.attach(self, _straw)
-	_station(Station.Kind.REST, "Ruheplatz", NEST, NEST + Vector3(-4, 0, 6))
+	_station(Station.Kind.REST, "Ruheplatz", NEST, NEST + Vector3(-6, 0, 5))
 
 
 func _stable() -> void:
 	var c := STABLE
-	var w := 34.0
-	var d := 24.0
-	var h := 12.0
+	var w := STABLE_SIZE.x
+	var d := STABLE_SIZE.z
+	var h := STABLE_SIZE.y
 	var kw := MeshKit.new()
 	var kd := MeshKit.new()
 	var ks := MeshKit.new()
 	var kr := MeshKit.new()
 	var kh := MeshKit.new()
 	# Steinsockel und Holzwaende (vorn offen fuer die Drachen)
-	ks.box(c + Vector3(0, 0.4, 0), Vector3(w + 1.0, 1.6, d + 1.0), Basis.IDENTITY, 1.0)
+	# Der Sockel laeuft nur unter den Waenden entlang; der Boden ist ebenerdig, damit die
+	# Drachen durch das Tor hineinlaufen koennen.
+	ks.box(c + Vector3(0, 0.4, -d * 0.5), Vector3(w + 1.2, 1.6, 1.4), Basis.IDENTITY, 1.0)
+	for sx: float in [-1.0, 1.0]:
+		ks.box(c + Vector3(sx * w * 0.5, 0.4, 0), Vector3(1.4, 1.6, d + 1.2), Basis.IDENTITY, 1.0)
+		ks.box(c + Vector3(sx * (w * 0.5 - 3.5), 0.4, d * 0.5), Vector3(7.6, 1.6, 1.4), Basis.IDENTITY, 1.0)
 	kw.box(c + Vector3(0, h * 0.5 + 1.0, -d * 0.5), Vector3(w, h, 0.5), Basis.IDENTITY, 1.0)
 	for sx: float in [-1.0, 1.0]:
 		kw.box(c + Vector3(sx * w * 0.5, h * 0.5 + 1.0, 0), Vector3(0.5, h, d), Basis.IDENTITY, 1.0)
@@ -195,11 +267,11 @@ func _stable() -> void:
 	# Dach
 	kr.gable(c + Vector3(0, h + 1.0, 0), Vector3(w, 10.0, d), Basis(Vector3.UP, PI * 0.5), 2.2)
 	# Heu: Boden, Ballen und ein Haufen
-	kh.box(c + Vector3(0, 1.3, 0), Vector3(w - 1.0, 0.3, d - 1.0), Basis.IDENTITY, 1.0)
+	kh.box(c + Vector3(0, 0.15, 0), Vector3(w - 1.4, 0.3, d - 1.0), Basis.IDENTITY, 1.0)
 	for i in 6:
-		var p := c + Vector3(-13.0 + (i % 3) * 2.7, 2.6 + (i / 3) * 2.3, -8.5)
+		var p := c + Vector3(-13.0 + (i % 3) * 2.7, 1.45 + (i / 3) * 2.3, -8.5)
 		kh.cylinder(p + Vector3(-1.2, 0, 0), p + Vector3(1.2, 0, 0), 1.15, 1.15, 12)
-	kh.sphere(c + Vector3(11.0, 1.6, -7.0), Vector3(4.2, 2.6, 3.6), 6, 12)
+	kh.sphere(c + Vector3(11.5, 0.5, -7.5), Vector3(4.0, 2.4, 3.4), 6, 12)
 	ks.attach(self, _stone)
 	kw.attach(self, _wood)
 	kd.attach(self, _wood_dark)
@@ -216,6 +288,7 @@ func _stable() -> void:
 		lamp.position = c + Vector3(sx * 9.6, h - 1.2, d * 0.5 + 1.6)
 		add_child(lamp)
 	kl.attach(self, Mat.glow(Color(1.0, 0.7, 0.35), 5.0), false)
+	_station(Station.Kind.STABLE, "Stall", c + Vector3(2.0, 0, -1.0), stable_door())
 	var board := Label3D.new()
 	board.text = "Drachenstall"
 	board.font_size = 160
@@ -251,8 +324,7 @@ func _trees() -> void:
 	# Grosse Laubbaeume auf der Wiese
 	var kt := MeshKit.new()
 	var kc := MeshKit.new()
-	var spots := [Vector3(40, 0, -22), Vector3(-44, 0, -20), Vector3(-50, 0, 30), Vector3(52, 0, 26), Vector3(-12, 0, 52), Vector3(24, 0, -62), Vector3(-30, 0, -58)]
-	for sp: Vector3 in spots:
+	for sp: Vector3 in TREE_SPOTS:
 		var base := Vector3(sp.x, height_at(sp.x, sp.z) - 0.5, sp.z)
 		var s := rng.randf_range(0.9, 1.3)
 		var lean := Vector3(rng.randf_range(-1.0, 1.0), 0, rng.randf_range(-1.0, 1.0))

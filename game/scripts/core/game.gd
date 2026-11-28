@@ -38,6 +38,8 @@ func _unhandled_input(event: InputEvent) -> void:
 func boot(host: Node) -> void:
 	_host = host
 	vr_active = VrRig.try_start(host)
+	if opts.has("timescale"):
+		Engine.time_scale = float(opts["timescale"])
 	if opts.has("players") and int(opts["players"]) == 2 and not vr_active:
 		mode = Mode.TWO_PLAYER
 	if opts.has("p1"):

@@ -48,7 +48,9 @@ Die Skripte suchen die mit `winget install GodotEngine.GodotEngine` installierte
   Hirschgeweih, lange kräftige Flügel). Beide sind Wyvern mit Krallen an den Flügeln und stehen am
   Boden auf Flügelkrallen und Hinterbeinen.
 - **Strecken:** *Burg Drachenfels* (Mittelalter) und *Neonstadt Orbit 7* (Science-Fiction).
-- **Drachenwiese:** Startbildschirm mit Stall, Futterplatz, Teich und Ruheplatz.
+- **Drachenwiese:** Startbildschirm mit Stall, Futterplatz, Teich und Heunest unter dem Baum. Die
+  Drachen beschäftigen sich dort selbst: Sie fressen, trinken, laufen umher, fliegen eine Runde,
+  schlafen unter dem Baum und gehen in den Stall. Wählt man im Menü einen Drachen, folgt ihm die Kamera.
 
 ## Projektaufbau
 
@@ -122,6 +124,10 @@ tools/godot.sh --headless -- --race=scifi --autopilot --timescale=12 --quit-afte
 tools/godot.sh -- --shot=_shots/wiese.png
 tools/godot.sh -- --race=scifi --players=2 --shot=_shots/split.png --shot-delay=8
 tools/godot.sh -- --showcase --view=close --shot=_shots/drache.png
+# Drachenwiese im Zeitraffer mit Protokoll der Beschäftigungen (eat, drink, sleep, stable, fly, wander)
+tools/godot.sh --headless -- --timescale=20 --meadow-log
+# Eine Beschäftigung erzwingen und dem ersten Drachen mit der Kamera folgen
+tools/godot.sh -- --menu=1 --meadow-plan=sleep
 # Menübedienung: simulierter Druck auf die A-Taste nach 2 Sekunden (5 = Rennen starten, 6 = Beenden)
 tools/godot.sh --headless -- --menu=5 --press-a=2
 ```

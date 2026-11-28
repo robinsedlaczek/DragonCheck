@@ -30,6 +30,11 @@ func _ready() -> void:
 		stand.position = Vector3(x, 0, 0)
 		if Game.opts.has("eat"):
 			stand.eat = 1.0
+		if Game.opts.has("sleep"):
+			stand.sleep = 1.0
+		if Game.opts.has("walk"):
+			stand.walk = 1.0
+			stand.walk_phase = float(Game.opts["walk"])
 
 	var cam := Camera3D.new()
 	cam.fov = 50.0

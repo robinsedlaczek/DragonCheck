@@ -4,7 +4,7 @@ extends Node3D
 ## In Version 1 nutzen die Drachen die Stationen von selbst. Spaeter kann der Spieler sie
 ## ueber dieselbe Schnittstelle bedienen (fuettern, traenken, schlafen legen).
 
-enum Kind { FEED, DRINK, REST }
+enum Kind { FEED, DRINK, REST, STABLE }
 
 var kind: Kind = Kind.FEED
 var title := ""
@@ -12,7 +12,7 @@ var title := ""
 var stand_point := Vector3.ZERO
 var look_point := Vector3.ZERO
 ## Drache, der die Station gerade benutzt.
-var occupant: DragonVisual
+var occupant: Node3D
 
 
 func setup(station_kind: Kind, station_title: String, stand: Vector3, look: Vector3) -> void:
@@ -21,14 +21,6 @@ func setup(station_kind: Kind, station_title: String, stand: Vector3, look: Vect
 	stand_point = stand
 	look_point = look
 	position = look
-
-
-## Stellt einen Drachen an die Station, mit Blick zum Ziel.
-func place(dragon: DragonVisual) -> void:
-	occupant = dragon
-	dragon.global_position = stand_point
-	var dir := look_point - stand_point
-	dragon.rotation = Vector3(0, atan2(-dir.x, -dir.z), 0)
 
 
 ## Welches Beduerfnis die Station stillt (Schluessel im Spielstand).

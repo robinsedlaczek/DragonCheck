@@ -16,7 +16,7 @@ Legende: ⬜ offen · 🔄 in Arbeit · ✅ fertig · ⚠️ fertig mit Einschr�
 | 5 | Leckerlis und Gegenwind | ✅ | Turbo 2,4 s; Wind schiebt mit bis zu 62 m/s zurück |
 | 6 | Welt 1: Mittelalter | ✅ | 1645 m je Runde, Rennen ca. 1:25–1:35 |
 | 7 | Welt 2: Science-Fiction | ✅ | 1712 m je Runde, Rennen ca. 1:30–1:40 |
-| 8 | Drachenwiese mit Stall (Startbildschirm) | ✅ | Stationen Futter / Tränke / Ruheplatz |
+| 8 | Drachenwiese mit Stall (Startbildschirm) | ✅ | Stationen Futter / Tränke / Ruheplatz / Stall; Drachen bewegen sich selbstständig |
 | 9 | Menüs, HUD, Splitscreen, Rennablauf | ✅ | Pause, Ergebnis, Bestzeiten |
 | 10 | Computergegner | ✅ | weicht Winden aus, holt Leckerlis, Gummiband |
 | 11 | Ton (prozedural) | ⚠️ | erzeugt und fehlerfrei geladen, aber noch nicht nach Gehör abgestimmt |
@@ -37,7 +37,7 @@ Legende: ⬜ offen · 🔄 in Arbeit · ✅ fertig · ⚠️ fertig mit Einschr�
 - **Probespiel:** Steuerungsgefühl (Wendigkeit, Tempo, Stärke des Gegenwinds) mit echten Spielern abstimmen.
 - **VR:** am Headset testen (Sitzposition, Lesbarkeit der Anzeigetafel, Bildrate). Quest-Build braucht Android-SDK, JDK und das OpenXR-Vendors-Plugin.
 - **Kollisionen:** Gelände, Burg, Felsinseln und Hochhäuser sind Hindernisse; Tore, Bäume und Dorfhäuser noch nicht.
-- **Standpose der Drachen:** Flügel klappen als zwei starre Teile; ein Skelett mit mehr Gelenken würde natürlicher wirken.
+- **Bewegung der Drachen:** Flügel und Beine sind starre Teile ohne Knie und Ellbogen; Laufen und Hinlegen wirken dadurch etwas steif. Ein Skelett mit mehr Gelenken würde natürlicher aussehen.
 
 ## 1. Architektur
 
@@ -205,4 +205,5 @@ tools/                  Startskripte (Editor, Spiel, VR, Screenshots)
 | 28.11.2026 | Phasen 1–10 umgesetzt und automatisch getestet; Phasen 11–13 mit Einschränkungen (siehe Fortschritt) |
 | 28.11.2026 | Windows-EXE exportiert (`build/windows/DragonCheck.exe`), startet im Vollbild, F11 schaltet um |
 | 28.11.2026 | Fehler behoben: A-Taste des Controllers bestätigte in Menüs nicht (Godot belegt `ui_accept` nur mit Tastatur). A ist jetzt für alle Controller belegt; Test über `--press-a` |
+| 29.11.2026 | Drachenwiese belebt: Drachen fressen, trinken, laufen, fliegen, schlafen unter dem Baum und gehen in den Stall (`MeadowDragon`). Animation um Laufen, Schlafen, Abheben und Landen erweitert. Dauerlauf über 10 Spielminuten ohne Fehler |
 | 28.11.2026 | Abweichung vom Plan: Streckenlänge auf ca. 1,65 km erhöht und Leckerlis reduziert, damit ein Rennen etwa 1,5 Minuten dauert |
