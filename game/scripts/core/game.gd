@@ -1,0 +1,91 @@
+extends Node
+## Zentraler Spielzustand und Szenenwechsel (Wiese <-> Rennen).
+
+enum Mode { SINGLE, TWO_PLAYER }
+
+var mode: Mode = Mode.SINGLE
+## Gewaehlter Drache je Spieler-Slot. Im Einzelspiel fliegt Slot 2 als Gegner mit.
+var dragon_ids: Array[StringName] = [&"ember", &"azur"]
+var track_id: StringName = &"medieval"
+var vr_active := false
+## Kommandozeilen-Optionen (nach "--"), z. B. --race=medieval --players=2 --shot=bild.png
+var opts: Dictionary = {}
+var current: Node
+var last_results: Array = []
+
+var _host: Node
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	for arg in OS.get_cmdline_user_args():
+		var kv := arg.trim_prefix("--").split("=", true, 1)
+		opts[kv[0]] = kv[1] if kv.size() > 1 else "1"
+
+
+func boot(host: Node) -> void:
+	_host = host
+	vr_active = VrRig.try_start(host.get_viewport())
+	if opts.has("players") and int(opts["players"]) == 2 and not vr_active:
+		mode = Mode.TWO_PLAYER
+	if opts.has("p1"):
+		dragon_ids[0] = StringName(opts["p1"])
+	if opts.has("p2"):
+		dragon_ids[1] = StringName(opts["p2"])
+	if opts.has("showcase"):
+		_swap(Showcase.new())
+	elif opts.has("race"):
+		track_id = StringName(opts["race"])
+		start_race()
+	else:
+		show_meadow()
+	if opts.has("shot"):
+		_take_shots()
+
+
+func player_count() -> int:
+	return 2 if mode == Mode.TWO_PLAYER else 1
+
+
+func show_meadow() -> void:
+	get_tree().paused = false
+	Players.assign(1)
+	_swap(MeadowScene.new())
+
+
+func start_race() -> void:
+	get_tree().paused = false
+	Players.assign(player_count())
+	if vr_active:
+		Players.use_xr(0)
+	_swap(RaceScene.new())
+
+
+func quit() -> void:
+	Save.flush()
+	get_tree().quit()
+
+
+func _swap(scene: Node) -> void:
+	if current != null:
+		current.queue_free()
+	Sfx.stop_wind()
+	current = scene
+	_host.add_child(scene)
+
+
+## Automatische Bildschirmfotos fuer Tests:
+## --shot=<Datei> [--shot-delay=<s>] [--shots=<Anzahl>] [--shot-interval=<s>]
+func _take_shots() -> void:
+	var path: String = opts["shot"]
+	var count := int(opts.get("shots", "1"))
+	await get_tree().create_timer(float(opts.get("shot-delay", "3")), true, false, true).timeout
+	for i in count:
+		await RenderingServer.frame_post_draw
+		var img := get_viewport().get_texture().get_image()
+		var file := path if count == 1 else path.replace(".png", "_%d.png" % i)
+		img.save_png(file)
+		print("Bildschirmfoto: ", file)
+		if i < count - 1:
+			await get_tree().create_timer(float(opts.get("shot-interval", "5")), true, false, true).timeout
+	quit()

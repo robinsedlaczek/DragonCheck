@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="DragonDefinition" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/dragons/dragon_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/dragons/dragon_character.gd" id="2"]
+
+[sub_resource type="Resource" id="character"]
+script = ExtResource("2")
+personality = "ruhig und neugierig"
+favourite_food = "Fisch"
+story = "Azur kennt jeden Wind und findet immer die engste Kurve."
+hunger_rate = 0.3
+thirst_rate = 0.4
+tiredness_rate = 0.3
+
+[resource]
+script = ExtResource("1")
+id = &"azur"
+display_name = "Azur"
+description = "Blauer Drache mit braunem Hirschgeweih. Lange, kräftige Flügel: wendig und stark im Antritt."
+sort_order = 1
+body_color = Color(0.05, 0.2, 0.62, 1)
+belly_color = Color(0.72, 0.85, 0.92, 1)
+dark_color = Color(0.02, 0.05, 0.22, 1)
+membrane_color = Color(0.12, 0.42, 0.78, 1)
+horn_color = Color(0.36, 0.21, 0.09, 1)
+claw_color = Color(0.2, 0.13, 0.07, 1)
+eye_color = Color(0.45, 1, 0.75, 1)
+wing_span = 1.1
+wing_chord = 1.16
+wing_bone = 0.1
+horn_type = 2
+tail_tip = 2
+spike_size = 0.75
+cruise_speed = 40.0
+max_speed = 52.0
+acceleration = 16.0
+turn_rate = 1.55
+boost_factor = 1.5
+character = SubResource("character")
