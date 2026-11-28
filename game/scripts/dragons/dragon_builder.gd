@@ -335,8 +335,8 @@ func _wing(i: int) -> void:
 	var shoulder_pos := Vector3(0.45 * s, 0.42, -0.55)
 	var sh := _node(rig.body, shoulder_pos, "Shoulder%d" % i)
 	rig.shoulders[i] = sh
-	var elbow := Vector3(1.05 * span * s, 0.14, 0.32)
-	var wrist := Vector3(2.05 * span * s, 0.06, -0.28)
+	var elbow := Vector3(1.3 * span * s, 0.16, 0.38)
+	var wrist := Vector3(2.5 * span * s, 0.06, -0.32)
 	if i == 0:
 		rig.shoulder_local = shoulder_pos
 		rig.wrist_local = wrist
@@ -365,8 +365,8 @@ func _wing(i: int) -> void:
 	# Innere Flughaut zwischen Arm und Koerper
 	var bone := Color(0.0, 0.15, 0)
 	var edge := Color(1.0, 0.75, 0)
-	var rear := wrist + Vector3(0, -0.095, 1.9 * chord)
-	var root := Vector3(0, -0.14, 2.0)
+	var rear := wrist + Vector3(0, -0.1175, 2.35 * chord)
+	var root := Vector3(0, -0.14, 2.25)
 	var mid := (rear + root) * 0.5 + Vector3(0, -0.04, -0.42 * chord)
 	var km := MeshKit.new()
 	km.ctri(Vector3.ZERO, wrist, elbow, bone, bone, bone)
@@ -380,7 +380,7 @@ func _wing(i: int) -> void:
 	var wn := _node(sh, wrist, "Wrist%d" % i)
 	rig.wrists[i] = wn
 	var angles := [8.0, 36.0, 64.0, 90.0]
-	var lens := [3.1, 2.9, 2.4, 1.9]
+	var lens := [3.8, 3.55, 2.95, 2.35]
 	var tips: Array[Vector3] = []
 	var kf := MeshKit.new()
 	for f in 4:

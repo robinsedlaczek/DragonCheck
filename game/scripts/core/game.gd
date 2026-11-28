@@ -61,6 +61,16 @@ func start_race() -> void:
 	_swap(RaceScene.new())
 
 
+## Ebene fuer Menues und Anzeigen. Im VR-Modus liegt sie auf einer Tafel in der 3D-Welt.
+func ui_layer(owner_node: Node, layer: int = 1) -> Node:
+	if vr_active and VrRig.instance != null:
+		return VrRig.instance.ui_container(owner_node)
+	var canvas := CanvasLayer.new()
+	canvas.layer = layer
+	owner_node.add_child(canvas)
+	return canvas
+
+
 func quit() -> void:
 	Save.flush()
 	get_tree().quit()

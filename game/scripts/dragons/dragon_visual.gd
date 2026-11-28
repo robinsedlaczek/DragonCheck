@@ -34,10 +34,10 @@ var look := Vector2.ZERO
 var _phase := 0.0
 var _t := 0.0
 var _eat_smooth := 0.0
-var _stand_pitch := deg_to_rad(7.0)
+var _stand_pitch := deg_to_rad(14.0)
 var _stand_height := 1.7
 var _stand_shoulder := 1.0
-var _stand_yaw := deg_to_rad(14.0)
+var _stand_yaw := deg_to_rad(26.0)
 
 
 func setup(definition: DragonDefinition) -> void:

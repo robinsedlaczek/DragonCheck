@@ -35,5 +35,5 @@ cruise_speed = 40.0
 max_speed = 52.0
 acceleration = 16.0
 turn_rate = 1.55
-boost_factor = 1.5
+boost_factor = 1.36
 character = SubResource("character")

@@ -7,8 +7,8 @@ shader_type spatial;
 uniform vec3 base_color : source_color = vec3(0.6, 0.08, 0.06);
 uniform vec3 belly_color : source_color = vec3(0.85, 0.6, 0.35);
 uniform vec3 dark_color : source_color = vec3(0.2, 0.02, 0.02);
-uniform float scales_around = 26.0;
-uniform float scales_along = 7.0;
+uniform float scales_around = 36.0;
+uniform float scales_along = 9.5;
 uniform float scale_strength = 1.0;
 uniform float gloss = 0.5;
 uniform float metal = 0.15;
@@ -40,9 +40,9 @@ void fragment() {
 	// Ruecken etwas dunkler, grossflaechige Farbschwankung.
 	float back = smoothstep(0.2, 0.0, abs(UV.x - 0.25));
 	float blotch = fbm(vec2(UV.x * 5.0, UV.y * 0.9));
-	vec3 col = base_color * (0.72 + 0.5 * cell.z * 0.6 + 0.3 * blotch);
+	vec3 col = base_color * (0.8 + 0.3 * cell.z + 0.3 * blotch);
 	col = mix(col, dark_color, back * 0.55 * belly_flag);
-	col = mix(dark_color * 0.7, col, mix(1.0, edge, 0.85 * scale_strength));
+	col = mix(mix(dark_color, base_color, 0.35), col, mix(1.0, edge, 0.6 * scale_strength));
 	vec3 bcol = belly_color * (0.85 + 0.25 * plate_dome) * mix(0.55, 1.0, plate_edge);
 	col = mix(col, bcol, belly);
 

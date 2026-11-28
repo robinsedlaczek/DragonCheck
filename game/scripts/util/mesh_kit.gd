@@ -236,6 +236,15 @@ func commit(material: Material = null) -> ArrayMesh:
 	return mesh
 
 
+## Fuegt die Dreiecke als weitere Oberflaeche an ein bestehendes Mesh an (z. B. Stamm + Krone).
+func commit_into(mesh: ArrayMesh, material: Material) -> ArrayMesh:
+	st.generate_normals()
+	st.index()
+	st.commit(mesh)
+	mesh.surface_set_material(mesh.get_surface_count() - 1, material)
+	return mesh
+
+
 ## Haengt das Mesh als MeshInstance3D an parent. Gibt null zurueck, wenn nichts gebaut wurde.
 func attach(parent: Node3D, material: Material, shadows: bool = true) -> MeshInstance3D:
 	if empty:
