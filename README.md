@@ -11,7 +11,8 @@ Computer oder zu zweit am geteilten Bildschirm. Gespielt wird mit Controllern.
 
 | Was | Wie |
 |-----|-----|
-| Spiel starten (Vollbild) | Doppelklick auf `DragonCheck.bat` |
+| Spiel starten (fertige EXE, Vollbild) | Doppelklick auf `build\windows\DragonCheck.exe` |
+| Spiel aus dem Quelltext starten (Vollbild) | Doppelklick auf `DragonCheck.bat` |
 | VR starten (Quest 3 über Link / Air Link, SteamVR …) | Doppelklick auf `DragonCheck-VR.bat` |
 | Projekt im Editor öffnen | Doppelklick auf `Editor.bat` |
 
@@ -79,8 +80,20 @@ je Drache (Hunger, Durst, Müdigkeit, Zuneigung) ist im Spielstand bereits vorge
 
 ## Windows-Build (EXE)
 
-1. `Editor.bat` starten, im Editor *Editor → Exportvorlagen verwalten → Herunterladen*.
-2. *Projekt → Exportieren → Windows Desktop → Projekt exportieren*. Ziel: `build/windows/DragonCheck.exe`.
+Die fertige EXE liegt nach dem Build unter `build/windows/DragonCheck.exe` – eine einzelne Datei
+(ca. 109 MB), die ohne installierte Engine läuft und sich auf andere Windows-PCs kopieren lässt.
+Sie startet im Vollbild; **F11** schaltet zwischen Vollbild und Fenster um, `--windowed` startet im Fenster.
+Der Ordner `build/` liegt nicht im Git-Repository.
+
+Neu bauen nach Änderungen:
+
+```sh
+tools/godot.sh --headless --export-release "Windows Desktop"
+```
+
+Voraussetzung sind die Exportvorlagen für Godot 4.7.2 (Windows x86_64). Sie liegen unter
+`%APPDATA%\Godot\export_templates.7.2.stable\`. Auf einem anderen Rechner: `Editor.bat` starten,
+*Editor → Exportvorlagen verwalten → Herunterladen*.
 
 ## Meta Quest 3 (eigenständige App)
 
@@ -88,7 +101,7 @@ Das Projekt ist vorbereitet (Mobile-Renderer und OpenXR sind für Android einges
 „Meta Quest 3" liegt bei). Für den Build fehlen noch Werkzeuge, die nicht im Repository liegen:
 
 1. Android-Studio (SDK, NDK) und ein JDK 17 installieren; Pfade in den Godot-Editoreinstellungen eintragen.
-2. Im Editor die Exportvorlagen herunterladen und *Projekt → Android-Build-Vorlage installieren*.
+2. Im Editor die Exportvorlagen herunterladen (installiert sind bisher nur die Windows-Vorlagen) und *Projekt → Android-Build-Vorlage installieren*.
 3. In der AssetLib das Plugin **Godot OpenXR Vendors** installieren und aktivieren.
 4. *Projekt → Exportieren → Meta Quest 3* → APK bauen und per USB auf die Quest laden.
 

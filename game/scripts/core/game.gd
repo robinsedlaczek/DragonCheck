@@ -24,6 +24,15 @@ func _ready() -> void:
 	if opts.has("shot"):
 		# Testlaeufe sollen dem Benutzer nicht den Tastaturfokus wegnehmen.
 		DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_NO_FOCUS, true)
+	elif OS.has_feature("template") and not opts.has("windowed") and DisplayServer.get_name() != "headless":
+		# Das fertige Spiel (EXE) startet im Vollbild; F11 schaltet um, --windowed startet im Fenster.
+		get_window().mode = Window.MODE_FULLSCREEN
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F11:
+		var win := get_window()
+		win.mode = Window.MODE_WINDOWED if win.mode == Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
 
 
 func boot(host: Node) -> void:

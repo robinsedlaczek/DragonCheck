@@ -20,7 +20,7 @@ Legende: ⬜ offen · 🔄 in Arbeit · ✅ fertig · ⚠️ fertig mit Einschr�
 | 9 | Menüs, HUD, Splitscreen, Rennablauf | ✅ | Pause, Ergebnis, Bestzeiten |
 | 10 | Computergegner | ✅ | weicht Winden aus, holt Leckerlis, Gummiband |
 | 11 | Ton (prozedural) | ⚠️ | erzeugt und fehlerfrei geladen, aber noch nicht nach Gehör abgestimmt |
-| 12 | VR-Modus und Export (Windows, Quest 3) | ⚠️ | Code und Presets fertig; ohne Headset und Android-SDK nicht getestet |
+| 12 | VR-Modus und Export (Windows, Quest 3) | ⚠️ | Windows-EXE gebaut und gestartet (Rennen, Menü, Splitscreen geprüft). VR-Code und Quest-Preset fertig, aber ohne Headset und Android-SDK nicht getestet |
 | 13 | Test, Feinschliff, Dokumentation | ⚠️ | automatische Tests und README fertig; Probespiel mit Controller durch Menschen steht aus |
 
 ### Gemessen (Windows, RTX 4000 Ada, 1600×900, VSync aus)
@@ -36,7 +36,6 @@ Legende: ⬜ offen · 🔄 in Arbeit · ✅ fertig · ⚠️ fertig mit Einschr�
 
 - **Probespiel:** Steuerungsgefühl (Wendigkeit, Tempo, Stärke des Gegenwinds) mit echten Spielern abstimmen.
 - **VR:** am Headset testen (Sitzposition, Lesbarkeit der Anzeigetafel, Bildrate). Quest-Build braucht Android-SDK, JDK und das OpenXR-Vendors-Plugin.
-- **Windows-EXE:** Exportvorlagen im Editor herunterladen, dann exportieren. Bis dahin startet `DragonCheck.bat` das Spiel über die Engine.
 - **Kollisionen:** Gelände, Burg, Felsinseln und Hochhäuser sind Hindernisse; Tore, Bäume und Dorfhäuser noch nicht.
 - **Standpose der Drachen:** Flügel klappen als zwei starre Teile; ein Skelett mit mehr Gelenken würde natürlicher wirken.
 
@@ -204,4 +203,5 @@ tools/                  Startskripte (Editor, Spiel, VR, Screenshots)
 |-------|----------|
 | 28.11.2026 | Plan erstellt, Phase 0 abgeschlossen |
 | 28.11.2026 | Phasen 1–10 umgesetzt und automatisch getestet; Phasen 11–13 mit Einschränkungen (siehe Fortschritt) |
+| 28.11.2026 | Windows-EXE exportiert (`build/windows/DragonCheck.exe`), startet im Vollbild, F11 schaltet um |
 | 28.11.2026 | Abweichung vom Plan: Streckenlänge auf ca. 1,65 km erhöht und Leckerlis reduziert, damit ein Rennen etwa 1,5 Minuten dauert |
