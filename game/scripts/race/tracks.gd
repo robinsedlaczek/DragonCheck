@@ -7,7 +7,7 @@ static var _all: Array[TrackDefinition] = []
 
 static func all() -> Array[TrackDefinition]:
 	if _all.is_empty():
-		_all = [_medieval(), _scifi(), _berlin(), _silvester()]
+		_all = [_medieval(), _scifi(), _berlin(), _silvester(), _volcano(), _clouds()]
 	return _all
 
 
@@ -143,4 +143,42 @@ static func _silvester() -> TrackDefinition:
 	t.treats = [[0.06, 0, 0], [0.19, 8, 3], [0.33, -8, 0], [0.45, 0, 5], [0.58, 8, -3], [0.71, -8, 2], [0.84, 0, -4], [0.95, 8, 0]]
 	t.winds = [[0.12, -9, 0, 11, 70], [0.26, 9, 2, 11, 70], [0.39, -8, -2, 11, 75], [0.52, 9, 0, 11, 70],
 			[0.65, -9, 3, 11, 70], [0.78, 8, -2, 12, 80], [0.90, -9, 0, 11, 70]]
+	return t
+
+
+static func _volcano() -> TrackDefinition:
+	var t := TrackDefinition.new()
+	t.id = &"volcano"
+	t.display_name = "Vulkaninsel Feuerschlund"
+	t.theme = "Vulkan"
+	t.color = Color(1.0, 0.42, 0.15)
+	t.description = "Rund um den Vulkan und einmal quer durch den Krater, dicht über dem Lavasee."
+	t.world_script = load("res://scripts/worlds/volcano_world.gd")
+	t.laps = 2
+	# Dreiviertelkreis um den Berg, dann über den Rand in den Krater und im Bogen zurück.
+	t.points([
+		[0, 122, 345], [190, 124, 295], [335, 132, 80], [305, 168, -175], [130, 232, -335],
+		[-95, 298, -305], [-195, 342, -175], [-102, 356, -92], [0, 274, 0], [98, 354, 98],
+		[235, 294, 255], [255, 218, 425], [100, 164, 525], [-110, 132, 505], [-235, 122, 405],
+		[-155, 120, 342],
+	], 0.8)
+	t.treats = [[0.06, 0, 0], [0.2, 8, 3], [0.34, -8, 0], [0.5, 0, 0], [0.64, 8, -3], [0.78, -8, 2], [0.92, 0, 4]]
+	t.winds = [[0.13, -9, 0, 11, 70], [0.27, 9, 2, 11, 70], [0.41, -8, -2, 11, 70], [0.57, 9, 0, 11, 70],
+			[0.71, -9, 3, 11, 70], [0.85, 8, -2, 11, 70]]
+	return t
+
+
+static func _clouds() -> TrackDefinition:
+	var t := TrackDefinition.new()
+	t.id = &"clouds"
+	t.display_name = "Wolkenreich"
+	t.theme = "Über den Wolken"
+	t.color = Color(1.0, 0.65, 0.88)
+	t.description = "Ein Kleeblatt aus drei Schleifen um das Kristallschloss, hoch über dem Wolkenmeer und unter Regenbögen hindurch."
+	t.world_script = load("res://scripts/worlds/cloud_world.gd")
+	t.laps = 2
+	t.trefoil(97.0, 152.0, 45.0, 24)
+	t.treats = [[0.05, 0, 0], [0.18, 8, 3], [0.31, -8, 0], [0.44, 0, 5], [0.57, 8, -3], [0.7, -8, 2], [0.83, 0, -4], [0.95, 8, 0]]
+	t.winds = [[0.11, -9, 0, 11, 70], [0.24, 9, 2, 11, 70], [0.37, -8, -2, 11, 70], [0.5, 9, 0, 11, 70],
+			[0.63, -9, 3, 11, 70], [0.76, 8, -2, 11, 70], [0.89, -9, 0, 11, 70]]
 	return t

@@ -12,6 +12,8 @@ uniform vec3 snow : source_color = vec3(0.92, 0.94, 0.97);
 uniform float snow_height = 250.0;
 uniform float water_level = 0.0;
 uniform float rock_bias = 0.0;
+// Oberhalb dieser Hoehe ist der Boden immer Fels (z. B. Vulkanhang).
+uniform float rock_height = 100000.0;
 
 varying vec3 wpos;
 varying vec3 wnrm;
@@ -33,6 +35,7 @@ void fragment() {
 	vec3 rock = mix(rock_a, rock_b, fbm(vec2(wpos.x * 0.03 + wpos.z * 0.02, wpos.y * 0.12))) * (0.7 + 0.6 * fine);
 
 	float rockiness = smoothstep(0.1, 0.3, slope + (mid - 0.5) * 0.14 + rock_bias);
+	rockiness = max(rockiness, smoothstep(rock_height - 35.0, rock_height + 35.0, wpos.y + (mid - 0.5) * 60.0));
 	vec3 col = mix(grass, rock, rockiness);
 	float shore = smoothstep(water_level + 3.5, water_level + 0.4, wpos.y + (mid - 0.5) * 2.0);
 	col = mix(col, sand * (0.85 + 0.3 * fine), shore);
