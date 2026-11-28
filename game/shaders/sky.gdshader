@@ -65,10 +65,14 @@ void sky() {
 	float sun_dot = max(dot(d, sd), 0.0);
 
 	if (star_amount > 0.0 && h > -0.05) {
-		vec3 q = d * 190.0;
-		float s = hash13(floor(q));
-		float tw = hash13(floor(q) + 7.0);
-		col += vec3(1.0, 0.95, 0.9) * step(1.0 - 0.006 * star_amount, s) * (0.4 + 2.5 * tw) * smoothstep(-0.05, 0.2, h);
+		// Jede Zelle der Himmelskugel kann einen Stern tragen: ein runder Punkt in der Zellmitte.
+		vec3 q = d * 230.0;
+		vec3 cell = floor(q);
+		float s = hash13(cell);
+		float tw = hash13(cell + 7.0);
+		float dist = length(fract(q) - 0.5);
+		float point = smoothstep(0.1 + 0.22 * tw, 0.0, dist);
+		col += mix(vec3(0.8, 0.88, 1.0), vec3(1.0, 0.92, 0.8), tw) * step(1.0 - 0.012 * star_amount, s) * point * (0.6 + 3.0 * tw) * smoothstep(-0.05, 0.2, h);
 	}
 	if (nebula_amount > 0.0) {
 		float n1 = fbm3(d * 2.2 + vec3(1.3, 0.0, 4.1));

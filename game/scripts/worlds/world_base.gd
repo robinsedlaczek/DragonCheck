@@ -192,3 +192,106 @@ func add_beam(top: Vector3, bottom: Vector3, radius: float, color: Color, streng
 ## Baut ein Tor/Leckerli nur einmal und kopiert es danach (die Meshes werden geteilt).
 func _clone(proto: Node3D) -> Node3D:
 	return proto.duplicate()
+
+
+## Ebene Bodenflaeche um den Ursprung.
+func flat_ground(half: float, material: Material, y: float = 0.0) -> void:
+	var k := MeshKit.new()
+	k.face(Vector3(0, y, 0), Vector3(half, 0, 0), Vector3(0, 0, -half))
+	k.attach(self, material, false)
+
+
+## Flaches Band entlang einer Punktfolge (Fluss, Strasse, Lavastrom).
+func ribbon(points: Array[Vector3], width: float, material: Material) -> void:
+	var k := MeshKit.new()
+	var left := PackedVector3Array()
+	var right := PackedVector3Array()
+	for i in points.size():
+		var dir := points[mini(i + 1, points.size() - 1)] - points[maxi(i - 1, 0)]
+		var side := Vector3(dir.z, 0, -dir.x).normalized() * width * 0.5
+		left.append(points[i] - side)
+		right.append(points[i] + side)
+	var along := 0.0
+	for i in points.size() - 1:
+		var step := points[i].distance_to(points[i + 1])
+		k.quad_out(left[i], left[i + 1], right[i + 1], right[i], Vector3.UP)
+		along += step
+	k.attach(self, material, false)
+
+
+## Nadelbaum fuer MultiMesh (Stamm + drei Kegel).
+func pine_mesh(dark: Color = Color(0.07, 0.2, 0.08), light: Color = Color(0.16, 0.3, 0.1)) -> ArrayMesh:
+	var trunk := MeshKit.new()
+	trunk.cylinder(Vector3(0, -1.0, 0), Vector3(0, 3.4, 0), 0.5, 0.32, 6, false)
+	var mesh := trunk.commit(Mat.std(Color(0.2, 0.13, 0.08), 0.9))
+	var crown := MeshKit.new()
+	for c in 3:
+		crown.cylinder(Vector3(0, 2.2 + c * 2.7, 0), Vector3(0, 7.0 + c * 2.7, 0), 3.0 - c * 0.75, 0.05, 8, true)
+	crown.commit_into(mesh, Mat.surface(0, dark, light, 0.6, 0.9))
+	return mesh
+
+
+## Laubbaum fuer MultiMesh (Stamm + runde Krone), etwa 9 m hoch.
+func round_tree_mesh(dark: Color = Color(0.1, 0.26, 0.07), light: Color = Color(0.25, 0.4, 0.12)) -> ArrayMesh:
+	var trunk := MeshKit.new()
+	trunk.cylinder(Vector3(0, -1.0, 0), Vector3(0, 4.5, 0), 0.55, 0.38, 6, false)
+	var mesh := trunk.commit(Mat.std(Color(0.22, 0.15, 0.09), 0.9))
+	var crown := MeshKit.new()
+	crown.sphere(Vector3(0, 6.6, 0), Vector3(3.6, 3.0, 3.6), 5, 8)
+	crown.sphere(Vector3(1.4, 5.6, 0.8), Vector3(2.4, 2.0, 2.4), 4, 7)
+	crown.sphere(Vector3(-1.3, 5.9, -0.9), Vector3(2.5, 2.1, 2.5), 4, 7)
+	crown.commit_into(mesh, Mat.surface(0, dark, light, 0.5, 0.9))
+	return mesh
+
+
+## Schwebende Insel: oben flach und gruen, unten ein Felszapfen. Wird auch zum Hindernis.
+func add_island(center: Vector3, size: float, top_kit: MeshKit, rock_kit: MeshKit) -> void:
+	top_kit.sphere(center, Vector3(size, size * 0.15, size), 6, 20)
+	var pts := PackedVector3Array()
+	var rr := PackedVector2Array()
+	var drift := Vector3.ZERO
+	for j in 8:
+		var t := float(j) / 7.0
+		drift += Vector3(rng.randf_range(-1.0, 1.0), 0, rng.randf_range(-1.0, 1.0)) * size * 0.05
+		var rad := size * 0.985 * pow(1.0 - t, 0.7) * rng.randf_range(0.86, 1.1) + 0.4
+		pts.append(center + drift * t + Vector3(0, -t * size * 1.3 + 0.5, 0))
+		rr.append(Vector2(rad, rad * rng.randf_range(0.85, 1.1)))
+	rock_kit.loft(pts, rr, 14, Vector3.BACK, true)
+	add_obstacle(Vector2(center.x, center.z), Vector2(size * 0.72, size * 0.72), center.y - size * 0.8, center.y + size * 0.16)
+
+
+## Ring-Tor aus drei Schichten: Rahmen, Leuchtstuecke, optional ein Schriftzug am Start.
+## Liefert den Knoten; das Tor liegt in der lokalen XY-Ebene.
+func ring_gate(radius: float, frame: Material, light: Material, tube: Vector2 = Vector2(1.3, 1.5), lights: int = 12) -> Node3D:
+	var basis_xy := Basis(Vector3.RIGHT, Vector3.BACK, Vector3.UP)
+	var node := Node3D.new()
+	var k := MeshKit.new()
+	k.torus(Vector3.ZERO, basis_xy, radius + 1.8, tube, 44, 8)
+	k.attach(node, frame)
+	var kl := MeshKit.new()
+	for i in lights:
+		var a := TAU * i / float(lights) + 0.26
+		var p := Vector3(cos(a), sin(a), 0) * (radius + 1.8)
+		for z: float in [-tube.x - 0.15, tube.x + 0.15]:
+			kl.box(p + Vector3(0, 0, z), Vector3(2.4, 0.9, 0.45), Basis(Vector3.BACK, a + PI * 0.5))
+	kl.attach(node, light, false)
+	return node
+
+
+## Schriftzug ueber dem Starttor (von beiden Seiten lesbar).
+func start_label(gate: Node3D, radius: float, color: Color) -> void:
+	for z: float in [-0.5, 0.5]:
+		var label := Label3D.new()
+		label.text = "START  ·  ZIEL"
+		label.font = UiKit.font(true)
+		label.font_size = 160
+		label.pixel_size = 0.035
+		label.modulate = color
+		label.outline_size = 24
+		label.outline_modulate = Color(0, 0, 0, 0.7)
+		label.shaded = false
+		label.double_sided = false
+		label.position = Vector3(0, radius + 9.0, z)
+		if z > 0.0:
+			label.rotation.y = PI
+		gate.add_child(label)

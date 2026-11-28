@@ -7,7 +7,7 @@ static var _all: Array[TrackDefinition] = []
 
 static func all() -> Array[TrackDefinition]:
 	if _all.is_empty():
-		_all = [_medieval(), _scifi()]
+		_all = [_medieval(), _scifi(), _berlin(), _silvester()]
 	return _all
 
 
@@ -97,4 +97,50 @@ static func _scifi() -> TrackDefinition:
 		[0.80, 9, 3, 11, 70],
 		[0.94, -8, -3, 11, 70],
 	]
+	return t
+
+
+static func _berlin() -> TrackDefinition:
+	var t := TrackDefinition.new()
+	t.id = &"berlin"
+	t.display_name = "Berlin"
+	t.theme = "Hauptstadt"
+	t.color = Color(1.0, 0.86, 0.2)
+	t.description = "Über das Brandenburger Tor, Unter den Linden zum Dom, um den Fernsehturm, an der Spree zurück über den Reichstag und um die Siegessäule."
+	t.world_script = load("res://scripts/worlds/berlin_world.gd")
+	t.laps = 1
+	# Ein langer Kurs von West nach Ost und zurück (Norden = -z).
+	t.points([
+		[-330, 74, 0], [-150, 78, 0], [0, 82, 0], [240, 84, 0], [470, 88, 10],
+		[640, 104, 45], [820, 150, 62], [960, 195, 55], [1062, 212, 0], [1060, 215, -82],
+		[980, 212, -132], [880, 186, -150], [720, 132, -188], [520, 102, -232], [300, 92, -252],
+		[160, 90, -216], [60, 88, -170], [-80, 82, -150], [-300, 78, -150], [-560, 78, -122],
+		[-740, 82, -96], [-884, 86, -46], [-904, 86, 30], [-832, 84, 86], [-720, 80, 70],
+		[-560, 76, 26],
+	])
+	t.treats = [
+		[0.05, 0, 0], [0.16, 8, 3], [0.27, -8, 0], [0.37, 0, 6], [0.47, 8, -3],
+		[0.57, -8, 2], [0.67, 0, -5], [0.78, 9, 2], [0.88, -8, 0], [0.96, 0, 4],
+	]
+	t.winds = [
+		[0.10, -9, 0, 11, 70], [0.21, 9, 2, 11, 70], [0.32, -8, -2, 11, 75], [0.42, 9, 0, 11, 70],
+		[0.52, -9, 3, 11, 70], [0.62, 8, -2, 12, 80], [0.73, -9, 0, 11, 70], [0.83, 9, 2, 11, 70],
+		[0.92, -8, -2, 11, 70],
+	]
+	return t
+
+
+static func _silvester() -> TrackDefinition:
+	var t := TrackDefinition.new()
+	t.id = &"silvester"
+	t.display_name = "Silvesternacht"
+	t.theme = "Sternennacht"
+	t.color = Color(1.0, 0.5, 0.85)
+	t.description = "Eine liegende Acht über winterliche Felder: links das Dorf, rechts die Kuhweide, überall Feuerwerk."
+	t.world_script = load("res://scripts/worlds/silvester_world.gd")
+	t.laps = 2
+	t.figure_eight(405.0, 240.0, 88.0, 30.0, 16)
+	t.treats = [[0.06, 0, 0], [0.19, 8, 3], [0.33, -8, 0], [0.45, 0, 5], [0.58, 8, -3], [0.71, -8, 2], [0.84, 0, -4], [0.95, 8, 0]]
+	t.winds = [[0.12, -9, 0, 11, 70], [0.26, 9, 2, 11, 70], [0.39, -8, -2, 11, 75], [0.52, 9, 0, 11, 70],
+			[0.65, -9, 3, 11, 70], [0.78, 8, -2, 12, 80], [0.90, -9, 0, 11, 70]]
 	return t

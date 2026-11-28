@@ -123,6 +123,17 @@ func _setup_views() -> void:
 	if watched.is_empty():
 		watched.append(racers[0])
 
+	if Game.opts.has("cam"):
+		# Testhilfe: feste Kamera, --cam=x,y,z,zielx,ziely,zielz
+		var v: PackedFloat64Array = String(Game.opts["cam"]).split_floats(",")
+		var fixed := Camera3D.new()
+		fixed.far = 6000.0
+		fixed.fov = 55.0
+		add_child(fixed)
+		fixed.look_at_from_position(Vector3(v[0], v[1], v[2]), Vector3(v[3], v[4], v[5]))
+		fixed.make_current()
+		return
+
 	if Game.vr_active:
 		VrRig.instance.ride(watched[0])
 		_add_hud(watched[0], 0.0, 1.0)
