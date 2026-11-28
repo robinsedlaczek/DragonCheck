@@ -37,7 +37,11 @@ func steer() -> Vector2:
 				if away.length() < 0.5:
 					away = -w.lateral if w.lateral.length() > 0.5 else Vector2.RIGHT
 				want = w.lateral + away.normalized() * (w.radius + 10.0)
-	want = want.limit_length(race.def.gate_radius - 4.0)
+	# In der Schwierigkeit "Normal" haelt der Computer mehr Abstand zum Ringrahmen.
+	want = want.limit_length(race.def.gate_radius - (9.0 if racer.hard else 5.0))
+	# Testhilfe: --ai-offset=<m> laesst den ersten Computerpiloten absichtlich seitlich versetzt fliegen.
+	if racer.index == 0 and Game.opts.has("ai-offset"):
+		want = Vector2(float(Game.opts["ai-offset"]), 0.0)
 	_lateral = _lateral.lerp(want, 0.06)
 
 	var look := clampf(racer.speed * 0.95, 32.0, 75.0)

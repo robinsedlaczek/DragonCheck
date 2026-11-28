@@ -1,19 +1,23 @@
 class_name Hud
 extends Control
-## Anzeige eines Spielers im Rennen: Platz, Runde, Zeit, Tempo, Turbo und Hinweise.
+## Anzeige eines Spielers im Rennen: Platz, Runde, Zeit, Tempo, Turbo, Hinweise und eine
+## schematische Streckenkarte mit allen Drachen. Jede Angabe steht auf einer eigenen
+## halbtransparenten Flaeche, damit sie vor jedem Hintergrund lesbar bleibt.
 
 var racer: Racer
-var racer_count := 2
+var racers: Array[Racer] = []
 
 var _place: Label
+var _place_caption: Label
 var _lap: Label
 var _time: Label
 var _best: Label
 var _speed: Label
-var _name: Label
+var _boost: ProgressBar
+var _msg_card: PanelContainer
 var _msg: Label
 var _big: Label
-var _boost_bar: ColorRect
+var _map: TrackMap
 var _msg_time := 0.0
 var _big_time := 0.0
 
@@ -22,72 +26,125 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
-func setup(r: Racer, count: int) -> void:
+## narrow: schmale Darstellung fuer den geteilten Bildschirm.
+func setup(r: Racer, all_racers: Array[Racer], track: TrackDefinition, narrow: bool) -> void:
 	racer = r
-	racer_count = count
-	_place = _label(76, 0.0, 0.0, Vector2(28, 14), HORIZONTAL_ALIGNMENT_LEFT)
-	_lap = _label(34, 0.0, 0.0, Vector2(32, 112), HORIZONTAL_ALIGNMENT_LEFT)
-	_time = _label(46, 1.0, 0.0, Vector2(-28, 18), HORIZONTAL_ALIGNMENT_RIGHT)
-	_best = _label(26, 1.0, 0.0, Vector2(-30, 78), HORIZONTAL_ALIGNMENT_RIGHT)
-	_speed = _label(40, 0.5, 1.0, Vector2(0, -74), HORIZONTAL_ALIGNMENT_CENTER)
-	_name = _label(26, 0.0, 1.0, Vector2(30, -24), HORIZONTAL_ALIGNMENT_LEFT)
-	_msg = _label(44, 0.5, 0.26, Vector2.ZERO, HORIZONTAL_ALIGNMENT_CENTER)
-	_big = _label(170, 0.5, 0.42, Vector2.ZERO, HORIZONTAL_ALIGNMENT_CENTER)
-	_name.text = racer.display_name()
-	_name.add_theme_color_override("font_color", racer.def.body_color.lightened(0.45))
+	racers = all_racers
+	var solo := racers.size() < 2
+	var pad := 18.0 if narrow else 26.0
 
-	var bg := ColorRect.new()
-	bg.color = Color(0, 0, 0, 0.45)
-	_anchor(bg, 0.5, 1.0)
-	bg.offset_left = -152
-	bg.offset_right = 152
-	bg.offset_top = -44
-	bg.offset_bottom = -24
-	add_child(bg)
-	_boost_bar = ColorRect.new()
-	_boost_bar.color = Color(1.0, 0.75, 0.15)
-	_anchor(_boost_bar, 0.5, 1.0)
-	_boost_bar.offset_left = -148
-	_boost_bar.offset_top = -40
-	_boost_bar.offset_bottom = -28
-	add_child(_boost_bar)
+	# Oben links: Platz und Runde
+	var left := UiKit.card(UiKit.PANEL, 18, 14)
+	var left_row := HBoxContainer.new()
+	left_row.add_theme_constant_override("separation", 26)
+	left.add_child(left_row)
+	_place = UiKit.label("1.", 60, UiKit.GOLD, true)
+	_place_caption = UiKit.caption("Training" if solo else "Platz", 18)
+	left_row.add_child(_stat(_place_caption, _place))
+	_place.visible = not solo
+	_lap = UiKit.label("1/3", 44, UiKit.TEXT, true)
+	left_row.add_child(_stat(UiKit.caption("Runde", 18), _lap))
+	add_child(left)
+	UiKit.pin(left, 0.0, 0.0, Vector2(pad, pad))
+
+	# Oben rechts: Zeit
+	var right := UiKit.card(UiKit.PANEL, 18, 14)
+	var right_col := VBoxContainer.new()
+	right_col.add_theme_constant_override("separation", 0)
+	right.add_child(right_col)
+	var cap := UiKit.caption("Zeit", 18)
+	cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	right_col.add_child(cap)
+	_time = UiKit.label("0:00.00", 44, UiKit.TEXT, true)
+	_time.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_time.custom_minimum_size = Vector2(190, 0)
+	right_col.add_child(_time)
+	_best = UiKit.label("", 20, UiKit.MUTED)
+	_best.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	right_col.add_child(_best)
+	add_child(right)
+	UiKit.pin(right, 1.0, 0.0, Vector2(-pad, pad))
+
+	# Unten Mitte: Tempo und Turbo
+	var mid := UiKit.card(UiKit.PANEL, 18, 12)
+	var mid_col := VBoxContainer.new()
+	mid_col.add_theme_constant_override("separation", 4)
+	mid.add_child(mid_col)
+	var speed_row := HBoxContainer.new()
+	speed_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	speed_row.add_theme_constant_override("separation", 8)
+	mid_col.add_child(speed_row)
+	_speed = UiKit.label("0", 40, UiKit.TEXT, true)
+	speed_row.add_child(_speed)
+	var unit := UiKit.label("km/h", 20, UiKit.MUTED)
+	unit.size_flags_vertical = Control.SIZE_SHRINK_END
+	speed_row.add_child(unit)
+	_boost = ProgressBar.new()
+	_boost.show_percentage = false
+	_boost.max_value = 1.0
+	_boost.custom_minimum_size = Vector2(200 if narrow else 260, 12)
+	var bar_bg := UiKit.box(Color(1, 1, 1, 0.12), 6, Color(1, 1, 1, 0.0), 0, 0)
+	bar_bg.shadow_size = 0
+	var bar_fill := UiKit.box(UiKit.GOLD, 6, Color(1, 1, 1, 0.0), 0, 0)
+	bar_fill.shadow_size = 0
+	_boost.add_theme_stylebox_override("background", bar_bg)
+	_boost.add_theme_stylebox_override("fill", bar_fill)
+	_boost.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mid_col.add_child(_boost)
+	add_child(mid)
+	UiKit.pin(mid, 0.5, 1.0, Vector2(0, -pad))
+
+	# Unten links: Name mit Farbe des Drachen
+	var tag := UiKit.card(UiKit.PANEL, 14, 10)
+	var tag_row := HBoxContainer.new()
+	tag_row.add_theme_constant_override("separation", 10)
+	tag.add_child(tag_row)
+	var dot := Panel.new()
+	dot.custom_minimum_size = Vector2(16, 16)
+	dot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var dot_box := UiKit.box(racer.def.body_color.lightened(0.25), 8, Color.WHITE, 2, 0)
+	dot_box.shadow_size = 0
+	dot.add_theme_stylebox_override("panel", dot_box)
+	tag_row.add_child(dot)
+	tag_row.add_child(UiKit.label(racer.display_name(), 22 if narrow else 24, UiKit.TEXT, true))
+	add_child(tag)
+	UiKit.pin(tag, 0.0, 1.0, Vector2(pad, -pad))
+
+	# Unten rechts: Streckenkarte
+	var map_card := UiKit.card(UiKit.PANEL, 18, 8)
+	_map = TrackMap.new()
+	var map_size := 150.0 if narrow else 210.0
+	_map.custom_minimum_size = Vector2(map_size, map_size)
+	_map.line_color = track.color.lightened(0.3)
+	_map.line_width = 3.0
+	_map.set_outline(track.outline(5))
+	map_card.add_child(_map)
+	add_child(map_card)
+	UiKit.pin(map_card, 1.0, 1.0, Vector2(-pad, -pad))
+
+	# Hinweise (z. B. "Gegenwind!") auf einer eigenen Flaeche
+	_msg_card = UiKit.card(Color(0.03, 0.05, 0.1, 0.8), 22, 14)
+	_msg = UiKit.label("", 34 if narrow else 40, UiKit.TEXT, true)
+	_msg.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_msg_card.add_child(_msg)
+	add_child(_msg_card)
+	UiKit.pin(_msg_card, 0.5, 0.24)
+	_msg_card.modulate.a = 0.0
+
+	_big = UiKit.label("", 150 if narrow else 180, UiKit.TEXT, true)
+	_big.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	add_child(_big)
+	UiKit.pin(_big, 0.5, 0.45)
 
 	racer.message.connect(show_message)
 
 
-func _anchor(c: Control, ax: float, ay: float) -> void:
-	c.anchor_left = ax
-	c.anchor_right = ax
-	c.anchor_top = ay
-	c.anchor_bottom = ay
-
-
-func _label(size: int, ax: float, ay: float, offset: Vector2, align: HorizontalAlignment) -> Label:
-	var l := Label.new()
-	l.add_theme_font_size_override("font_size", size)
-	l.add_theme_constant_override("outline_size", maxi(size / 5, 5))
-	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
-	l.horizontal_alignment = align
-	_anchor(l, ax, ay)
-	if ax <= 0.0:
-		l.grow_horizontal = Control.GROW_DIRECTION_END
-	elif ax >= 1.0:
-		l.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	else:
-		l.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	if ay <= 0.0:
-		l.grow_vertical = Control.GROW_DIRECTION_END
-	elif ay >= 1.0:
-		l.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	else:
-		l.grow_vertical = Control.GROW_DIRECTION_BOTH
-	l.offset_left = offset.x
-	l.offset_right = offset.x
-	l.offset_top = offset.y
-	l.offset_bottom = offset.y
-	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(l)
-	return l
+func _stat(caption: Label, value: Label) -> VBoxContainer:
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", -4)
+	col.add_child(caption)
+	col.add_child(value)
+	return col
 
 
 func show_message(text: String, seconds: float, color: Color = Color.WHITE) -> void:
@@ -107,18 +164,24 @@ func _process(delta: float) -> void:
 	if racer == null or not is_instance_valid(racer):
 		return
 	_place.text = "%d." % racer.place
-	_place.add_theme_color_override("font_color", Color(1.0, 0.85, 0.25) if racer.place == 1 else Color.WHITE)
-	_lap.text = "Runde %d/%d" % [mini(racer.lap + 1, racer.laps), racer.laps]
-	var t := racer.finish_time if racer.is_finished() else racer.race_time
-	_time.text = Save.format_time(t)
-	_best.text = "Beste Runde %s" % Save.format_time(racer.best_lap) if racer.best_lap > 0.0 else ""
-	_speed.text = "%d km/h" % int(racer.speed * 3.6)
-	_speed.add_theme_color_override("font_color", Color(1.0, 0.8, 0.2) if racer.boost > 0.0 else Color.WHITE)
-	_boost_bar.offset_right = -148.0 + 296.0 * clampf(racer.boost / Racer.BOOST_SECONDS, 0.0, 1.0)
+	_place.add_theme_color_override("font_color", UiKit.GOLD if racer.place == 1 else UiKit.TEXT)
+	_lap.text = "%d/%d" % [mini(racer.lap + 1, racer.laps), racer.laps]
+	_time.text = Save.format_time(racer.finish_time if racer.is_finished() else racer.race_time)
+	_best.text = ("Beste Runde  %s" % Save.format_time(racer.best_lap)) if racer.best_lap > 0.0 else ""
+	_speed.text = "%d" % int(racer.speed * 3.6)
+	_speed.add_theme_color_override("font_color", UiKit.GOLD if racer.boost > 0.0 else UiKit.TEXT)
+	_boost.value = clampf(racer.boost / Racer.BOOST_SECONDS, 0.0, 1.0)
+
+	var marks: Array[Dictionary] = []
+	for other in racers:
+		if other != racer and is_instance_valid(other):
+			marks.append({"pos": Vector2(other.position.x, other.position.z), "color": other.def.body_color.lightened(0.2), "radius": 5.5})
+	marks.append({"pos": Vector2(racer.position.x, racer.position.z), "color": racer.def.body_color.lightened(0.2), "radius": 6.5, "ring": true})
+	_map.set_markers(marks)
 
 	_msg_time -= delta
-	_msg.modulate.a = clampf(_msg_time * 3.0, 0.0, 1.0)
 	if racer.off_track > 0.4 and _msg_time <= 0.0:
-		show_message("Zurück zur Strecke!", 0.5, Color(1.0, 0.5, 0.3))
+		show_message("Zurück zur Strecke!", 0.5, UiKit.DANGER)
+	_msg_card.modulate.a = clampf(_msg_time * 3.0, 0.0, 1.0)
 	_big_time -= delta
 	_big.modulate.a = clampf(_big_time * 3.0, 0.0, 1.0)

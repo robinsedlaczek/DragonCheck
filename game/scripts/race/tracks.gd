@@ -11,6 +11,12 @@ static func all() -> Array[TrackDefinition]:
 	return _all
 
 
+## Zufaellige Strecke fuer ein Rennen.
+static func random_id() -> StringName:
+	var list := all()
+	return list[randi() % list.size()].id
+
+
 static func by_id(id: StringName) -> TrackDefinition:
 	for t in all():
 		if t.id == id:
@@ -30,6 +36,8 @@ static func _medieval() -> TrackDefinition:
 	var t := TrackDefinition.new()
 	t.id = &"medieval"
 	t.display_name = "Burg Drachenfels"
+	t.theme = "Mittelalter"
+	t.color = Color(1.0, 0.72, 0.3)
 	t.description = "Mittelalter: Rund um die Burg, über das Dorf und zwischen den schwebenden Felsen hindurch."
 	t.world_script = load("res://scripts/worlds/medieval_world.gd")
 	t.laps = 3
@@ -62,6 +70,8 @@ static func _scifi() -> TrackDefinition:
 	var t := TrackDefinition.new()
 	t.id = &"scifi"
 	t.display_name = "Neonstadt Orbit 7"
+	t.theme = "Science-Fiction"
+	t.color = Color(0.3, 0.9, 1.0)
 	t.description = "Science-Fiction: Durch die Häuserschluchten einer Stadt der Zukunft, vorbei am Zentralturm."
 	t.world_script = load("res://scripts/worlds/scifi_world.gd")
 	t.laps = 3

@@ -11,6 +11,8 @@ var _look := Vector3(-3.0, 4.0, -8.0)
 var _dist := 36.0
 var _height := 8.5
 var _centre := 0.0
+var _ui: Node
+var _menu: MainMenu
 var _pan := 0.0
 
 
@@ -26,11 +28,27 @@ func _ready() -> void:
 		cam.far = 3000.0
 		add_child(cam)
 		cam.make_current()
-	var ui := Game.ui_layer(self)
-	var menu := MainMenu.new()
-	menu.focus_changed.connect(_on_focus)
-	ui.add_child(menu)
+	_ui = Game.ui_layer(self)
+	_menu = MainMenu.new()
+	_menu.focus_changed.connect(_on_focus)
+	_menu.training_requested.connect(Game.start_race)
+	_menu.race_requested.connect(_on_race_requested)
+	_ui.add_child(_menu)
 	_move_camera(1.0)
+
+
+## Rennen: erst das Gluecksrad zeigen, das die Strecke auslost, dann starten.
+func _on_race_requested() -> void:
+	_menu.visible = false
+	_focus = -1
+	var wheel := TrackRoulette.new()
+	wheel.finished.connect(_on_track_drawn)
+	_ui.add_child(wheel)
+
+
+func _on_track_drawn(track_id: StringName) -> void:
+	Game.track_id = track_id
+	Game.start_race()
 
 
 func _on_focus(dragon_index: int) -> void:

@@ -12,6 +12,7 @@ var racers: Array[Racer] = []
 var treats: Array[Treat] = []
 var winds: Array[WindZone] = []
 var huds: Array[Hud] = []
+var gate_offsets := PackedFloat32Array()
 var state: State = State.COUNTDOWN
 
 var _countdown := 4.3
@@ -52,6 +53,7 @@ func _build_course() -> void:
 	var gates := int(round(path.length / def.gate_spacing))
 	for i in gates:
 		var s := path.length * float(i) / gates
+		gate_offsets.append(s)
 		var gate := world.make_gate(def.gate_radius, i == 0)
 		add_child(gate)
 		gate.transform = Transform3D(path.frame_at(s), path.pos_at(s))
@@ -73,10 +75,15 @@ func _build_course() -> void:
 func _spawn_racers() -> void:
 	_autopilot = Game.opts.has("autopilot")
 	var humans := 0 if _autopilot else Game.player_count()
-	for i in 2:
+	# Im Training fliegt der Spieler allein.
+	var count := 1 if Game.mode == Game.Mode.TRAINING and not _autopilot else 2
+	for i in count:
 		var r := Racer.new()
 		r.index = i
 		r.laps = def.laps
+		r.hard = Game.is_hard()
+		r.gates = gate_offsets
+		r.gate_radius = def.gate_radius
 		add_child(r)
 		r.setup(DragonRegistry.by_id(Game.dragon_ids[i]), path, world, -45.0, Vector2(-9.0 + 18.0 * i, 0.0))
 		if i < humans:
@@ -180,7 +187,7 @@ func _add_hud(r: Racer, left: float, right: float) -> void:
 	hud.anchor_right = right
 	hud.anchor_bottom = 1.0
 	_ui.add_child(hud)
-	hud.setup(r, racers.size())
+	hud.setup(r, racers, def, right - left < 0.99)
 	huds.append(hud)
 
 
@@ -255,7 +262,7 @@ func _on_lap(r: Racer, lap_time: float) -> void:
 
 
 func _on_finished(r: Racer) -> void:
-	print("Im Ziel: %s  %s" % [r.display_name(), Save.format_time(r.finish_time)])
+	print("Im Ziel: %s  %s  (abgeprallt: %d, Strafen: %d)" % [r.display_name(), Save.format_time(r.finish_time), r.bounces, r.penalties])
 	if r.player >= 0:
 		Sfx.play("finish")
 		for h in huds:
@@ -284,7 +291,9 @@ func _end_race() -> void:
 func _show_results() -> void:
 	state = State.RESULTS
 	Sfx.stop_wind()
-	var panel := Overlay.new("Ergebnis – %s" % def.display_name)
+	var panel := Overlay.new("Training beendet" if Game.mode == Game.Mode.TRAINING else "Ergebnis")
+	panel.add_line("%s  ·  %s" % [def.display_name, Game.DIFFICULTY_NAMES[Game.difficulty]], 26, UiKit.CYAN, true)
+	panel.add_gap(6)
 	_ui.add_child(panel)
 	var order := racers.duplicate()
 	order.sort_custom(func(a: Racer, b: Racer) -> bool: return a.place < b.place)
@@ -295,7 +304,12 @@ func _show_results() -> void:
 		var line := "%d.   %s   %s" % [r.place, r.display_name(), time_text]
 		if r.best_lap > 0.0:
 			line += "   (beste Runde %s)" % Save.format_time(r.best_lap)
-		panel.add_line(line, 38 if r.place == 1 else 32, r.def.body_color.lightened(0.5))
+		var right_text := time_text
+		if r.best_lap > 0.0 and def.laps > 1:
+			right_text += "   ·   beste Runde %s" % Save.format_time(r.best_lap)
+		panel.add_row("%d.   %s" % [r.place, r.display_name()], right_text, r.def.body_color.lightened(0.5), r.place == 1)
+		if Game.is_hard() and r.player >= 0:
+			panel.add_line("Am Ring abgeprallt: %d   ·   Ringe verpasst: %d" % [r.bounces, r.penalties], 22, UiKit.MUTED)
 		print("Ergebnis: ", line)
 		Game.last_results.append({"place": r.place, "dragon": r.def.id, "time": r.finish_time})
 		if r.player >= 0 and r.is_finished() and Save.submit_time(def.id, r.finish_time):

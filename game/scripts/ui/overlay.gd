@@ -1,6 +1,7 @@
 class_name Overlay
 extends Control
-## Abgedunkelte Einblendung mit Titel, Textzeilen und Menue (Pause, Ergebnis).
+## Abgedunkelte Einblendung mit einer Karte in der Bildmitte: Titel, Textzeilen und Menue
+## (Pause, Ergebnis).
 
 signal cancelled
 
@@ -13,35 +14,54 @@ func _init(title: String) -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var dim := ColorRect.new()
-	dim.color = Color(0.02, 0.03, 0.06, 0.62)
+	dim.color = Color(0.01, 0.02, 0.05, 0.55)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(dim)
 	var center := CenterContainer.new()
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
+	var panel := UiKit.card(UiKit.PANEL, 26, 36)
+	center.add_child(panel)
 	_box = VBoxContainer.new()
-	_box.add_theme_constant_override("separation", 12)
-	center.add_child(_box)
-	add_line(title, 72, Color(1.0, 0.85, 0.3))
-	add_line(" ", 12)
+	_box.add_theme_constant_override("separation", 10)
+	panel.add_child(_box)
+	var head := UiKit.label(title, 62, UiKit.GOLD, true)
+	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_box.add_child(head)
+	add_gap(8)
 
 
-func add_line(text: String, size: int = 30, color: Color = Color.WHITE) -> Label:
-	var l := Label.new()
-	l.text = text
+func add_gap(height: int) -> void:
+	var gap := Control.new()
+	gap.custom_minimum_size = Vector2(0, height)
+	_box.add_child(gap)
+
+
+func add_line(text: String, size: int = 28, color: Color = UiKit.TEXT, bold: bool = false) -> Label:
+	var l := UiKit.label(text, size, color, bold)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.add_theme_font_size_override("font_size", size)
-	l.add_theme_color_override("font_color", color)
-	l.add_theme_constant_override("outline_size", maxi(size / 5, 5))
-	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
 	_box.add_child(l)
 	return l
 
 
+## Zeile mit Text links und Wert rechts auf einer hellen Flaeche (Ergebnisliste).
+func add_row(left: String, right: String, color: Color = UiKit.TEXT, highlight: bool = false) -> void:
+	var row := UiKit.card(Color(1.0, 0.78, 0.22, 0.16) if highlight else UiKit.PANEL_LIGHT, 12, 12)
+	row.custom_minimum_size = Vector2(760, 0)
+	var line := HBoxContainer.new()
+	line.add_theme_constant_override("separation", 30)
+	row.add_child(line)
+	var a := UiKit.label(left, 32, color, true)
+	a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	line.add_child(a)
+	line.add_child(UiKit.label(right, 32, UiKit.TEXT, highlight))
+	_box.add_child(row)
+
+
 func add_menu() -> MenuList:
-	add_line(" ", 12)
+	add_gap(14)
 	menu = MenuList.new()
-	menu.alignment = BoxContainer.ALIGNMENT_CENTER
+	menu.row_width = 460.0
 	var holder := CenterContainer.new()
 	_box.add_child(holder)
 	holder.add_child(menu)

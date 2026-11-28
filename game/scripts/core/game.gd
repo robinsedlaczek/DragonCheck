@@ -1,13 +1,19 @@
 extends Node
 ## Zentraler Spielzustand und Szenenwechsel (Wiese <-> Rennen).
 
-enum Mode { SINGLE, TWO_PLAYER }
+## SINGLE: Rennen gegen den Computer. TWO_PLAYER: Rennen zu zweit am geteilten Bildschirm.
+## TRAINING: ein Spieler allein, Strecke frei gewaehlt.
+enum Mode { SINGLE, TWO_PLAYER, TRAINING }
+
+const DIFFICULTY_NAMES := ["Einfach", "Normal"]
 
 var mode: Mode = Mode.SINGLE
 ## Gewaehlter Drache je Spieler-Slot. Im Einzelspiel fliegt Slot 2 als Gegner mit.
 var dragon_ids: Array[StringName] = [&"ember", &"azur"]
 var track_id: StringName = &"medieval"
 var vr_active := false
+## 0 = Einfach, 1 = Normal (Abprallen an den Ringen, Ringe sind Pflicht).
+var difficulty := 0
 ## Kommandozeilen-Optionen (nach "--"), z. B. --race=medieval --players=2 --shot=bild.png
 var opts: Dictionary = {}
 var current: Node
@@ -21,6 +27,11 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		var kv := arg.trim_prefix("--").split("=", true, 1)
 		opts[kv[0]] = kv[1] if kv.size() > 1 else "1"
+	difficulty = clampi(int(Save.setting("difficulty", 0)), 0, 1)
+	if opts.has("hard"):
+		difficulty = 1
+	if opts.has("easy"):
+		difficulty = 0
 	if opts.has("shot"):
 		# Testlaeufe sollen dem Benutzer nicht den Tastaturfokus wegnehmen.
 		DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_NO_FOCUS, true)
@@ -42,6 +53,8 @@ func boot(host: Node) -> void:
 		Engine.time_scale = float(opts["timescale"])
 	if opts.has("players") and int(opts["players"]) == 2 and not vr_active:
 		mode = Mode.TWO_PLAYER
+	if opts.has("training"):
+		mode = Mode.TRAINING
 	if opts.has("p1"):
 		dragon_ids[0] = StringName(opts["p1"])
 	if opts.has("p2"):
@@ -61,6 +74,15 @@ func boot(host: Node) -> void:
 
 func player_count() -> int:
 	return 2 if mode == Mode.TWO_PLAYER else 1
+
+
+func is_hard() -> bool:
+	return difficulty == 1
+
+
+func set_difficulty(value: int) -> void:
+	difficulty = clampi(value, 0, 1)
+	Save.set_setting("difficulty", difficulty)
 
 
 func show_meadow() -> void:

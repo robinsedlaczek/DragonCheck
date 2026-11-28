@@ -19,6 +19,10 @@ var index := 0
 ## Spielerindex bei Menschen, -1 beim Computergegner.
 var player := -1
 var laps := 3
+## Schwierigkeit "Normal": Streckenmeter aller Ringe und deren lichter Radius.
+var hard := false
+var gates := PackedFloat32Array()
+var gate_radius := 19.0
 
 var yaw := 0.0
 var pitch := 0.0
@@ -40,6 +44,9 @@ var finish_time := -1.0
 var place := 1
 var active := false
 var off_track := 0.0
+## Zaehler fuer die Schwierigkeit "Normal".
+var bounces := 0
+var penalties := 0
 
 var _safe_progress := 0.0
 var _wrong_way := 0.0
@@ -168,8 +175,11 @@ func _step(dt: float) -> void:
 
 func _track(dt: float, fwd: Vector3) -> void:
 	var s := path.closest(position, offset, 80.0)
+	var before := offset
 	progress += path.delta(offset, s)
 	offset = s
+	if hard and not is_finished() and _check_gates(before, s):
+		return
 	var dist := position.distance_to(path.pos_at(s))
 	if dist < CORRIDOR:
 		off_track = 0.0
@@ -196,6 +206,58 @@ func _track(dt: float, fwd: Vector3) -> void:
 		if lap >= laps:
 			finish_time = race_time
 			finished.emit(self)
+
+
+## Schwierigkeit "Normal": prueft jeden Ring, dessen Ebene in diesem Schritt ueberquert wurde.
+## Am Rahmen prallt der Drache ab und verliert Tempo; ein ausgelassener Ring kostet 100 m.
+## Gibt true zurueck, wenn der Drache versetzt wurde.
+func _check_gates(before: float, now: float) -> bool:
+	for g in gates:
+		var to_gate := path.delta(before, g)
+		var past := path.delta(g, now)
+		if to_gate <= 0.0 or to_gate > 40.0 or past < 0.0 or past > 40.0:
+			continue
+		var centre := path.pos_at(g)
+		var tangent := path.tan_at(g)
+		var lateral := position - centre
+		lateral -= tangent * lateral.dot(tangent)
+		var d := lateral.length()
+		if d <= gate_radius - 1.0:
+			return false
+		boost = 0.0
+		wind = Vector3.ZERO
+		if d <= gate_radius + 4.6:
+			# Am Rahmen abgeprallt: ein Stueck zurueck und zur Ringmitte hin.
+			position = centre - tangent * 9.0 + lateral.normalized() * (gate_radius - 6.5)
+			yaw = atan2(-tangent.x, -tangent.z)
+			pitch = asin(clampf(tangent.y, -1.0, 1.0))
+			speed *= 0.45
+			var s2 := path.closest(position, g - 9.0, 40.0)
+			progress += path.delta(offset, s2)
+			offset = s2
+			bounces += 1
+			if Game.opts.has("race-log"):
+				print("Abgeprallt: ", def.display_name, " bei ", int(g), " m, Abstand ", snappedf(d, 0.1))
+			if player >= 0:
+				Sfx.play("wind_hit", 2.0, 1.5)
+				Players.rumble(player, 0.8, 0.8, 0.35)
+				message.emit("Autsch! Am Ring abgeprallt", 1.4, Color(1.0, 0.6, 0.3))
+		else:
+			# Ring ausgelassen: 100 m Strafe.
+			progress = progress - past - 100.0
+			_safe_progress = minf(_safe_progress, progress)
+			_place_on_track(progress, Vector2.ZERO)
+			speed = def.cruise_speed * 0.6
+			penalties += 1
+			if Game.opts.has("race-log"):
+				print("Ring verpasst: ", def.display_name, " bei ", int(g), " m, Abstand ", snappedf(d, 0.1), " -> zurueck auf ", int(progress), " m")
+			if player >= 0:
+				Sfx.play("wind_hit", 0.0, 0.7)
+				Players.rumble(player, 0.4, 1.0, 0.5)
+				message.emit("Ring verpasst! 100 m zurück", 2.0, Color(1.0, 0.4, 0.3))
+		_apply_transform()
+		return true
+	return false
 
 
 ## Setzt den Drachen an den letzten sicheren Punkt der Strecke zurueck.

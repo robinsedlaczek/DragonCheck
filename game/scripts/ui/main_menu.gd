@@ -1,95 +1,171 @@
 class_name MainMenu
 extends Control
-## Hauptmenue: Modus, Drachen und Strecke waehlen, Rennen starten.
-## Komplett mit dem Controller bedienbar.
+## Hauptmenue mit Seiten: Start, Rennen (1 oder 2 Spieler), Training, Einstellungen.
+## Komplett mit dem Controller bedienbar (A = bestaetigen, B = zurueck).
 
 ## Welcher Drache gerade im Menue betrachtet wird (-1 = keiner).
 signal focus_changed(dragon_index: int)
+## Rennen starten; die Strecke wird ausgelost.
+signal race_requested
+## Training starten mit der gewaehlten Strecke.
+signal training_requested
+
+const PAGE_TITLES := {
+	"home": "Hauptmenü",
+	"race1": "Rennen · 1 Spieler",
+	"race2": "Rennen · 2 Spieler",
+	"training": "Training",
+	"settings": "Einstellungen",
+}
 
 var menu: MenuList
 
+var _page := "home"
+var _page_title: Label
 var _info: Label
-var _pads: Label
+var _devices: Label
+var _preview: PanelContainer
+var _preview_map: TrackMap
+var _preview_name: Label
+var _preview_info: Label
 
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
-	var shade := ColorRect.new()
-	shade.color = Color(0.02, 0.04, 0.08, 0.5)
-	shade.anchor_right = 0.4
-	shade.anchor_bottom = 1.0
-	add_child(shade)
-
+	# Linke Karte: Titel, Menue, Erklaerung
+	var panel := UiKit.card(UiKit.PANEL, 28, 34)
+	panel.anchor_bottom = 1.0
+	panel.offset_left = 36
+	panel.offset_top = 36
+	panel.offset_bottom = -36
+	panel.custom_minimum_size = Vector2(620, 0)
+	add_child(panel)
 	var box := VBoxContainer.new()
-	box.anchor_right = 0.4
-	box.anchor_bottom = 1.0
-	box.offset_left = 60
-	box.offset_top = 50
-	box.offset_right = -30
-	box.offset_bottom = -40
-	box.add_theme_constant_override("separation", 6)
-	add_child(box)
+	box.add_theme_constant_override("separation", 4)
+	panel.add_child(box)
 
-	box.add_child(_text("DragonCheck", 92, Color(1.0, 0.82, 0.25)))
-	box.add_child(_text("Drachenrennen am Himmel", 30, Color(0.9, 0.93, 1.0)))
-	box.add_child(_text("Produziert von Berenike und Papi", 24, Color(1.0, 0.9, 0.6)))
-	box.add_child(_text(" ", 26, Color.WHITE))
+	box.add_child(UiKit.label("DragonCheck", 86, UiKit.GOLD, true))
+	box.add_child(UiKit.label("Drachenrennen am Himmel", 28, UiKit.TEXT))
+	box.add_child(UiKit.label("Produziert von Berenike und Papi", 21, UiKit.MUTED))
+	box.add_child(_gap(22))
+	_page_title = UiKit.caption("", 22)
+	box.add_child(_page_title)
+	box.add_child(_gap(6))
 
 	menu = MenuList.new()
+	menu.row_width = 552.0
 	box.add_child(menu)
-	menu.add_item("mode", "", true)
-	menu.add_item("p1", "", true)
-	menu.add_item("p2", "", true)
-	menu.add_item("track", "", true)
-	menu.add_item("invert", "", true)
-	menu.add_item("start", "Rennen starten")
-	menu.add_item("quit", "Beenden")
-	menu.index = int(Game.opts.get("menu", "5"))
 	menu.changed.connect(_on_changed)
 	menu.chosen.connect(_on_chosen)
 	menu.moved.connect(_on_moved)
+	menu.cancelled.connect(_on_back)
 
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	box.add_child(spacer)
-	_info = _text("", 25, Color(0.92, 0.94, 1.0))
+	var info_card := UiKit.card(UiKit.PANEL_LIGHT, 14, 16)
+	var info_col := VBoxContainer.new()
+	info_col.add_theme_constant_override("separation", 8)
+	info_card.add_child(info_col)
+	_info = UiKit.label("", 23, UiKit.TEXT)
 	_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	box.add_child(_info)
-	box.add_child(_text(" ", 10, Color.WHITE))
-	_pads = _text("", 21, Color(0.75, 0.82, 0.9))
-	_pads.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	box.add_child(_pads)
+	_info.custom_minimum_size = Vector2(500, 0)
+	info_col.add_child(_info)
+	_devices = UiKit.label("", 19, UiKit.MUTED)
+	_devices.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	info_col.add_child(_devices)
+	box.add_child(info_card)
 
-	var hint := _text("Stick / Steuerkreuz: wählen     A: bestätigen", 22, Color(0.85, 0.88, 0.95))
-	hint.anchor_left = 1.0
-	hint.anchor_right = 1.0
-	hint.anchor_top = 1.0
-	hint.anchor_bottom = 1.0
-	hint.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	hint.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	hint.offset_left = -30
-	hint.offset_right = -30
-	hint.offset_top = -24
-	hint.offset_bottom = -24
+	# Rechts oben: Vorschau der gewaehlten Strecke (Training)
+	_preview = UiKit.card(UiKit.PANEL, 22, 18)
+	var pv := VBoxContainer.new()
+	pv.add_theme_constant_override("separation", 4)
+	_preview.add_child(pv)
+	pv.add_child(UiKit.caption("Strecke", 18))
+	_preview_map = TrackMap.new()
+	_preview_map.custom_minimum_size = Vector2(360, 240)
+	_preview_map.line_width = 5.0
+	pv.add_child(_preview_map)
+	_preview_name = UiKit.label("", 30, UiKit.TEXT, true)
+	pv.add_child(_preview_name)
+	_preview_info = UiKit.label("", 21, UiKit.MUTED)
+	pv.add_child(_preview_info)
+	add_child(_preview)
+	UiKit.pin(_preview, 1.0, 0.0, Vector2(-36, 36))
+
+	# Rechts unten: Bedienhinweis
+	var hint := UiKit.card(UiKit.PANEL, 16, 12)
+	hint.add_child(UiKit.label("Stick / Steuerkreuz  wählen      A  bestätigen      B  zurück", 21, UiKit.MUTED))
 	add_child(hint)
+	UiKit.pin(hint, 1.0, 1.0, Vector2(-36, -36))
 
-	if Game.vr_active:
-		Game.mode = Game.Mode.SINGLE
-		menu.set_item_visible("mode", false)
 	Players.devices_changed.connect(_refresh)
+	_show_page(Game.opts.get("page", "home"))
+	if Game.opts.has("menu"):
+		menu.index = int(Game.opts["menu"])
+		_refresh()
+
+
+func _gap(height: int) -> Control:
+	var gap := Control.new()
+	gap.custom_minimum_size = Vector2(0, height)
+	return gap
+
+
+# ---------------------------------------------------------------- Seiten
+
+func _show_page(page: String) -> void:
+	_page = page
+	_page_title.text = String(PAGE_TITLES.get(page, "")).to_upper()
+	menu.clear_items()
+	match page:
+		"race1":
+			Game.mode = Game.Mode.SINGLE
+			menu.add_item("p1", "Dein Drache", true)
+			menu.add_item("p2", "Gegner", true)
+			menu.add_item("go", "Rennen starten")
+			menu.add_item("back", "Zurück")
+			menu.select("go")
+		"race2":
+			Game.mode = Game.Mode.TWO_PLAYER
+			menu.add_item("p1", "Spieler 1", true)
+			menu.add_item("p2", "Spieler 2", true)
+			menu.add_item("go", "Rennen starten")
+			menu.add_item("back", "Zurück")
+			menu.select("go")
+		"training":
+			Game.mode = Game.Mode.TRAINING
+			menu.add_item("p1", "Drache", true)
+			menu.add_item("track", "Strecke", true)
+			menu.add_item("go", "Training starten")
+			menu.add_item("back", "Zurück")
+			menu.select("track")
+		"settings":
+			menu.add_item("difficulty", "Schwierigkeit", true)
+			menu.add_item("inv1", "Spieler 1 · Stick nach oben", true)
+			menu.add_item("inv2", "Spieler 2 · Stick nach oben", true)
+			menu.add_item("back", "Zurück")
+		_:
+			_page = "home"
+			menu.add_item("race1", "Rennen · 1 Spieler")
+			menu.add_item("race2", "Rennen · 2 Spieler")
+			menu.add_item("training", "Training")
+			menu.add_item("settings", "Einstellungen")
+			menu.add_item("quit", "Beenden")
+			if Game.vr_active:
+				menu.set_item_visible("race2", false)
+	# In den Einstellungen und im Spiel zu zweit beide Controller-Zuordnungen zeigen.
+	Players.assign(2 if _page == "race2" or _page == "settings" else 1)
 	_refresh()
 
 
-func _text(text: String, size: int, color: Color) -> Label:
-	var l := Label.new()
-	l.text = text
-	l.add_theme_font_size_override("font_size", size)
-	l.add_theme_color_override("font_color", color)
-	l.add_theme_constant_override("outline_size", maxi(size / 5, 5))
-	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
-	return l
+func _on_back() -> void:
+	if _page != "home":
+		var from := _page
+		_show_page("home")
+		menu.select(from)
 
 
 func _on_moved(_id: String) -> void:
@@ -99,9 +175,6 @@ func _on_moved(_id: String) -> void:
 func _on_changed(id: String, direction: int) -> void:
 	var dragons := DragonRegistry.all()
 	match id:
-		"mode":
-			Game.mode = Game.Mode.SINGLE if Game.mode == Game.Mode.TWO_PLAYER else Game.Mode.TWO_PLAYER
-			Players.assign(Game.player_count())
 		"p1", "p2":
 			var slot := 0 if id == "p1" else 1
 			var i := DragonRegistry.index_of(Game.dragon_ids[slot])
@@ -110,53 +183,90 @@ func _on_changed(id: String, direction: int) -> void:
 			var tracks := Tracks.all()
 			var t := Tracks.index_of(Game.track_id)
 			Game.track_id = tracks[(t + direction + tracks.size()) % tracks.size()].id
-		"invert":
-			Players.invert_y = not Players.invert_y
-			Save.set_setting("invert_y", Players.invert_y)
+		"difficulty":
+			Game.set_difficulty(1 - Game.difficulty)
+		"inv1":
+			Players.set_invert(0, not Players.invert[0])
+		"inv2":
+			Players.set_invert(1, not Players.invert[1])
 	_refresh()
 
 
 func _on_chosen(id: String) -> void:
 	match id:
-		"start":
-			Game.start_race()
+		"race1", "race2", "training", "settings":
+			_show_page(id)
+		"back":
+			_on_back()
+		"go":
+			if _page == "training":
+				training_requested.emit()
+			else:
+				race_requested.emit()
 		"quit":
 			Game.quit()
 
 
+# ---------------------------------------------------------------- Anzeige
+
 func _refresh() -> void:
-	var two := Game.mode == Game.Mode.TWO_PLAYER
 	var d1 := DragonRegistry.by_id(Game.dragon_ids[0])
 	var d2 := DragonRegistry.by_id(Game.dragon_ids[1])
 	var track := Tracks.by_id(Game.track_id)
-	menu.set_text("mode", "Modus: 2 Spieler" if two else "Modus: 1 Spieler")
-	menu.set_text("p1", "Spieler 1: %s" % d1.display_name)
-	menu.set_text("p2", ("Spieler 2: %s" if two else "Gegner: %s") % d2.display_name)
-	menu.set_text("track", "Strecke: %s" % track.display_name)
-	menu.set_text("invert", "Stick nach oben: %s" % ("sinken" if Players.invert_y else "steigen"))
+	menu.set_value("p1", d1.display_name)
+	menu.set_value("p2", d2.display_name)
+	menu.set_value("track", track.display_name)
+	menu.set_value("difficulty", Game.DIFFICULTY_NAMES[Game.difficulty])
+	menu.set_value("inv1", "sinken" if Players.invert[0] else "steigen")
+	menu.set_value("inv2", "sinken" if Players.invert[1] else "steigen")
 
 	var focus := -1
 	match menu.current_id():
-		"mode":
-			if two:
-				_info.text = "Zwei Spieler fliegen am geteilten Bildschirm gegeneinander."
-			else:
-				_info.text = "Du fliegst gegen einen Drachen, den der Computer steuert."
+		"race1":
+			_info.text = "Du fliegst gegen einen Drachen, den der Computer steuert. Die Strecke wird ausgelost."
+		"race2":
+			_info.text = "Zwei Spieler fliegen am geteilten Bildschirm gegeneinander. Die Strecke wird ausgelost."
+		"training":
+			_info.text = "Allein üben: Du wählst Strecke und Drachen selbst und fliegst ohne Gegner."
+		"settings":
+			_info.text = "Schwierigkeit und Steuerung für Spieler 1 und Spieler 2."
+		"quit":
+			_info.text = "Bis bald auf der Drachenwiese!"
 		"p1":
 			_info.text = "%s – %s\nWesen: %s" % [d1.display_name, d1.description, d1.character.personality]
 			focus = DragonRegistry.index_of(d1.id)
 		"p2":
 			_info.text = "%s – %s\nWesen: %s" % [d2.display_name, d2.description, d2.character.personality]
 			focus = DragonRegistry.index_of(d2.id)
-		"track", "start":
-			_info.text = "%s\n%d Runden   ·   Bestzeit: %s" % [track.description, track.laps, Save.format_time(Save.best_time(track.id))]
-		"invert":
-			_info.text = "Legt fest, ob der Drache steigt oder sinkt, wenn du den Stick nach oben drückst."
+		"track":
+			_info.text = track.description
+		"go":
+			if _page == "training":
+				_info.text = "%s auf der Strecke „%s“. Schwierigkeit: %s." % [d1.display_name, track.display_name, Game.DIFFICULTY_NAMES[Game.difficulty]]
+			else:
+				_info.text = "Gleich wird die Strecke ausgelost. Schwierigkeit: %s." % Game.DIFFICULTY_NAMES[Game.difficulty]
+		"difficulty":
+			if Game.is_hard():
+				_info.text = "Normal: Wer gegen den Rahmen eines Rings fliegt, prallt ab und wird langsamer. Jeder Ring muss durchflogen werden – sonst geht es 100 m zurück."
+			else:
+				_info.text = "Einfach: Die Ringe zeigen nur den Weg. Wer daneben fliegt, wird nicht bestraft."
+		"inv1", "inv2":
+			_info.text = "Legt fest, ob der Drache steigt oder sinkt, wenn dieser Spieler den Stick nach oben drückt."
+		"back":
+			_info.text = "Zurück zum Hauptmenü."
 		_:
-			_info.text = "Bis bald auf der Drachenwiese!"
+			_info.text = ""
 	focus_changed.emit(focus)
 
 	var lines := PackedStringArray()
-	for i in Game.player_count():
+	for i in Players.slots.size():
 		lines.append("Spieler %d: %s" % [i + 1, Players.device_label(i)])
-	_pads.text = "\n".join(lines)
+	_devices.text = "\n".join(lines)
+
+	_preview.visible = _page == "training"
+	if _preview.visible:
+		_preview_map.line_color = track.color
+		_preview_map.set_outline(track.outline(6))
+		_preview_name.text = track.display_name
+		_preview_info.text = "%s  ·  %s  ·  Bestzeit %s" % [
+			track.theme, "1 Runde" if track.laps == 1 else "%d Runden" % track.laps, Save.format_time(Save.best_time(track.id))]
