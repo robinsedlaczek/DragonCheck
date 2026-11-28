@@ -52,5 +52,5 @@ func _unhandled_input(event: InputEvent) -> void:
 	var start: bool = event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_START
 	var esc: bool = event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE
 	if start or esc:
-		cancelled.emit()
 		get_viewport().set_input_as_handled()
+		cancelled.emit()

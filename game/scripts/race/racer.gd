@@ -93,12 +93,25 @@ func _place_on_track(s: float, lateral: Vector2) -> void:
 
 
 func _process(delta: float) -> void:
-	var dt := minf(delta, 0.05 * maxf(Engine.time_scale, 1.0))
 	if not active:
 		visual.flap_rate = 1.5
 		visual.flap_amp = 0.85
 		_apply_transform()
 		return
+	# Die Flugphysik laeuft in kleinen festen Teilschritten. So bleibt sie auch bei
+	# Rucklern oder im Zeitraffer (Testlaeufe) stabil.
+	var remaining := minf(delta, 1.0)
+	while remaining > 0.0001:
+		var dt := minf(remaining, 0.035)
+		_step(dt)
+		remaining -= dt
+		if not active:
+			break
+	_apply_transform()
+	_animate(minf(delta, 0.1))
+
+
+func _step(dt: float) -> void:
 	if not is_finished():
 		race_time += dt
 		lap_time += dt
@@ -151,8 +164,6 @@ func _process(delta: float) -> void:
 		speed = maxf(speed - 60.0 * dt, def.cruise_speed * 0.45)
 
 	_track(dt, fwd)
-	_apply_transform()
-	_animate(dt)
 
 
 func _track(dt: float, fwd: Vector3) -> void:

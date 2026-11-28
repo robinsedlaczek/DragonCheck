@@ -81,6 +81,8 @@ func quit() -> void:
 
 func _swap(scene: Node) -> void:
 	if current != null:
+		# Erst aus dem Baum nehmen, damit alte und neue Szene nie gleichzeitig aktiv sind.
+		_host.remove_child(current)
 		current.queue_free()
 	Sfx.stop_wind()
 	current = scene

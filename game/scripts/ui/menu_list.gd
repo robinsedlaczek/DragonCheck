@@ -106,4 +106,6 @@ func _unhandled_input(event: InputEvent) -> void:
 			chosen.emit(_ids[index])
 	else:
 		return
-	get_viewport().set_input_as_handled()
+	# Die Auswahl kann die Szene gewechselt haben; dann haengt das Menue nicht mehr im Baum.
+	if is_inside_tree():
+		get_viewport().set_input_as_handled()
