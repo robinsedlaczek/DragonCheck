@@ -2,12 +2,19 @@
 
 **Produziert von Berenike und Papi.**
 
-Ein 3D-Rennspiel: Mit Drachen fliegt man ein Wettrennen durch Tore am Himmel – alleine gegen den
-Computer oder zu zweit am geteilten Bildschirm. Gespielt wird mit Controllern.
+Ein 3D-Rennspiel: Mit Drachen fliegt man ein Wettrennen durch Ringe am Himmel – alleine gegen den
+Computer, zu zweit am geteilten Bildschirm oder im Training. Gespielt wird mit Controllern.
 
 - **Engine:** Godot 4.7 (GDScript), alles prozedural erzeugt – keine Textur- oder Modelldateien.
 - **Plattformen:** Windows (getestet), Meta Quest 3 als VR-Einzelspieler (vorbereitet, noch nicht am Gerät getestet).
-- **Dokumente:** [Anforderungen](docs/requirements/anforderungen.md) · [Implementierungsplan](docs/plan/implementierungsplan.md)
+
+## Dokumente
+
+| Version | Anforderungen | Implementierungsplan |
+|---------|---------------|----------------------|
+| 1.0 Grundspiel | [anforderungen.md](docs/requirements/anforderungen.md) | [implementierungsplan.md](docs/plan/implementierungsplan.md) |
+| 1.1 EXE, A-Taste, belebte Wiese | [anforderungen-v1.1.md](docs/requirements/anforderungen-v1.1.md) | [implementierungsplan-v1.1.md](docs/plan/implementierungsplan-v1.1.md) |
+| 1.2 Strecken, Training, Einstellungen, neue Oberfläche | [anforderungen-v1.2.md](docs/requirements/anforderungen-v1.2.md) | [implementierungsplan-v1.2.md](docs/plan/implementierungsplan-v1.2.md) |
 
 ## Starten
 
@@ -28,76 +35,101 @@ Die Skripte suchen die mit `winget install GodotEngine.GodotEngine` installierte
 | Gas (kräftiger Flügelschlag) | RT oder A | Leertaste | Eingabe |
 | Bremsen | LT oder B / X | Umschalt | Rücktaste |
 | Pause | Start | Esc | Esc |
-| Menü | Stick / Steuerkreuz, A | Pfeile, Eingabe | |
+| Menü | Stick / Steuerkreuz, A = bestätigen, B = zurück | Pfeile, Eingabe, Esc | |
+| Vollbild / Fenster | | F11 | |
 
 - Controller 1 gehört Spieler 1, Controller 2 Spieler 2. Fehlt ein Controller, nimmt der Spieler die Tastatur.
 - Der Drache fliegt von selbst vorwärts und richtet sich waagerecht aus, wenn man den Stick loslässt.
-- „Stick nach oben" = steigen. Im Menü lässt sich das umkehren.
+
+## Menü
+
+- **Rennen · 1 Spieler:** gegen einen Drachen, den der Computer steuert.
+- **Rennen · 2 Spieler:** zu zweit am geteilten Bildschirm.
+- **Training:** allein, Strecke und Drache frei wählbar.
+- **Einstellungen:** Schwierigkeit und „Stick nach oben" (steigen oder sinken) getrennt für Spieler 1 und Spieler 2.
+
+Im Rennen wird die Strecke ausgelost: Vor dem Start zeigt ein Glücksrad alle Strecken als kleine
+Karten und bleibt auf einer stehen.
 
 ## Spielregeln
 
-- **3 Runden** durch die Tore, etwa 1,5 Minuten je Rennen.
-- **Leckerlis** (Bratenkeule bzw. Energiefrucht): durchfliegen gibt kurz **Turbo**.
-- **Gegenwind** (weiße bzw. violette Windschläuche): drückt den Drachen zurück – seitlich ausweichen!
+- **Leckerlis:** durchfliegen gibt kurz **Turbo**.
+- **Gegenwind** (Windschläuche): drückt den Drachen zurück – seitlich ausweichen!
 - Wer die Strecke zu weit verlässt, wird nach 4 Sekunden zurückgesetzt.
+- Jeder Spieler sieht unten rechts eine **Streckenkarte** mit beiden Drachen.
 - Bestzeiten werden je Strecke gespeichert.
 
-## Inhalt von Version 1
+| Schwierigkeit | Regeln |
+|---------------|--------|
+| **Einfach** | Die Ringe zeigen nur den Weg. |
+| **Normal** | Wer gegen den Rahmen eines Rings fliegt, prallt ab und wird langsamer. Jeder Ring muss durchflogen werden – sonst geht es 100 m zurück. |
 
-- **Drachen:** *Glut* (rot, Schwanzzacken, große schlanke Flügel) und *Azur* (blau, braunes
-  Hirschgeweih, lange kräftige Flügel). Beide sind Wyvern mit Krallen an den Flügeln und stehen am
-  Boden auf Flügelkrallen und Hinterbeinen.
-- **Strecken:** *Burg Drachenfels* (Mittelalter) und *Neonstadt Orbit 7* (Science-Fiction).
-- **Drachenwiese:** Startbildschirm mit Stall, Futterplatz, Teich und Heunest unter dem Baum. Die
-  Drachen beschäftigen sich dort selbst: Sie fressen, trinken, laufen umher, fliegen eine Runde,
-  schlafen unter dem Baum und gehen in den Stall. Wählt man im Menü einen Drachen, folgt ihm die Kamera.
+## Strecken
+
+| Strecke | Welt | Verlauf | Runden | Leckerli |
+|---------|------|---------|--------|----------|
+| Burg Drachenfels | Mittelalter: Burg, Dorf, schwebende Felsen | Rundkurs um den Burgberg | 3 | Bratenkeule |
+| Neonstadt Orbit 7 | Science-Fiction: Stadt bei Nacht | Rundkurs durch Häuserschluchten | 3 | Energiefrucht |
+| Berlin | Brandenburger Tor, Dom, Fernsehturm, Spree, Reichstag, Siegessäule | langer Kurs von West nach Ost und zurück | 1 | Berliner Pfannkuchen |
+| Silvesternacht | Sternennacht, Felder, Feuerwerk, Dorf, Kuhweide | liegende Acht | 2 | Zimtstern |
+| Vulkaninsel Feuerschlund | Insel mit Vulkan, Lavasee und Lavaströmen | um den Berg und quer durch den Krater | 2 | Feuerfrucht |
+| Wolkenreich | Wolkenmeer, Schlossinsel, Regenbögen, Ballons | Kleeblatt mit drei Kreuzungen | 2 | Zuckerwatte |
+
+Ein Rennen dauert für den Computergegner zwischen etwa 1:15 und 1:50 Minuten.
+
+## Drachen
+
+*Glut* (rot, Schwanzzacken, große schlanke Flügel) und *Azur* (blau, braunes Hirschgeweih, lange
+kräftige Flügel). Beide sind Wyvern mit Krallen an den Flügeln und stehen am Boden auf Flügelkrallen
+und Hinterbeinen.
+
+## Drachenwiese
+
+Der Startbildschirm ist die Drachenwiese mit Stall, Futtertrog, Teich und Heunest unter dem Baum.
+Die Drachen beschäftigen sich dort selbst, bei jedem Besuch in anderer, zufälliger Reihenfolge:
+fressen, trinken, umherlaufen, eine Runde fliegen, auf dem Stalldach landen, mit dem Vogelschwarm
+mitfliegen, im Teich schwimmen und Fische schnappen, mit dem Ball spielen (auch zu zweit), unter dem
+Baum schlafen und in den Stall gehen. Wählt man im Menü einen Drachen, folgt ihm die Kamera.
 
 ## Projektaufbau
 
 ```
-docs/                  Anforderungen und Implementierungsplan
+docs/                  Anforderungen und Implementierungspläne je Version
 game/                  Godot-Projekt
   data/dragons/        ein Drache = eine .tres-Datei
-  shaders/             prozedurale Oberflächen (Schuppen, Flughaut, Himmel, Gelände, Stadt …)
+  shaders/             prozedurale Oberflächen (Schuppen, Himmel, Gelände, Stadt, Lava, Feuerwerk …)
   scripts/core/        Spielzustand, Eingabe, Ton, Spielstand
   scripts/dragons/     Definition, Modell-Generator, Animation
-  scripts/race/        Strecke, Flugphysik, Leckerli, Gegenwind, Computergegner, Rennszene
-  scripts/worlds/      Mittelalter, Science-Fiction, Drachenwiese
-  scripts/ui/          Menüs und Anzeigen
+  scripts/race/        Strecken, Flugphysik, Leckerli, Gegenwind, Computergegner, Rennszene
+  scripts/worlds/      die sechs Rennwelten und die Drachenwiese (Drachen, Ball, Vögel, Fische)
+  scripts/ui/          Design (UiKit), Menüs, Anzeigen, Streckenkarte, Glücksrad
   scripts/vr/          VR-Modus
 tools/                 Hilfsskripte
 ```
 
 ## Erweitern
 
-**Neuer Drache:** `game/data/dragons/ember.tres` kopieren, `id`, Namen, Farben und Körperbau ändern
-(Spannweite, Flügeltiefe, Hörner-Typ, Schwanzspitze, Flugwerte, Charakter). Der Drache erscheint
-automatisch im Menü und auf der Wiese. Neue Körperteile (z. B. weitere Hörner-Typen) kommen als
-Variante in `scripts/dragons/dragon_builder.gd`.
+**Neuer Drache:** `game/data/dragons/ember.tres` kopieren, `id`, Namen, Farben und Körperbau ändern.
+Der Drache erscheint automatisch im Menü und auf der Wiese.
 
-**Neue Strecke:** in `scripts/race/tracks.gd` eine Definition ergänzen (Kontrollpunkte, Leckerlis,
-Winde) und ein Welt-Skript von `WorldBase` ableiten.
+**Neue Strecke:** in `scripts/race/tracks.gd` eine Definition ergänzen (Verlauf über `ring`, `points`,
+`figure_eight` oder `trefoil`, dazu Leckerlis und Winde) und ein Welt-Skript von `WorldBase` ableiten.
+Die Strecke erscheint automatisch im Training und im Glücksrad.
 
-**Aufenthaltsorte:** Die Wiese besteht aus `Station`-Objekten (Futter, Wasser, Ruhe). Der Zustand
-je Drache (Hunger, Durst, Müdigkeit, Zuneigung) ist im Spielstand bereits vorgesehen
-(`Save.dragon_state`).
+**Neue Beschäftigung auf der Wiese:** in `scripts/worlds/meadow_dragon.gd` einen Eintrag in `PLANS`
+und die Schrittfolge in `_plan()` ergänzen.
 
 ## Windows-Build (EXE)
 
 Die fertige EXE liegt nach dem Build unter `build/windows/DragonCheck.exe` – eine einzelne Datei
-(ca. 109 MB), die ohne installierte Engine läuft und sich auf andere Windows-PCs kopieren lässt.
-Sie startet im Vollbild; **F11** schaltet zwischen Vollbild und Fenster um, `--windowed` startet im Fenster.
-Der Ordner `build/` liegt nicht im Git-Repository.
-
-Neu bauen nach Änderungen:
+(ca. 109 MB), die ohne installierte Engine läuft. Der Ordner `build/` liegt nicht im Git-Repository.
 
 ```sh
 tools/godot.sh --headless --export-release "Windows Desktop"
 ```
 
-Voraussetzung sind die Exportvorlagen für Godot 4.7.2 (Windows x86_64). Sie liegen unter
-`%APPDATA%\Godot\export_templates\4.7.2.stable\`. Auf einem anderen Rechner: `Editor.bat` starten,
-*Editor → Exportvorlagen verwalten → Herunterladen*.
+Voraussetzung sind die Exportvorlagen für Godot 4.7.2 unter `%APPDATA%\Godot\export_templates\4.7.2.stable\`.
+Auf einem anderen Rechner: `Editor.bat` starten, *Editor → Exportvorlagen verwalten → Herunterladen*.
 
 ## Meta Quest 3 (eigenständige App)
 
@@ -109,25 +141,22 @@ Das Projekt ist vorbereitet (Mobile-Renderer und OpenXR sind für Android einges
 3. In der AssetLib das Plugin **Godot OpenXR Vendors** installieren und aktivieren.
 4. *Projekt → Exportieren → Meta Quest 3* → APK bauen und per USB auf die Quest laden.
 
-In VR sitzt man auf dem Rücken des Drachen. Gesteuert wird mit dem linken Stick (lenken), dem rechten
-Trigger (Gas) und dem linken Trigger (Bremse); ein angeschlossenes Gamepad funktioniert ebenfalls.
-
 ## Automatische Tests
 
 ```sh
 # Skripte prüfen
 tools/godot.sh --headless --import
 # Komplettes Rennen mit Computerpiloten, ohne Bild, 12-fache Geschwindigkeit
-tools/godot.sh --headless -- --race=medieval --autopilot --timescale=12 --quit-after
-tools/godot.sh --headless -- --race=scifi --autopilot --timescale=12 --quit-after
-# Bildschirmfotos (landen in game/_shots/)
-tools/godot.sh -- --shot=_shots/wiese.png
-tools/godot.sh -- --race=scifi --players=2 --shot=_shots/split.png --shot-delay=8
-tools/godot.sh -- --showcase --view=close --shot=_shots/drache.png
-# Drachenwiese im Zeitraffer mit Protokoll der Beschäftigungen (eat, drink, sleep, stable, fly, wander)
+# Strecken: medieval, scifi, berlin, silvester, volcano, clouds; --hard = Schwierigkeit Normal
+tools/godot.sh --headless -- --race=berlin --autopilot --hard --timescale=12 --quit-after
+# Ring-Regeln: Testpilot fliegt absichtlich 21 m (Rahmen) bzw. 32 m (daneben) seitlich versetzt
+tools/godot.sh --headless -- --race=medieval --autopilot --hard --timescale=12 --race-log --ai-offset=21
+# Menü: Seite und Zeile vorwählen, nach 2 Sekunden die A-Taste simulieren
+tools/godot.sh --headless -- --page=race1 --menu=2 --press-a=2
+# Drachenwiese im Zeitraffer mit Protokoll der Beschäftigungen
 tools/godot.sh --headless -- --timescale=20 --meadow-log
-# Eine Beschäftigung erzwingen und dem ersten Drachen mit der Kamera folgen
-tools/godot.sh -- --menu=1 --meadow-plan=sleep
-# Menübedienung: simulierter Druck auf die A-Taste nach 2 Sekunden (5 = Rennen starten, 6 = Beenden)
-tools/godot.sh --headless -- --menu=5 --press-a=2
+# Eine Beschäftigung für den ersten Drachen erzwingen und ihm mit der Kamera folgen
+tools/godot.sh -- --page=race1 --menu=0 --meadow-plan=roof
+# Bildschirmfotos (landen in game/_shots/); --cam=x,y,z,zielx,ziely,zielz setzt eine feste Kamera
+tools/godot.sh -- --race=silvester --autopilot --cam=255,26,62,300,10,0 --shot=_shots/kuehe.png
 ```

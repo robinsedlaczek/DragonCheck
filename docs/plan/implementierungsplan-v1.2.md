@@ -8,22 +8,36 @@ Legende: ⬜ offen · 🔄 in Arbeit · ✅ fertig · ⚠️ fertig mit Einschr�
 
 | Nr. | Anforderung | Status | Bemerkung |
 |-----|-------------|--------|-----------|
-| 1 | Einstellungen je Spieler, Schwierigkeit speichern (E-01 bis E-05) | ⬜ | |
-| 2 | Schwierigkeit „Normal": Abprallen und Ring-Pflicht (G-01 bis G-04) | ⬜ | |
-| 3 | Trainingsmodus (M-10, M-11) | ⬜ | |
-| 4 | Neue Oberfläche: Schrift, Flächen, gegliedertes Menü (U-10 bis U-12) | ⬜ | |
-| 5 | Streckenkarte im Rennen (U-13, U-14) | ⬜ | |
-| 6 | Zufällige Streckenwahl mit Glücksrad (M-12 bis M-14) | ⬜ | |
-| 7 | Strecke Berlin (S-10) | ⬜ | |
-| 8 | Strecke Silvesternacht (S-11) | ⬜ | |
-| 9 | Strecken Vulkaninsel und Wolkenreich (S-12) | ⬜ | |
-| 10 | Abwechslungsreiche Verläufe, Rundenzahl nach Länge (S-13, S-14) | ⬜ | |
-| 11 | Wiese: zufälliger Ablauf (A-20) | ⬜ | |
-| 12 | Wiese: Landen auf dem Stalldach (A-21) | ⬜ | |
-| 13 | Wiese: Ball, gemeinsames Spielen (A-22) | ⬜ | |
-| 14 | Wiese: Schwimmen und Fische jagen (A-23, A-24) | ⬜ | |
-| 15 | Wiese: Vögel, Mitfliegen (A-25) | ⬜ | |
-| 16 | Dokumentation (D-10, D-11) | 🔄 | Anforderungen und Pläne für 1.1 und 1.2 angelegt |
+| 1 | Einstellungen je Spieler, Schwierigkeit speichern (E-01 bis E-05) | ⚠️ | Seite und Speicherung umgesetzt; das Speichern wurde nicht automatisch getestet, um den Spielstand nicht zu verändern |
+| 2 | Schwierigkeit „Normal": Abprallen und Ring-Pflicht (G-01 bis G-04) | ✅ | Testpilot 21 m versetzt prallt ab, 32 m versetzt bekommt 100 m Strafe, „Einfach" bleibt ohne Folgen |
+| 3 | Trainingsmodus (M-10, M-11) | ✅ | startet direkt mit gewählter Strecke, ein Drache |
+| 4 | Neue Oberfläche: Schrift, Flächen, gegliedertes Menü (U-10 bis U-12) | ✅ | Schrift Bahnschrift, Seiten Start / Rennen / Training / Einstellungen |
+| 5 | Streckenkarte im Rennen (U-13, U-14) | ✅ | je Spieler unten rechts, auch im geteilten Bildschirm |
+| 6 | Zufällige Streckenwahl mit Glücksrad (M-12 bis M-14) | ✅ | drei Durchläufe ergaben drei verschiedene Strecken |
+| 7 | Strecke Berlin (S-10) | ✅ | 4222 m, 1 Runde, Computer 1:13–1:21 |
+| 8 | Strecke Silvesternacht (S-11) | ✅ | 2698 m, 2 Runden, Computer 1:32–1:43; 80 Raketen, 16 Kühe in 5 Rassen |
+| 9 | Strecken Vulkaninsel und Wolkenreich (S-12) | ✅ | Vulkan 2530 m × 2 (1:28–1:36), Wolken 2548 m × 2 (1:24–1:50) |
+| 10 | Abwechslungsreiche Verläufe, Rundenzahl nach Länge (S-13, S-14) | ✅ | langer Kurs, Acht, Kraterdurchflug, Kleeblatt |
+| 11 | Wiese: zufälliger Ablauf (A-20) | ✅ | drei Starts ergaben drei verschiedene Abläufe |
+| 12 | Wiese: Landen auf dem Stalldach (A-21) | ✅ | Dachfirst korrigiert (quer), Bildschirmfoto |
+| 13 | Wiese: Ball, gemeinsames Spielen (A-22) | ⚠️ | Stupsen im Dauerlauf und im Bild geprüft; das Zuspiel zu zweit wurde nicht im Bild beobachtet |
+| 14 | Wiese: Schwimmen und Fische jagen (A-23, A-24) | ✅ | 15 geschnappte Fische in 10 Spielminuten |
+| 15 | Wiese: Vögel, Mitfliegen (A-25) | ✅ | beide Drachen hinter dem Schwarm im Bild |
+| 16 | Dokumentation (D-10, D-11) | ✅ | Anforderungen und Pläne für 1.0, 1.1 und 1.2; README verweist auf alle |
+
+### Gemessen
+
+Automatische Rennen der Computerpiloten, alle sechs Strecken, beide Schwierigkeitsgrade: alle zwölf Läufe
+enden regulär. In „Normal" prallte ein Computerpilot einmal ab (Vulkaninsel), Strafen gab es keine.
+
+### Offene Punkte
+
+- **Probespiel:** Alles ist mit Computerpiloten, simulierten Tastendrücken und Bildschirmfotos geprüft,
+  nicht durch Menschen am Controller. Das gilt besonders für das Gefühl beim Abprallen am Ring.
+- **Berlin:** Die Häuserblocks sind schematisch; weitere Wahrzeichen (Potsdamer Platz ist nur angedeutet)
+  lassen sich ergänzen.
+- **Ball zu zweit:** Kreuzen sich die Wege, kann ein Drache kurz durch den anderen laufen.
+- **VR:** Die neue Oberfläche und das Glücksrad liegen im VR-Modus auf der Menütafel; ungetestet.
 
 ## 1. Einstellungen je Spieler, Schwierigkeit speichern
 
@@ -135,3 +149,5 @@ Legende: ⬜ offen · 🔄 in Arbeit · ✅ fertig · ⚠️ fertig mit Einschr�
 | Datum | Änderung |
 |-------|----------|
 | 29.11.2026 | Plan erstellt |
+| 29.11.2026 | Alle Punkte umgesetzt und automatisch getestet; Einschränkungen siehe Fortschritt |
+| 29.11.2026 | Abweichung: Silvester-Acht und Wolken-Kleeblatt in der Größe angepasst, damit die Rennzeit passt |

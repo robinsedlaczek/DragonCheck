@@ -2,6 +2,8 @@
 
 Grundlage: [Anforderungsdefinition](../requirements/anforderungen.md)
 
+Spätere Versionen: [Plan 1.1](implementierungsplan-v1.1.md) · [Plan 1.2](implementierungsplan-v1.2.md)
+
 ## Fortschritt
 
 Legende: ⬜ offen · 🔄 in Arbeit · ✅ fertig · ⚠️ fertig mit Einschränkung
