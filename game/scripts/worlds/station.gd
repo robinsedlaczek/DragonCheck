@@ -4,7 +4,7 @@ extends Node3D
 ## In Version 1 nutzen die Drachen die Stationen von selbst. Spaeter kann der Spieler sie
 ## ueber dieselbe Schnittstelle bedienen (fuettern, traenken, schlafen legen).
 
-enum Kind { FEED, DRINK, REST, STABLE }
+enum Kind { FEED, DRINK, REST, STABLE, ROOF }
 
 var kind: Kind = Kind.FEED
 var title := ""

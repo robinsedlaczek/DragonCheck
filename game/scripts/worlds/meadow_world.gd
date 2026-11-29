@@ -13,8 +13,14 @@ const TREE_SPOTS: Array[Vector3] = [
 	Vector3(-12, 0, 52), Vector3(24, 0, -62), Vector3(-30, 0, -58),
 ]
 
+## Hoehe des Dachfirsts ueber dem Boden.
+const ROOF_Y := 23.0
+
 var stations: Array[Station] = []
 var dragons: Array[MeadowDragon] = []
+var ball: MeadowBall
+var birds: MeadowBirds
+var fish: Array[MeadowFish] = []
 
 var _noise := FastNoiseLite.new()
 var _wood: ShaderMaterial
@@ -80,19 +86,58 @@ func _spawn_dragons() -> void:
 	]
 	for t in TREE_SPOTS:
 		_blocks.append(Vector3(t.x, 3.5, t.z))
+	# Ball, Vogelschwarm und Fische
+	var chance := RandomNumberGenerator.new()
+	if Game.opts.has("meadow-seed"):
+		chance.seed = int(Game.opts["meadow-seed"])
+	else:
+		chance.randomize()
+	ball = MeadowBall.new()
+	add_child(ball)
+	ball.setup(self, Vector3(chance.randf_range(-6.0, 22.0), 0, chance.randf_range(14.0, 30.0)))
+	birds = MeadowBirds.new()
+	add_child(birds)
+	birds.setup(chance.randf() * TAU)
+	var koi := [Color(1.0, 0.5, 0.1), Color(0.95, 0.95, 0.9), Color(1.0, 0.25, 0.15), Color(1.0, 0.8, 0.2), Color(0.9, 0.9, 0.95), Color(1.0, 0.45, 0.2)]
+	for i in koi.size():
+		var f := MeadowFish.new()
+		add_child(f)
+		f.setup(POND, 2.5 + i * 1.2, koi[i], chance)
+		fish.append(f)
+	_station(Station.Kind.ROOF, "Stalldach", roof_point(0.0), roof_point(0.0) + Vector3(0, 0, 10))
+
+	# Die Drachen beginnen jedes Mal an anderen Plaetzen mit einer zufaelligen Beschaeftigung.
 	var defs := DragonRegistry.all()
 	for i in defs.size():
 		var d := MeadowDragon.new()
 		add_child(d)
 		d.setup(defs[i], self, i)
 		dragons.append(d)
-	# Zu Beginn trinkt der erste Drache am Teich, der zweite frisst am Trog.
-	for i in dragons.size():
-		var kind := Station.Kind.DRINK if i == 0 else Station.Kind.FEED
-		if i < 2:
-			dragons[i].start_at(station_of(kind))
-		else:
-			dragons[i].start_free(random_spot(rng))
+	for d in dragons:
+		d.start_free(random_spot(chance))
+
+
+## Hindernisse fuer Wegfindung und Ball: x, z = Mitte, y = Radius.
+func blocks() -> Array[Vector3]:
+	return _blocks
+
+
+## Punkt auf dem First des Stalldachs; along = Versatz entlang des Firsts.
+func roof_point(along: float) -> Vector3:
+	return STABLE + Vector3(along, ROOF_Y, 0)
+
+
+## Naechster Fisch, der sich gerade fangen laesst (oder null).
+func nearest_fish(pos: Vector3) -> MeadowFish:
+	var best: MeadowFish = null
+	var best_d := 1e9
+	for f in fish:
+		if f.is_catchable():
+			var d := pos.distance_squared_to(f.position)
+			if d < best_d:
+				best_d = d
+				best = f
+	return best
 
 
 func station_of(kind: int) -> Station:
@@ -249,10 +294,10 @@ func _stable() -> void:
 		kw.box(c + Vector3(sx * w * 0.5, h * 0.5 + 1.0, 0), Vector3(0.5, h, d), Basis.IDENTITY, 1.0)
 		kw.box(c + Vector3(sx * (w * 0.5 - 3.5), h * 0.5 + 1.0, d * 0.5), Vector3(7.0, h, 0.5), Basis.IDENTITY, 1.0)
 	kw.box(c + Vector3(0, h + 0.2, d * 0.5), Vector3(w, 1.8, 0.5), Basis.IDENTITY, 1.0)
-	# Giebelwaende
-	for sz: float in [-1.0, 1.0]:
-		kw.tri_out(c + Vector3(-w * 0.5, h + 1.0, sz * d * 0.5), c + Vector3(0, h + 10.0, sz * d * 0.5),
-				c + Vector3(w * 0.5, h + 1.0, sz * d * 0.5), Vector3(0, 0, sz))
+	# Giebelwaende an den Schmalseiten
+	for sx: float in [-1.0, 1.0]:
+		kw.tri_out(c + Vector3(sx * w * 0.5, h + 1.0, -d * 0.5), c + Vector3(sx * w * 0.5, ROOF_Y, 0),
+				c + Vector3(sx * w * 0.5, h + 1.0, d * 0.5), Vector3(sx, 0, 0))
 	# Fachwerk: dunkle Balken
 	for i in 7:
 		var x := -w * 0.5 + i * w / 6.0
@@ -265,7 +310,8 @@ func _stable() -> void:
 			kd.box(c + Vector3(sx * (w * 0.5 + 0.3), h * 0.5 + 1.0, z), Vector3(0.5, h, 0.7))
 	kd.box(c + Vector3(0, h + 1.0, d * 0.5 + 0.3), Vector3(w + 1.0, 0.9, 0.7))
 	# Dach
-	kr.gable(c + Vector3(0, h + 1.0, 0), Vector3(w, 10.0, d), Basis(Vector3.UP, PI * 0.5), 2.2)
+	# First quer zur Blickrichtung (entlang x): darauf koennen die Drachen landen.
+	kr.gable(c + Vector3(0, h + 1.0, 0), Vector3(d, ROOF_Y - h - 1.0, w), Basis(Vector3.UP, PI * 0.5), 2.2)
 	# Heu: Boden, Ballen und ein Haufen
 	kh.box(c + Vector3(0, 0.15, 0), Vector3(w - 1.4, 0.3, d - 1.0), Basis.IDENTITY, 1.0)
 	for i in 6:

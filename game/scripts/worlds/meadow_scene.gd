@@ -73,6 +73,10 @@ func _move_camera(blend: float) -> void:
 		want_look = d.global_position + Vector3(0, 2.6, 0)
 		want_dist = 17.0
 		want_height = 4.5
+		if d.global_position.y > 10.0 and not d.is_flying():
+			# Sitzt der Drache auf dem Stalldach, schaut die Kamera von weiter oben und weiter weg.
+			want_dist = 30.0
+			want_height = d.global_position.y + 4.0
 		# Immer von der offenen Wiese aus auf den Drachen schauen, damit weder Stall noch
 		# Baeume zwischen Kamera und Drache stehen - auch wenn er laeuft oder fliegt.
 		var dir := Vector3(6.0, 0.0, 34.0) - d.global_position

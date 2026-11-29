@@ -1,17 +1,19 @@
 class_name MeadowDragon
 extends Node3D
 ## Ein Drache auf der Drachenwiese, der sich selbststaendig beschaeftigt: fressen, trinken,
-## umherlaufen, eine Runde fliegen, unter dem Baum schlafen, in den Stall gehen.
+## umherlaufen, fliegen, auf dem Stalldach landen, mit den Voegeln mitfliegen, im Teich
+## schwimmen und Fische jagen, Ball spielen, unter dem Baum schlafen, in den Stall gehen.
 ##
 ## Jede Beschaeftigung ist eine Folge einfacher Schritte (laufen, drehen, fressen ...).
-## Ist die Folge abgearbeitet, sucht sich der Drache etwas Neues. Stationen sind immer nur
-## von einem Drachen belegt, daher frisst der eine, waehrend der andere z. B. trinkt.
+## Ist die Folge abgearbeitet, sucht sich der Drache per Zufall etwas Neues. Der Zufall wird
+## bei jedem Besuch der Wiese neu gestartet, daher laeuft es jedes Mal anders ab.
 
-enum Act { IDLE, WALK, TURN, EAT, SLEEP, FLY }
+enum Act { IDLE, WALK, TURN, EAT, SLEEP, FLY, FOLLOW, SWIM, BALL }
 
 const WALK_SPEED := 3.6
 const STRIDE := 3.0
 const FLY_SPEED := 15.0
+const PLANS := ["eat", "drink", "sleep", "stable", "roof", "ball", "swim", "birds", "fly", "wander", "wander"]
 
 var visual: DragonVisual
 var world: MeadowWorld
@@ -26,28 +28,39 @@ var _act: Act = Act.IDLE
 var _timer := 0.0
 var _target := Vector3.ZERO
 var _yaw := 0.0
+var _pitch := 0.0
 var _want_yaw := 0.0
 var _wait := 0.0
 var _last_plan := ""
+var _forced_plan := ""
 var _path := PackedVector3Array()
 var _path_at := PackedFloat32Array()
 var _path_pos := 0.0
 var _speed := 0.0
+## Standhoehe, wenn der Drache nicht auf dem Boden steht (Stalldach); NAN = Gelaende.
+var _floor := NAN
 var _zzz: Label3D
 var _t := 0.0
 var _sleep_total := 0.0
+var _kicks_left := 0
+var _nudge := 0.0
+var _fish: MeadowFish
 
 
 func setup(definition: DragonDefinition, meadow: MeadowWorld, dragon_index: int) -> void:
 	world = meadow
 	index = dragon_index
-	_rng.seed = 77 + dragon_index * 131
+	if Game.opts.has("meadow-seed"):
+		_rng.seed = int(Game.opts["meadow-seed"]) + dragon_index * 131
+	else:
+		_rng.randomize()
 	visual = DragonVisual.new()
 	add_child(visual)
 	visual.setup(definition)
 	visual.set_pose(DragonVisual.Pose.STAND)
 	_zzz = Label3D.new()
 	_zzz.text = "z Z z"
+	_zzz.font = UiKit.font(true)
 	_zzz.font_size = 120
 	_zzz.pixel_size = 0.012
 	_zzz.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -59,39 +72,38 @@ func setup(definition: DragonDefinition, meadow: MeadowWorld, dragon_index: int)
 	add_child(_zzz)
 
 
-## Stellt den Drachen sofort an eine Station und laesst ihn dort beginnen.
-func start_at(st: Station) -> void:
-	station = st
-	st.occupant = self
-	position = st.stand_point
-	var dir := st.look_point - st.stand_point
-	_yaw = atan2(-dir.x, -dir.z)
-	rotation = Vector3(0, _yaw, 0)
-	activity = "eat" if st.kind == Station.Kind.FEED else "drink"
-	_last_plan = activity
-	_steps = [
-		{"act": Act.IDLE, "time": 1.0 + index * 2.5},
-		{"act": Act.EAT, "time": _rng.randf_range(6.0, 9.0)},
-		{"act": Act.IDLE, "time": 1.5},
-	]
-	_next()
-
-
-## Fuer weitere Drachen ohne feste Startstation: an einem freien Platz beginnen.
+## Beginnt an einem freien Platz mit einer zufaelligen ersten Beschaeftigung.
 func start_free(pos: Vector3) -> void:
-	position = pos
+	position = Vector3(pos.x, world.ground_at(pos.x, pos.z), pos.z)
 	_yaw = _rng.randf() * TAU
 	rotation = Vector3(0, _yaw, 0)
+	_steps = [{"act": Act.IDLE, "time": _rng.randf_range(0.5, 3.0)}]
 	_next()
 
 
 func is_flying() -> bool:
-	return _act == Act.FLY
+	return _act == Act.FLY or _act == Act.FOLLOW
+
+
+## Kann der Drache gerade zum Ballspielen eingeladen werden?
+func is_free_for_play() -> bool:
+	return activity == "wander" and not is_flying()
+
+
+## Der andere Drache laedt zum Ballspielen ein: das Aktuelle abbrechen und mitspielen.
+func invite_to_ball() -> void:
+	_forced_plan = "ball"
+	_steps.clear()
+	_steps.append({"act": Act.IDLE, "time": 0.4})
+	visual.walk = 0.0
+	_act = Act.IDLE
+	_timer = 0.2
 
 
 func _process(delta: float) -> void:
 	var dt := minf(delta, 0.1)
 	_t += dt
+	_nudge = maxf(_nudge - dt, 0.0)
 	match _act:
 		Act.IDLE:
 			_settle(dt)
@@ -99,15 +111,11 @@ func _process(delta: float) -> void:
 			if _timer <= 0.0:
 				_next()
 		Act.WALK:
-			_walk(dt)
+			if _move_to(_target, dt, WALK_SPEED, 0.5):
+				_next()
 		Act.TURN:
 			_settle(dt)
-			var err := wrapf(_want_yaw - _yaw, -PI, PI)
-			_yaw += clampf(err, -1.5 * dt, 1.5 * dt)
-			visual.walk = 0.5
-			visual.walk_phase += dt * 5.0
-			if absf(err) < 0.04:
-				visual.walk = 0.0
+			if _turn_to(_want_yaw, dt):
 				_next()
 		Act.EAT:
 			_settle(dt)
@@ -129,26 +137,46 @@ func _process(delta: float) -> void:
 				_next()
 		Act.FLY:
 			_fly(dt)
-	if _act != Act.FLY:
+		Act.FOLLOW:
+			_follow(dt)
+		Act.SWIM:
+			_swim(dt)
+		Act.BALL:
+			_play_ball(dt)
+	if not is_flying():
 		rotation.y = _yaw
 
+
+# ---------------------------------------------------------------- Bewegung am Boden
 
 ## Am Boden: aufrecht ausrichten und der Bodenhoehe folgen.
 func _settle(dt: float) -> void:
 	rotation.x = lerpf(rotation.x, 0.0, minf(dt * 4.0, 1.0))
 	rotation.z = lerpf(rotation.z, 0.0, minf(dt * 4.0, 1.0))
-	position.y = lerpf(position.y, world.ground_at(position.x, position.z), minf(dt * 5.0, 1.0))
+	var ground := world.ground_at(position.x, position.z) if is_nan(_floor) else _floor
+	position.y = lerpf(position.y, ground, minf(dt * 5.0, 1.0))
 
 
-func _walk(dt: float) -> void:
-	_settle(dt)
-	var to := _target - position
-	to.y = 0.0
-	var dist := to.length()
-	if dist < 0.5:
+## Dreht auf der Stelle zur Richtung yaw. Gibt true zurueck, wenn sie erreicht ist.
+func _turn_to(yaw: float, dt: float) -> bool:
+	var err := wrapf(yaw - _yaw, -PI, PI)
+	_yaw += clampf(err, -1.5 * dt, 1.5 * dt)
+	visual.walk = 0.5
+	visual.walk_phase += dt * 5.0
+	if absf(err) < 0.05:
 		visual.walk = 0.0
-		_next()
-		return
+		return true
+	return false
+
+
+## Laeuft zu einem Punkt. Gibt true zurueck, wenn er erreicht ist.
+func _move_to(dest: Vector3, dt: float, max_speed: float, arrive: float) -> bool:
+	_settle(dt)
+	var to := dest - position
+	to.y = 0.0
+	if to.length() < arrive:
+		visual.walk = 0.0
+		return true
 	# Dem anderen Drachen kurz den Vortritt lassen, statt durch ihn hindurchzulaufen.
 	var fwd := Vector3(-sin(_yaw), 0, -cos(_yaw))
 	for other in world.dragons:
@@ -159,18 +187,20 @@ func _walk(dt: float) -> void:
 		if gap.length() < 8.5 and gap.normalized().dot(fwd) > 0.45 and _wait < 3.5:
 			_wait += dt
 			visual.walk = 0.0
-			return
+			return false
 	_wait = maxf(_wait - dt * 0.5, 0.0)
-	var want := atan2(-to.x, -to.z)
-	var err := wrapf(want - _yaw, -PI, PI)
+	var err := wrapf(atan2(-to.x, -to.z) - _yaw, -PI, PI)
 	_yaw += clampf(err, -1.7 * dt, 1.7 * dt)
 	# In engen Wendungen langsamer werden.
-	var speed := WALK_SPEED * clampf(1.0 - absf(err) * 0.9, 0.2, 1.0)
+	var speed := max_speed * clampf(1.0 - absf(err) * 0.9, 0.2, 1.0)
 	fwd = Vector3(-sin(_yaw), 0, -cos(_yaw))
 	position += fwd * speed * dt
 	visual.walk = 1.0
 	visual.walk_phase += speed * dt / STRIDE * TAU
+	return false
 
+
+# ---------------------------------------------------------------- Fliegen
 
 func _fly(dt: float) -> void:
 	var total := _path_at[_path_at.size() - 1]
@@ -183,6 +213,7 @@ func _fly(dt: float) -> void:
 	if _path_pos >= total:
 		position = _path[_path.size() - 1]
 		visual.air = 0.0
+		_pitch = 0.0
 		_next()
 		return
 	var p := _sample(_path_pos)
@@ -192,8 +223,7 @@ func _fly(dt: float) -> void:
 	visual.air = 1.0 if remaining > 10.0 else 0.0
 	visual.flap_rate = 1.9 if _path_pos < 25.0 or remaining < 20.0 else 1.4
 	visual.flap_amp = 1.0
-	var want := atan2(-tangent.x, -tangent.z)
-	var err := wrapf(want - _yaw, -PI, PI)
+	var err := wrapf(atan2(-tangent.x, -tangent.z) - _yaw, -PI, PI)
 	var turn := clampf(err, -2.2 * dt, 2.2 * dt)
 	_yaw += turn
 	# In die Kurve legen und der Steigung folgen; beim Landen wieder aufrichten.
@@ -205,140 +235,44 @@ func _fly(dt: float) -> void:
 			lerpf(rotation.z, bank, minf(dt * 3.0, 1.0)))
 
 
+## Frei hinter dem Vogelschwarm herfliegen.
+func _follow(dt: float) -> void:
+	_timer -= dt
+	var target := world.birds.follow_point(index)
+	var to := target - position
+	var dist := to.length()
+	var dir := to / maxf(dist, 0.01)
+	var err := wrapf(atan2(-dir.x, -dir.z) - _yaw, -PI, PI)
+	var turn := clampf(err, -1.7 * dt, 1.7 * dt)
+	_yaw += turn
+	_pitch = lerpf(_pitch, asin(clampf(dir.y, -0.5, 0.6)), minf(dt * 2.0, 1.0))
+	# Aufschliessen, dann das Tempo des Schwarms halten
+	_speed = move_toward(_speed, clampf(MeadowBirds.SPEED + (dist - 4.0) * 0.5, 8.0, 21.0), 8.0 * dt)
+	position += Vector3(-sin(_yaw) * cos(_pitch), sin(_pitch), -cos(_yaw) * cos(_pitch)) * _speed * dt
+	position.y = maxf(position.y, world.ground_at(position.x, position.z) + 0.2)
+	visual.air = 1.0
+	visual.flap_rate = 1.8 if dist > 12.0 else 1.3
+	visual.flap_amp = 1.0 if dist > 12.0 else 0.75
+	var bank := clampf(turn / maxf(dt, 0.001) * 0.55, -0.6, 0.6)
+	rotation = Vector3(_pitch * 0.8, _yaw, lerpf(rotation.z, bank, minf(dt * 3.0, 1.0)))
+	if _timer <= 0.0:
+		_next()
+
+
 func _sample(d: float) -> Vector3:
-	var i := 0
 	var lo := 0
 	var hi := _path_at.size() - 1
 	while hi - lo > 1:
-		i = (lo + hi) / 2
-		if _path_at[i] <= d:
-			lo = i
+		var mid := (lo + hi) / 2
+		if _path_at[mid] <= d:
+			lo = mid
 		else:
-			hi = i
+			hi = mid
 	var span := _path_at[hi] - _path_at[lo]
 	return _path[lo].lerp(_path[hi], (d - _path_at[lo]) / maxf(span, 0.001))
 
 
-# ---------------------------------------------------------------- Schritte und Plaene
-
-func _next() -> void:
-	if _steps.is_empty():
-		_plan()
-	var step: Dictionary = _steps.pop_front()
-	_act = step["act"]
-	match _act:
-		Act.IDLE:
-			_timer = step["time"]
-		Act.WALK:
-			_target = step["pos"]
-			_wait = 0.0
-		Act.TURN:
-			_want_yaw = step["yaw"]
-		Act.EAT:
-			_timer = step["time"]
-		Act.SLEEP:
-			_timer = step["time"]
-			_sleep_total = _timer
-		Act.FLY:
-			_build_flight(step["pos"])
-
-
-func _release() -> void:
-	if station != null and station.occupant == self:
-		station.occupant = null
-	station = null
-
-
-## Sucht die naechste Beschaeftigung aus. Belegte Stationen und die letzte Beschaeftigung
-## werden uebersprungen, damit Abwechslung entsteht.
-func _plan() -> void:
-	_release()
-	var options := ["eat", "drink", "sleep", "stable", "fly", "wander", "wander"]
-	var forced: String = Game.opts.get("meadow-plan", "")
-	var choice := ""
-	for attempt in 12:
-		var pick: String = options[_rng.randi() % options.size()]
-		if forced != "" and attempt == 0 and _last_plan != forced:
-			pick = forced
-		if pick == _last_plan:
-			continue
-		var kind := _station_kind(pick)
-		if kind < 0:
-			choice = pick
-			break
-		var st := world.station_of(kind)
-		if st != null and st.occupant == null:
-			station = st
-			st.occupant = self
-			choice = pick
-			break
-	if choice == "":
-		choice = "wander"
-	_last_plan = choice
-	activity = choice
-	if Game.opts.has("meadow-log"):
-		print("Wiese: ", visual.def.display_name, " -> ", choice)
-	_steps.clear()
-	match choice:
-		"eat", "drink":
-			_walk_to(station.stand_point)
-			_face(station.stand_point, station.look_point)
-			_steps.append({"act": Act.EAT, "time": _rng.randf_range(6.0, 10.0)})
-			_steps.append({"act": Act.IDLE, "time": 1.5})
-		"sleep":
-			# Unter dem Baum im Heunest
-			_walk_to(station.stand_point)
-			_face(station.stand_point, station.look_point)
-			_steps.append({"act": Act.SLEEP, "time": _rng.randf_range(14.0, 22.0)})
-			_steps.append({"act": Act.IDLE, "time": 3.0})
-		"stable":
-			# Durch das Tor hinein, umdrehen, im Heu ausruhen, wieder heraus
-			_walk_to(world.stable_door())
-			_steps.append({"act": Act.WALK, "pos": station.stand_point})
-			_face(station.stand_point, world.stable_door())
-			_steps.append({"act": Act.IDLE, "time": 2.0})
-			_steps.append({"act": Act.SLEEP, "time": _rng.randf_range(9.0, 14.0)})
-			_steps.append({"act": Act.IDLE, "time": 3.0})
-			_steps.append({"act": Act.WALK, "pos": world.stable_door()})
-		"fly":
-			_steps.append({"act": Act.IDLE, "time": 1.0})
-			_steps.append({"act": Act.FLY, "pos": world.random_spot(_rng)})
-			_steps.append({"act": Act.IDLE, "time": 2.5})
-		_:
-			_walk_to(world.random_spot(_rng))
-			_steps.append({"act": Act.IDLE, "time": _rng.randf_range(2.0, 5.0)})
-
-
-func _station_kind(choice: String) -> int:
-	match choice:
-		"eat":
-			return Station.Kind.FEED
-		"drink":
-			return Station.Kind.DRINK
-		"sleep":
-			return Station.Kind.REST
-		"stable":
-			return Station.Kind.STABLE
-	return -1
-
-
-func _walk_to(dest: Vector3) -> void:
-	var from := position
-	if not _steps.is_empty():
-		for i in range(_steps.size() - 1, -1, -1):
-			if _steps[i]["act"] == Act.WALK:
-				from = _steps[i]["pos"]
-				break
-	for p in world.route(from, dest):
-		_steps.append({"act": Act.WALK, "pos": p})
-
-
-func _face(from: Vector3, look: Vector3) -> void:
-	var dir := look - from
-	_steps.append({"act": Act.TURN, "yaw": atan2(-dir.x, -dir.z)})
-
-
-## Flugbahn: abheben, einen Bogen ueber die Wiese fliegen, am Ziel landen.
+## Flugbahn: abheben (oder aus der Luft weiter), einen Bogen ueber die Wiese, am Ziel landen.
 func _build_flight(dest: Vector3) -> void:
 	var start := position
 	var fwd := Vector3(-sin(_yaw), 0, -cos(_yaw))
@@ -348,12 +282,12 @@ func _build_flight(dest: Vector3) -> void:
 	var height := _rng.randf_range(17.0, 25.0)
 	var a0 := atan2(start.z + fwd.z * 16.0 - centre.z, start.x + fwd.x * 16.0 - centre.x)
 	var dir := 1.0 if _rng.randf() < 0.5 else -1.0
-	var sweep := _rng.randf_range(PI * 1.1, PI * 1.9)
+	var sweep := _rng.randf_range(PI * 0.9, PI * 1.9)
 	var n := 6
 	for k in range(1, n + 1):
 		var a := a0 + dir * sweep * float(k) / n
 		var h := height * (0.75 + 0.25 * sin(PI * float(k) / (n + 1)))
-		ctrl.append(centre + Vector3(cos(a) * radius, h, sin(a) * radius))
+		ctrl.append(centre + Vector3(cos(a) * radius, maxf(h, dest.y + 8.0), sin(a) * radius))
 	var last := ctrl[ctrl.size() - 1]
 	var approach := dest - last
 	approach.y = 0.0
@@ -378,5 +312,249 @@ func _build_flight(dest: Vector3) -> void:
 	_path.append(dest)
 	_path_at.append(acc)
 	_path_pos = 0.0
-	_speed = 2.0
+	_speed = maxf(_speed, 2.0) if is_flying() else 2.0
 	visual.walk = 0.0
+
+
+# ---------------------------------------------------------------- Schwimmen und Ball
+
+## Im Teich paddeln und Fischen nachsetzen.
+func _swim(dt: float) -> void:
+	_timer -= dt
+	if visual.eat > 0.5:
+		# Zuschnappen
+		_settle(dt)
+		_wait -= dt
+		if _wait <= 0.0:
+			visual.eat = 0.0
+			_fish = null
+		return
+	if _fish == null or not _fish.is_catchable():
+		_fish = world.nearest_fish(position)
+	if _timer <= 0.0 or _fish == null:
+		visual.eat = 0.0
+		_next()
+		return
+	# Der Kopf reicht etwa 4 m nach vorn: so weit vor dem Fisch anhalten.
+	var to := _fish.position - position
+	to.y = 0.0
+	if to.length() < 4.6 and absf(wrapf(atan2(-to.x, -to.z) - _yaw, -PI, PI)) < 0.5:
+		visual.walk = 0.0
+		visual.eat = 1.0
+		_wait = 1.8
+		_fish.catch_fish()
+		if Game.opts.has("meadow-log"):
+			print("Wiese: ", visual.def.display_name, " schnappt einen Fisch")
+		return
+	# Nicht ueber das Ufer hinaus schwimmen
+	var goal := _fish.position
+	var from_centre := goal - MeadowWorld.POND
+	from_centre.y = 0.0
+	goal = MeadowWorld.POND + from_centre.limit_length(7.5)
+	_move_to(goal, dt, 2.3, 0.3)
+
+
+func _play_ball(dt: float) -> void:
+	var ball := world.ball
+	_timer -= dt
+	if _kicks_left <= 0 or _timer <= 0.0:
+		ball.players.erase(self)
+		visual.eat = 0.0
+		_next()
+		return
+	visual.eat = 1.0 if _nudge > 0.25 else 0.0
+	var to_ball := ball.position - position
+	to_ball.y = 0.0
+	if not ball.is_turn_of(self) or not ball.is_resting():
+		# Warten und dem Ball nachschauen
+		_settle(dt)
+		_turn_to(atan2(-to_ball.x, -to_ball.z), dt)
+		return
+	# Ziel des Stupsers: der Mitspieler, sonst irgendwohin auf die Wiese
+	var aim := MeadowBall.CENTRE + Vector3(sin(_t * 0.7) * 20.0, 0, cos(_t * 0.5) * 20.0)
+	for other in ball.players:
+		if other != self:
+			aim = other.position
+	var dir := aim - ball.position
+	dir.y = 0.0
+	dir = dir.normalized()
+	# Hinter den Ball laufen (aus Sicht des Ziels), dann mit der Schnauze anstupsen.
+	var spot := ball.position - dir * 4.4
+	if _move_to(spot, dt, WALK_SPEED, 1.4):
+		if _turn_to(atan2(-dir.x, -dir.z), dt):
+			ball.kick(dir, _rng.randf_range(13.0, 19.0))
+			_kicks_left -= 1
+			_nudge = 0.7
+			if Game.opts.has("meadow-log"):
+				print("Wiese: ", visual.def.display_name, " stupst den Ball")
+
+
+# ---------------------------------------------------------------- Schritte und Plaene
+
+func _next() -> void:
+	if _steps.is_empty():
+		_plan()
+	var step: Dictionary = _steps.pop_front()
+	_act = step["act"]
+	match _act:
+		Act.IDLE, Act.EAT:
+			_timer = step["time"]
+		Act.WALK:
+			_target = step["pos"]
+			_wait = 0.0
+		Act.TURN:
+			_want_yaw = step["yaw"]
+		Act.SLEEP:
+			_timer = step["time"]
+			_sleep_total = _timer
+		Act.FLY:
+			_build_flight(step["pos"])
+			_floor = step.get("floor", NAN)
+		Act.FOLLOW:
+			_timer = step["time"]
+			_speed = 3.0
+			_floor = NAN
+		Act.SWIM:
+			_timer = step["time"]
+			_fish = null
+		Act.BALL:
+			_timer = 60.0
+			_kicks_left = _rng.randi_range(4, 7)
+			if not world.ball.players.has(self):
+				world.ball.players.append(self)
+
+
+func _release() -> void:
+	if station != null and station.occupant == self:
+		station.occupant = null
+	station = null
+	world.ball.players.erase(self)
+
+
+## Sucht per Zufall die naechste Beschaeftigung. Belegte Stationen und die letzte
+## Beschaeftigung werden uebersprungen, damit Abwechslung entsteht.
+func _plan() -> void:
+	_release()
+	var forced: String = _forced_plan
+	# Testhilfe: --meadow-plan=<Beschaeftigung> gilt fuer den ersten Drachen.
+	if index == 0 and forced == "" and _last_plan != Game.opts.get("meadow-plan", ""):
+		forced = Game.opts.get("meadow-plan", "")
+	_forced_plan = ""
+	var choice := ""
+	for attempt in 14:
+		var pick: String = PLANS[_rng.randi() % PLANS.size()]
+		if forced != "" and attempt == 0:
+			pick = forced
+		elif pick == _last_plan:
+			continue
+		if pick == "ball":
+			if world.ball.players.size() < 2:
+				choice = pick
+				break
+			continue
+		var kind := _station_kind(pick)
+		if kind < 0:
+			choice = pick
+			break
+		var st := world.station_of(kind)
+		if st != null and st.occupant == null:
+			station = st
+			st.occupant = self
+			choice = pick
+			break
+	if choice == "":
+		choice = "wander"
+	_last_plan = choice
+	activity = choice
+	if Game.opts.has("meadow-log"):
+		print("Wiese: ", visual.def.display_name, " -> ", choice)
+	_steps.clear()
+	match choice:
+		"eat", "drink":
+			_walk_to(station.stand_point)
+			_face(station.stand_point, station.look_point)
+			_steps.append({"act": Act.EAT, "time": _rng.randf_range(5.0, 11.0)})
+			_steps.append({"act": Act.IDLE, "time": _rng.randf_range(1.0, 3.0)})
+		"sleep":
+			# Unter dem Baum im Heunest
+			_walk_to(station.stand_point)
+			_face(station.stand_point, station.look_point)
+			_steps.append({"act": Act.SLEEP, "time": _rng.randf_range(12.0, 24.0)})
+			_steps.append({"act": Act.IDLE, "time": 3.0})
+		"stable":
+			# Durch das Tor hinein, umdrehen, im Heu ausruhen, wieder heraus
+			_walk_to(world.stable_door())
+			_steps.append({"act": Act.WALK, "pos": station.stand_point})
+			_face(station.stand_point, world.stable_door())
+			_steps.append({"act": Act.IDLE, "time": _rng.randf_range(1.5, 4.0)})
+			if _rng.randf() < 0.7:
+				_steps.append({"act": Act.SLEEP, "time": _rng.randf_range(8.0, 15.0)})
+				_steps.append({"act": Act.IDLE, "time": 3.0})
+			_steps.append({"act": Act.WALK, "pos": world.stable_door()})
+		"roof":
+			# Auf den First des Stalldachs fliegen, Ausschau halten, wieder herunter
+			var perch := world.roof_point(_rng.randf_range(-9.0, 9.0))
+			_steps.append({"act": Act.IDLE, "time": 1.0})
+			_steps.append({"act": Act.FLY, "pos": perch, "floor": perch.y})
+			_steps.append({"act": Act.TURN, "yaw": PI + _rng.randf_range(-0.4, 0.4)})
+			_steps.append({"act": Act.IDLE, "time": _rng.randf_range(6.0, 12.0)})
+			_steps.append({"act": Act.FLY, "pos": world.random_spot(_rng)})
+			_steps.append({"act": Act.IDLE, "time": 2.0})
+		"birds":
+			# Abheben und ein Stueck mit dem Vogelschwarm mitfliegen
+			_steps.append({"act": Act.IDLE, "time": 1.0})
+			_steps.append({"act": Act.FOLLOW, "time": _rng.randf_range(14.0, 24.0)})
+			_steps.append({"act": Act.FLY, "pos": world.random_spot(_rng)})
+			_steps.append({"act": Act.IDLE, "time": 2.5})
+		"swim":
+			# In den Teich laufen, paddeln, Fische jagen, wieder ans Ufer
+			_walk_to(station.stand_point)
+			_steps.append({"act": Act.WALK, "pos": MeadowWorld.POND + (station.stand_point - MeadowWorld.POND).limit_length(7.0)})
+			_steps.append({"act": Act.SWIM, "time": _rng.randf_range(16.0, 26.0)})
+			_steps.append({"act": Act.WALK, "pos": station.stand_point})
+			_steps.append({"act": Act.IDLE, "time": 2.0})
+		"ball":
+			# Den anderen Drachen einladen, wenn er gerade nichts Besonderes tut
+			world.ball.players.append(self)
+			for other in world.dragons:
+				if other != self and other.is_free_for_play() and world.ball.players.size() < 2:
+					other.invite_to_ball()
+			_steps.append({"act": Act.BALL})
+			_steps.append({"act": Act.IDLE, "time": 2.0})
+		"fly":
+			_steps.append({"act": Act.IDLE, "time": 1.0})
+			_steps.append({"act": Act.FLY, "pos": world.random_spot(_rng)})
+			_steps.append({"act": Act.IDLE, "time": 2.5})
+		_:
+			_walk_to(world.random_spot(_rng))
+			_steps.append({"act": Act.IDLE, "time": _rng.randf_range(2.0, 5.0)})
+
+
+func _station_kind(choice: String) -> int:
+	match choice:
+		"eat":
+			return Station.Kind.FEED
+		"drink", "swim":
+			return Station.Kind.DRINK
+		"sleep":
+			return Station.Kind.REST
+		"stable":
+			return Station.Kind.STABLE
+		"roof":
+			return Station.Kind.ROOF
+	return -1
+
+
+func _walk_to(dest: Vector3) -> void:
+	var from := position
+	for i in range(_steps.size() - 1, -1, -1):
+		if _steps[i]["act"] == Act.WALK:
+			from = _steps[i]["pos"]
+			break
+	for p in world.route(from, dest):
+		_steps.append({"act": Act.WALK, "pos": p})
+
+
+func _face(from: Vector3, look: Vector3) -> void:
+	var dir := look - from
+	_steps.append({"act": Act.TURN, "yaw": atan2(-dir.x, -dir.z)})
