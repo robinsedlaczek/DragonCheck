@@ -29,6 +29,9 @@ func _ready() -> void:
 		add_child(cam)
 		cam.make_current()
 	_ui = Game.ui_layer(self)
+	if Game.opts.has("no-menu"):
+		# Testhilfe: Wiese ohne Menue (fuer Bildschirmfotos)
+		_ui.visible = false
 	_menu = MainMenu.new()
 	_menu.focus_changed.connect(_on_focus)
 	_menu.training_requested.connect(Game.start_race)
@@ -64,6 +67,11 @@ func _process(delta: float) -> void:
 func _move_camera(blend: float) -> void:
 	if cam == null:
 		return
+	if Game.opts.has("cam"):
+		# Testhilfe: feste Kamera, --cam=x,y,z,zielx,ziely,zielz
+		var v: PackedFloat64Array = String(Game.opts["cam"]).split_floats(",")
+		cam.look_at_from_position(Vector3(v[0], v[1], v[2]), Vector3(v[3], v[4], v[5]))
+		return
 	var want_look := Vector3(-3.0, 4.0, -8.0)
 	var want_dist := 36.0
 	var want_height := 8.5
@@ -86,13 +94,19 @@ func _move_camera(blend: float) -> void:
 		want_centre = atan2(dir.x, dir.z)
 	elif not world.dragons.is_empty():
 		# Uebersicht: beide Drachen im Bild behalten, wohin sie auch laufen oder fliegen.
+		var points: Array[Vector3] = []
+		for d in world.dragons:
+			points.append(d.global_position)
+		# Taucht das Ungeheuer auf, soll man es sehen.
+		if world.monster != null and world.monster.is_out():
+			points.append(world.monster.global_position + Vector3(0, 3.0, 0))
 		var mid := Vector3.ZERO
-		for d in world.dragons:
-			mid += d.global_position
-		mid /= world.dragons.size()
+		for p in points:
+			mid += p
+		mid /= points.size()
 		var spread := 0.0
-		for d in world.dragons:
-			spread = maxf(spread, d.global_position.distance_to(mid))
+		for p in points:
+			spread = maxf(spread, p.distance_to(mid))
 		want_look = Vector3(mid.x, minf(mid.y, 9.0) + 3.0, mid.z)
 		want_dist = clampf(24.0 + spread * 1.5, 32.0, 80.0)
 		want_height = 6.0 + want_dist * 0.12

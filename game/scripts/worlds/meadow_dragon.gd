@@ -8,7 +8,7 @@ extends Node3D
 ## Ist die Folge abgearbeitet, sucht sich der Drache per Zufall etwas Neues. Der Zufall wird
 ## bei jedem Besuch der Wiese neu gestartet, daher laeuft es jedes Mal anders ab.
 
-enum Act { IDLE, WALK, TURN, EAT, SLEEP, FLY, FOLLOW, SWIM, BALL }
+enum Act { IDLE, WALK, TURN, EAT, SLEEP, FLY, FOLLOW, SWIM, BALL, STARTLE, FIGHT }
 
 const WALK_SPEED := 3.6
 const STRIDE := 3.0
@@ -49,6 +49,10 @@ var _sleep_total := 0.0
 var _kicks_left := 0
 var _nudge := 0.0
 var _fish: MeadowFish
+var _monster: MeadowMonster
+## Zaehler: wie oft das Ungeheuer nach diesem Drachen geschnappt hat und wie oft er sich gewehrt hat.
+var scares := 0
+var fights := 0
 
 
 func setup(definition: DragonDefinition, meadow: MeadowWorld, dragon_index: int) -> void:
@@ -87,6 +91,35 @@ func start_free(pos: Vector3) -> void:
 
 func is_flying() -> bool:
 	return _act == Act.FLY or _act == Act.FOLLOW
+
+
+## Trinkt oder schwimmt der Drache gerade? Dann kann das Ungeheuer nach ihm schnappen.
+func is_at_lake() -> bool:
+	if _act == Act.SWIM:
+		return true
+	return _act == Act.EAT and station != null and station.kind == Station.Kind.DRINK
+
+
+## Das Ungeheuer taucht auf und schnappt: erschrocken zurueckspringen und - wenn fight - sich wehren.
+func monster_attack(monster: MeadowMonster, fight: bool) -> void:
+	_monster = monster
+	var swimming := _act == Act.SWIM
+	activity = "monster"
+	scares += 1
+	visual.eat = 0.0
+	visual.walk = 0.0
+	_fish = null
+	_steps.clear()
+	_steps.append({"act": Act.STARTLE, "time": 0.9})
+	if fight:
+		fights += 1
+		_steps.append({"act": Act.FIGHT, "time": 40.0})
+	else:
+		_steps.append({"act": Act.IDLE, "time": 2.5})
+	if swimming and station != null:
+		_steps.append({"act": Act.WALK, "pos": station.stand_point})
+	_steps.append({"act": Act.IDLE, "time": _rng.randf_range(1.5, 3.0)})
+	_next()
 
 
 ## Kann der Drache gerade zum Ballspielen eingeladen werden?
@@ -147,6 +180,10 @@ func _process(delta: float) -> void:
 			_swim(dt)
 		Act.BALL:
 			_play_ball(dt)
+		Act.STARTLE:
+			_startle(dt)
+		Act.FIGHT:
+			_fight(dt)
 	if not is_flying():
 		rotation.y = _yaw
 
@@ -202,6 +239,66 @@ func _move_to(dest: Vector3, dt: float, max_speed: float, arrive: float) -> bool
 	visual.walk = 1.0
 	visual.walk_phase += speed * dt / STRIDE * TAU
 	return false
+
+
+# ---------------------------------------------------------------- Ungeheuer
+
+## Dreht sich zum Ungeheuer hin und liefert den Weg dorthin (waagerecht).
+func _face_monster(dt: float, speed: float) -> Vector3:
+	var to := _monster.position - position
+	to.y = 0.0
+	var err := wrapf(atan2(-to.x, -to.z) - _yaw, -PI, PI)
+	_yaw += clampf(err, -speed * dt, speed * dt)
+	return to
+
+
+## Erschrocken zurueckspringen: ein Satz nach hinten, die Fluegel fahren hoch.
+func _startle(dt: float) -> void:
+	_timer -= dt
+	var to := _face_monster(dt, 6.0)
+	var k := clampf(1.0 - _timer / 0.9, 0.0, 1.0)
+	if to.length() > 0.1:
+		position -= to.normalized() * 5.5 * (1.0 - k) * dt
+	position.y = world.ground_at(position.x, position.z) + sin(k * PI) * 1.3
+	rotation.x = 0.0
+	rotation.z = 0.0
+	visual.walk = 0.0
+	visual.bite = 0.0
+	visual.air = 0.35 * sin(k * PI)
+	if _timer <= 0.0:
+		visual.air = 0.0
+		_next()
+
+
+## Sich wehren: drohen und zurueckschnappen, solange das Ungeheuer nicht ausholt; holt es
+## aus, zurueckweichen. Der Abstand bleibt immer groesser als die Reichweite des Ungeheuers.
+func _fight(dt: float) -> void:
+	_timer -= dt
+	var to := _face_monster(dt, 5.0)
+	var busy := _monster.state == MeadowMonster.State.SNAP or _monster.state == MeadowMonster.State.FIGHT
+	if not busy or _timer <= 0.0:
+		visual.bite = 0.0
+		visual.air = 0.0
+		visual.walk = 0.0
+		_next()
+		return
+	var dist := to.length()
+	var want := _monster.reach + MeadowMonster.KEEP_AWAY + (1.8 if _monster.threat else 0.0)
+	var gap := dist - want
+	var speed := 5.0 if _monster.threat else 2.2
+	if absf(gap) > 0.15 and dist > 0.1:
+		position += to / dist * clampf(gap, -1.0, 1.0) * speed * dt
+		visual.walk = 0.7
+		visual.walk_phase += speed * dt / STRIDE * TAU
+	else:
+		visual.walk = 0.0
+	_settle(dt)
+	if _monster.threat:
+		visual.bite = 0.0
+		visual.air = 0.3
+	else:
+		visual.bite = 0.55 + 0.45 * sin(_t * 9.0)
+		visual.air = 0.16
 
 
 # ---------------------------------------------------------------- Fliegen
@@ -355,7 +452,7 @@ func _swim(dt: float) -> void:
 	var goal := _fish.position
 	var from_centre := goal - MeadowWorld.POND
 	from_centre.y = 0.0
-	goal = MeadowWorld.POND + from_centre.limit_length(7.5)
+	goal = MeadowWorld.POND + from_centre.limit_length(world.pond_radius() - 5.5)
 	_move_to(goal, dt, 2.3, 0.3)
 
 
@@ -403,7 +500,7 @@ func _next() -> void:
 	var step: Dictionary = _steps.pop_front()
 	_act = step["act"]
 	match _act:
-		Act.IDLE, Act.EAT:
+		Act.IDLE, Act.EAT, Act.STARTLE, Act.FIGHT:
 			_timer = step["time"]
 		Act.WALK:
 			_target = step["pos"]
@@ -515,7 +612,7 @@ func _plan() -> void:
 		"swim":
 			# In den Teich laufen, paddeln, Fische jagen, wieder ans Ufer
 			_walk_to(station.stand_point)
-			_steps.append({"act": Act.WALK, "pos": MeadowWorld.POND + (station.stand_point - MeadowWorld.POND).limit_length(7.0)})
+			_steps.append({"act": Act.WALK, "pos": MeadowWorld.POND + (station.stand_point - MeadowWorld.POND).limit_length(world.pond_radius() - 6.0)})
 			_steps.append({"act": Act.SWIM, "time": _rng.randf_range(16.0, 26.0)})
 			_steps.append({"act": Act.WALK, "pos": station.stand_point})
 			_steps.append({"act": Act.IDLE, "time": 2.0})

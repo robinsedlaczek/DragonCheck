@@ -66,6 +66,8 @@ var air := 1.0
 var eat := 0.0
 ## 0 = wach, 1 = liegt und schlaeft.
 var sleep := 0.0
+## 0 = Kopf oben, 1 = Hals nach vorn gestreckt und Maul weit offen (drohen, zuschnappen).
+var bite := 0.0
 ## 0 = steht, 1 = laeuft. walk_phase wird vom Aufrufer passend zur Wegstrecke weitergedreht.
 var walk := 0.0
 var walk_phase := 0.0
@@ -78,6 +80,7 @@ var _air := 1.0
 var _eat := 0.0
 var _sleep := 0.0
 var _walk := 0.0
+var _bite := 0.0
 var _sway := -1.0
 var _stand_pitch := deg_to_rad(14.0)
 var _stand_height := 1.7
@@ -114,6 +117,7 @@ func _animate(delta: float) -> void:
 	_eat = lerpf(_eat, eat, clampf(delta * 2.5, 0.0, 1.0))
 	_sleep = move_toward(_sleep, sleep, delta * 0.55)
 	_walk = move_toward(_walk, walk, delta * 3.0)
+	_bite = lerpf(_bite, bite, clampf(delta * 9.0, 0.0, 1.0))
 
 	var a := smoothstep(0.0, 1.0, _air)
 	var f: Frame
@@ -195,6 +199,12 @@ func _frame_stand() -> Frame:
 	var chew := e * (0.22 + 0.18 * sin(_t * 8.0))
 	var yawn := maxf(0.0, sin(_t * 0.21) - 0.93) * 6.0
 	f.jaw = 0.03 + chew + yawn * (1.0 - e)
+	if _bite > 0.001:
+		# Zuschnappen: Hals waagerecht nach vorn, Kopf gerade, Maul auf
+		f.neck1 = f.neck1.slerp(_q(Vector3.RIGHT, deg_to_rad(-8.0)), _bite)
+		f.neck2 = f.neck2.slerp(_q(Vector3.RIGHT, deg_to_rad(-8.0)), _bite)
+		f.head = f.head.slerp(_q(Vector3.RIGHT, deg_to_rad(2.0)), _bite)
+		f.jaw = lerpf(f.jaw, 0.75, _bite)
 	return f
 
 

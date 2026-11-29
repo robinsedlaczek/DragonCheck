@@ -3,8 +3,14 @@ extends WorldBase
 ## Drachenwiese: Aufenthaltsort der Drachen zwischen den Rennen und Kulisse des Hauptmenues.
 ## Stall, Futterplatz, Teich und Ruheplatz sind als Stationen angelegt (siehe Station).
 
-const POND := Vector3(-24.0, 0.0, 4.0)
-const POND_RADIUS := 13.0
+const POND := Vector3(-30.0, 0.0, 6.0)
+## Radius der Wasserflaeche des Sees und Hoehe des Wasserspiegels.
+const POND_RADIUS := 21.0
+const WATER_Y := -0.55
+## So tief stehen schwimmende Drachen hoechstens im Wasser (der See ist in der Mitte tiefer).
+const SWIM_FLOOR := -2.4
+## Das Dorf rund um die Wiese: Kirche und Dorfplatz.
+const CHURCH := Vector3(-86.0, 0.0, -112.0)
 const STABLE := Vector3(0.0, 0.0, -34.0)
 const TROUGH := Vector3(15.0, 0.0, 1.0)
 const NEST := Vector3(34.0, 0.0, -15.0)
@@ -22,6 +28,9 @@ var dragons: Array[MeadowDragon] = []
 var ball: MeadowBall
 var birds: MeadowBirds
 var fish: Array[MeadowFish] = []
+var monster: MeadowMonster
+## Gebaeude des Dorfs: x, z = Mitte, y = Radius (dort wachsen keine Baeume).
+var buildings: Array[Vector3] = []
 
 var _noise := FastNoiseLite.new()
 var _wood: ShaderMaterial
@@ -65,6 +74,7 @@ func build() -> void:
 	_trough()
 	_nest()
 	_fence()
+	_village()
 	_trees()
 	_grass()
 	_spawn_dragons()
@@ -76,13 +86,13 @@ func height_at(x: float, z: float) -> float:
 	var h := n * 2.2 * smoothstep(45.0, 140.0, r)
 	h += smoothstep(170.0, 480.0, r) * (26.0 + n * 46.0)
 	var pond := Vector2(x - POND.x, z - POND.z).length()
-	h -= 2.4 * smoothstep(13.5, 6.0, pond)
+	h -= 5.2 * smoothstep(POND_RADIUS + 0.5, POND_RADIUS * 0.35, pond)
 	return h
 
 
 func _spawn_dragons() -> void:
 	_blocks = [
-		Vector3(POND.x, 16.5, POND.z), Vector3(TROUGH.x, 5.5, TROUGH.z),
+		Vector3(POND.x, POND_RADIUS + 3.5, POND.z), Vector3(TROUGH.x, 5.5, TROUGH.z),
 		Vector3(NEST.x, 8.5, NEST.z), Vector3(STABLE.x, 23.0, STABLE.z),
 	]
 	for t in TREE_SPOTS:
@@ -95,16 +105,20 @@ func _spawn_dragons() -> void:
 		chance.randomize()
 	ball = MeadowBall.new()
 	add_child(ball)
-	ball.setup(self, Vector3(chance.randf_range(-6.0, 22.0), 0, chance.randf_range(14.0, 30.0)))
+	ball.setup(self, Vector3(chance.randf_range(6.0, 28.0), 0, chance.randf_range(14.0, 30.0)))
 	birds = MeadowBirds.new()
 	add_child(birds)
 	birds.setup(chance.randf() * TAU)
-	var koi := [Color(1.0, 0.5, 0.1), Color(0.95, 0.95, 0.9), Color(1.0, 0.25, 0.15), Color(1.0, 0.8, 0.2), Color(0.9, 0.9, 0.95), Color(1.0, 0.45, 0.2)]
+	var koi := [Color(1.0, 0.5, 0.1), Color(0.95, 0.95, 0.9), Color(1.0, 0.25, 0.15), Color(1.0, 0.8, 0.2), Color(0.9, 0.9, 0.95),
+			Color(1.0, 0.45, 0.2), Color(0.95, 0.6, 0.15), Color(0.85, 0.2, 0.12), Color(1.0, 0.95, 0.8)]
 	for i in koi.size():
 		var f := MeadowFish.new()
 		add_child(f)
-		f.setup(POND, 2.5 + i * 1.2, koi[i], chance)
+		f.setup(POND, 3.5 + i * 1.8, koi[i], chance)
 		fish.append(f)
+	monster = MeadowMonster.new()
+	add_child(monster)
+	monster.setup(self, chance.randi())
 	_station(Station.Kind.ROOF, "Stalldach", roof_point(0.0), roof_point(0.0) + Vector3(0, 0, 10))
 
 	# Die Drachen beginnen jedes Mal an anderen Plaetzen mit einer zufaelligen Beschaeftigung.
@@ -164,7 +178,8 @@ func ground_at(x: float, z: float) -> float:
 		return 0.3
 	if Vector2(x - NEST.x, z - NEST.z).length() < 5.0:
 		return 0.3
-	return height_at(x, z)
+	# Im See schwimmt der Drache: er sinkt nicht bis auf den tiefen Grund.
+	return maxf(height_at(x, z), SWIM_FLOOR)
 
 
 ## Zufaelliger freier Platz auf der Wiese vor dem Stall.
@@ -256,26 +271,45 @@ func _trough() -> void:
 
 func _pond() -> void:
 	var k := MeshKit.new()
-	var n := 28
+	var n := 44
+	var surface := Vector3(0, WATER_Y, 0)
 	for i in n:
 		var a0 := TAU * i / n
 		var a1 := TAU * (i + 1) / n
-		k.tri(POND + Vector3(0, -0.55, 0), POND + Vector3(cos(a0), 0, sin(a0)) * 13.0 + Vector3(0, -0.55, 0),
-				POND + Vector3(cos(a1), 0, sin(a1)) * 13.0 + Vector3(0, -0.55, 0))
+		k.tri(POND + surface, POND + Vector3(cos(a0), 0, sin(a0)) * POND_RADIUS + surface,
+				POND + Vector3(cos(a1), 0, sin(a1)) * POND_RADIUS + surface)
 	k.attach(self, Mat.shader("water", {"wave_scale": 0.9, "wave_strength": 0.12,
 			"deep_color": Color(0.03, 0.14, 0.2), "shallow_color": Color(0.1, 0.36, 0.4)}), false)
 	# Steine am Ufer
 	var kr := MeshKit.new()
-	for i in 22:
+	for i in 40:
 		var a := rng.randf() * TAU
-		var d := rng.randf_range(10.4, 12.6)
+		var d := rng.randf_range(POND_RADIUS - 2.4, POND_RADIUS - 0.2)
 		var s := rng.randf_range(0.5, 1.4)
 		var p := POND + Vector3(cos(a) * d, 0, sin(a) * d)
 		p.y = height_at(p.x, p.z) + 0.1
 		kr.sphere(p, Vector3(s, s * 0.6, s * rng.randf_range(0.7, 1.2)), 5, 8)
 	kr.attach(self, Mat.surface(4, Color(0.5, 0.48, 0.45), Color(0.33, 0.32, 0.3), 0.8))
 	var dir := Vector3(0.83, 0, -0.56)
-	_station(Station.Kind.DRINK, "Tränke", POND + dir * 15.4, POND + dir * 10.0 + Vector3(0, -0.5, 0))
+	_station(Station.Kind.DRINK, "Tränke", POND + dir * (POND_RADIUS + 2.4), POND + dir * (POND_RADIUS - 3.0) + Vector3(0, -0.5, 0))
+	# Schilf am Ufer
+	var reed := MeshKit.new()
+	var heads := MeshKit.new()
+	for i in 70:
+		var a := rng.randf() * TAU
+		# An der Traenke bleibt das Ufer frei.
+		if absf(wrapf(a - atan2(dir.z, dir.x), -PI, PI)) < 0.45:
+			continue
+		var d := rng.randf_range(POND_RADIUS - 1.6, POND_RADIUS + 0.6)
+		var p := POND + Vector3(cos(a) * d, 0, sin(a) * d)
+		p.y = maxf(height_at(p.x, p.z), WATER_Y) - 0.1
+		var tall := rng.randf_range(1.3, 2.3)
+		var lean := Vector3(rng.randf_range(-0.2, 0.2), tall, rng.randf_range(-0.2, 0.2))
+		reed.cylinder(p, p + lean, 0.035, 0.02, 4, false)
+		if i % 3 == 0:
+			heads.cylinder(p + lean * 0.82, p + lean * 1.02, 0.07, 0.06, 6)
+	reed.attach(self, Mat.std(Color(0.3, 0.42, 0.14), 0.8), false)
+	heads.attach(self, Mat.std(Color(0.3, 0.18, 0.09), 0.9), false)
 
 
 func _nest() -> void:
@@ -350,15 +384,54 @@ func _stable() -> void:
 		add_child(lamp)
 	kl.attach(self, Mat.glow(Color(1.0, 0.7, 0.35), 5.0), false)
 	_station(Station.Kind.STABLE, "Stall", c + Vector3(2.0, 0, -1.0), stable_door())
-	var board := Label3D.new()
-	board.text = "Drachenstall"
-	board.font_size = 160
-	board.pixel_size = 0.0085
-	board.modulate = Color(0.95, 0.85, 0.6)
-	board.outline_modulate = Color(0.15, 0.08, 0.04)
-	board.outline_size = 40
-	board.position = c + Vector3(0, h + 0.25, d * 0.5 + 0.75)
-	add_child(board)
+	_stable_sign(c + Vector3(0, h - 0.1, d * 0.5 + 0.85))
+
+
+## Stallschild: altertuemliche Buchstaben aus Eisen mit Rost auf einem Holzbrett mit Eisenbaendern.
+func _stable_sign(centre: Vector3) -> void:
+	var width := 16.5
+	var height := 3.3
+	var board := MeshKit.new()
+	board.box(centre, Vector3(width, height, 0.3), Basis.IDENTITY, 1.0)
+	board.attach(self, Mat.surface(2, Color(0.62, 0.5, 0.34), Color(0.45, 0.34, 0.22), 0.5))
+	var rust := Mat.shader("rust")
+	var iron := MeshKit.new()
+	# Eisenrahmen, Baender und Nieten
+	for sy: float in [-1.0, 1.0]:
+		iron.box(centre + Vector3(0, sy * (height * 0.5 - 0.12), 0.17), Vector3(width + 0.2, 0.24, 0.1))
+	for sx: float in [-1.0, 1.0]:
+		iron.box(centre + Vector3(sx * (width * 0.5 - 0.12), 0, 0.17), Vector3(0.24, height, 0.1))
+		iron.box(centre + Vector3(sx * (width * 0.5 - 1.0), 0, 0.17), Vector3(0.3, height - 0.3, 0.08))
+		for sy: float in [-1.0, 0.0, 1.0]:
+			iron.sphere(centre + Vector3(sx * (width * 0.5 - 1.0), sy * 1.1, 0.24), Vector3.ONE * 0.13, 4, 8)
+		# Ketten zum Torbalken
+		for link in 2:
+			iron.torus(centre + Vector3(sx * (width * 0.5 - 2.2), height * 0.5 + 0.2 + link * 0.34, 0.0),
+					Basis(Vector3.UP, PI * 0.5 * (link % 2)) * Basis(Vector3.RIGHT, PI * 0.5), 0.2, Vector2(0.05, 0.05), 10, 5)
+	iron.attach(self, rust)
+	# Schriftzug als echte 3D-Buchstaben
+	var text := TextMesh.new()
+	text.text = "Drachenstall"
+	text.font = old_font()
+	text.font_size = 128
+	text.pixel_size = 0.0185
+	text.depth = 0.24
+	text.curve_step = 1.5
+	var letters := MeshInstance3D.new()
+	letters.name = "StableSign"
+	letters.mesh = text
+	letters.material_override = Mat.shader("rust", {"amount": 0.5, "scale": 2.2})
+	letters.position = centre + Vector3(0, -0.12, 0.26)
+	add_child(letters)
+
+
+## Altertuemliche Schrift (Fraktur); gibt es sie auf dem Rechner nicht, eine andere alte Schrift.
+static func old_font() -> Font:
+	var f := SystemFont.new()
+	f.font_names = PackedStringArray(["Old English Text MT", "Blackadder ITC", "Algerian", "Castellar",
+			"Goudy Old Style", "Palatino Linotype", "Book Antiqua", "Georgia", "serif"])
+	f.allow_system_fallback = true
+	return f
 
 
 func _fence() -> void:
@@ -416,6 +489,8 @@ func _trees() -> void:
 		var z := sin(a) * d
 		if _noise.get_noise_2d(x * 3.0 + 300.0, z * 3.0) < -0.1:
 			continue
+		if in_village(x, z, 5.0):
+			continue
 		var s := rng.randf_range(1.0, 2.2)
 		list.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * rng.randf_range(0.9, 1.3), s)),
 				Vector3(x, height_at(x, z), z)))
@@ -444,7 +519,7 @@ func _grass() -> void:
 		var d := sqrt(rng.randf()) * 74.0
 		var x := cos(a) * d
 		var z := sin(a) * d + 6.0
-		if Vector2(x - POND.x, z - POND.z).length() < 13.0:
+		if Vector2(x - POND.x, z - POND.z).length() < POND_RADIUS:
 			continue
 		if absf(x - STABLE.x) < 18.0 and absf(z - STABLE.z) < 13.5:
 			continue
@@ -469,9 +544,188 @@ func _grass() -> void:
 		var d := sqrt(rng.randf()) * 74.0
 		var x := cos(a) * d
 		var z := sin(a) * d + 6.0
-		if Vector2(x - POND.x, z - POND.z).length() < 13.5 or (absf(x - STABLE.x) < 18.0 and absf(z - STABLE.z) < 13.5):
+		if Vector2(x - POND.x, z - POND.z).length() < POND_RADIUS + 0.5 or (absf(x - STABLE.x) < 18.0 and absf(z - STABLE.z) < 13.5):
 			continue
 		var s := rng.randf_range(0.8, 1.5)
 		fx.append(Transform3D(Basis.IDENTITY.scaled(Vector3(s, s, s)), Vector3(x, height_at(x, z), z)))
 		fc.append(flower_colors[rng.randi() % flower_colors.size()])
 	scatter(fmesh, fx, fc, false)
+
+
+# ---------------------------------------------------------------- Dorf
+
+## Liegt der Punkt in einem Gebaeude des Dorfs (mit Abstand margin)?
+func in_village(x: float, z: float, margin: float) -> bool:
+	for b in buildings:
+		if Vector2(x - b.x, z - b.z).length() < b.y + margin:
+			return true
+	return false
+
+
+## Das Dorf rund um die Drachenwiese: Fachwerkhaeuser in zwei Reihen, Kirche, Brunnen, Weg.
+## Vorn, wo im Menue die Kamera steht, bleibt der Blick frei.
+func _village() -> void:
+	var plaster: Array[MeshKit] = [MeshKit.new(), MeshKit.new(), MeshKit.new()]
+	var roofs: Array[MeshKit] = [MeshKit.new(), MeshKit.new()]
+	var stone := MeshKit.new()
+	var wood := MeshKit.new()
+	var glass := MeshKit.new()
+	_church(stone, wood, glass)
+	for row in 2:
+		var radius := 104.0 + row * 36.0
+		var count := 15 + row * 6
+		for i in count:
+			var a := TAU * (i + 0.5 * row) / count + rng.randf_range(-0.04, 0.04)
+			var r := radius + rng.randf_range(-4.0, 8.0)
+			var x := cos(a) * r
+			var z := sin(a) * r
+			if z > 28.0 and absf(x) < 125.0:
+				continue
+			if in_village(x, z, 9.0):
+				continue
+			var w := rng.randf_range(8.0, 11.0)
+			var d := rng.randf_range(10.0, 15.0)
+			var wall_h := 4.4 if rng.randf() < 0.45 else 7.4
+			var pos := Vector3(x, height_at(x, z) - 0.5, z)
+			# Die Tuer zeigt zur Wiese.
+			var b := Basis(Vector3.UP, PI - a + rng.randf_range(-0.12, 0.12))
+			_house(pos, b, w, d, wall_h, plaster[rng.randi() % 3], roofs[rng.randi() % 2], stone, wood, glass)
+			buildings.append(Vector3(x, maxf(w, d) * 0.72, z))
+	plaster[0].attach(self, Mat.surface(5, Color(0.88, 0.84, 0.72), Color(0.22, 0.14, 0.08), 0.9))
+	plaster[1].attach(self, Mat.surface(5, Color(0.93, 0.92, 0.88), Color(0.16, 0.1, 0.07), 0.9))
+	plaster[2].attach(self, Mat.surface(5, Color(0.8, 0.66, 0.44), Color(0.24, 0.15, 0.09), 0.9))
+	roofs[0].attach(self, Mat.surface(3, Color(0.52, 0.2, 0.12), Color(0.36, 0.12, 0.08), 0.6))
+	roofs[1].attach(self, Mat.surface(3, Color(0.36, 0.2, 0.14), Color(0.24, 0.13, 0.1), 0.6))
+	stone.attach(self, _stone)
+	wood.attach(self, _wood_dark)
+	glass.attach(self, Mat.std(Color(0.1, 0.14, 0.2), 0.12, 0.35))
+
+	# Dorfweg im Bogen hinter der Wiese und Stichweg zur Kirche
+	var gravel := Mat.surface(0, Color(0.6, 0.53, 0.4), Color(0.48, 0.42, 0.32), 0.5)
+	var road: Array[Vector3] = []
+	var a := deg_to_rad(18.0)
+	while a > deg_to_rad(-198.0):
+		var p := Vector3(cos(a) * 121.0, 0, sin(a) * 121.0)
+		p.y = height_at(p.x, p.z) + 0.16
+		road.append(p)
+		a -= deg_to_rad(2.0)
+	ribbon(road, 5.5, gravel)
+
+	# Dorfbrunnen auf dem Platz vor der Kirche
+	var well := CHURCH + Vector3(26.0, 0.0, 30.0)
+	well.y = height_at(well.x, well.z)
+	var ws := MeshKit.new()
+	ws.torus(well + Vector3(0, 0.7, 0), Basis.IDENTITY, 2.0, Vector2(0.45, 0.8), 18, 6)
+	ws.attach(self, _stone)
+	var ww := MeshKit.new()
+	for sx: float in [-1.0, 1.0]:
+		ww.box(well + Vector3(sx * 2.0, 2.2, 0), Vector3(0.3, 4.2, 0.3))
+	ww.box(well + Vector3(0, 3.6, 0), Vector3(4.4, 0.25, 0.25))
+	ww.attach(self, _wood)
+	var wr := MeshKit.new()
+	wr.gable(well + Vector3(0, 4.2, 0), Vector3(3.2, 1.6, 5.0), Basis(Vector3.UP, PI * 0.5), 0.3)
+	wr.attach(self, _roof)
+	buildings.append(Vector3(well.x, 3.5, well.z))
+
+	# Laubbaeume zwischen den Haeusern
+	var trees: Array[Transform3D] = []
+	for i in 60:
+		var ang := rng.randf() * TAU
+		var r := rng.randf_range(90.0, 170.0)
+		var x := cos(ang) * r
+		var z := sin(ang) * r
+		if (z > 28.0 and absf(x) < 125.0) or in_village(x, z, 4.0) or absf(r - 121.0) < 5.0:
+			continue
+		var s := rng.randf_range(0.9, 1.5)
+		trees.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s, s)), Vector3(x, height_at(x, z), z)))
+		buildings.append(Vector3(x, 2.5, z))
+	scatter(round_tree_mesh(), trees)
+
+
+## Fachwerkhaus: Steinsockel, verputzte Waende, Satteldach, Schornstein, Tuer und Fenster.
+## Die Tuer liegt an der lokalen +x-Seite, der First laeuft entlang der lokalen z-Achse.
+func _house(pos: Vector3, b: Basis, w: float, d: float, wall_h: float, plaster: MeshKit, roof: MeshKit,
+		stone: MeshKit, wood: MeshKit, glass: MeshKit) -> void:
+	var up := Vector3.UP
+	stone.box(pos + up * 0.3, Vector3(w + 0.5, 1.6, d + 0.5), b, 1.0)
+	plaster.box(pos + up * (1.1 + wall_h * 0.5), Vector3(w, wall_h, d), b, 1.0)
+	var eave := pos + up * (1.1 + wall_h)
+	var roof_h := w * 0.62
+	roof.gable(eave, Vector3(w, roof_h, d), b, 0.8)
+	for s: float in [-1.0, 1.0]:
+		# Giebelwand in Putz, knapp vor dem Dachgiebel
+		var end := eave + b.z * s * (d * 0.5 + 0.82)
+		plaster.tri_out(end - b.x * w * 0.5, end + up * roof_h * 0.94, end + b.x * w * 0.5, b.z * s)
+	stone.box(eave + up * (roof_h * 0.72) + b.z * (d * 0.24) + b.x * (w * 0.16), Vector3(1.1, roof_h * 0.9, 1.1), b, 1.0)
+	wood.box(pos + up * 2.2 + b.x * (w * 0.5 + 0.06), Vector3(0.16, 2.6, 1.5), b)
+	var floors := 2 if wall_h > 6.0 else 1
+	for f in floors:
+		var y := 3.0 + f * 3.1
+		for sx: float in [-1.0, 1.0]:
+			for off: float in [-0.3, 0.3]:
+				if f == 0 and sx > 0.0 and absf(off) < 0.2:
+					continue
+				glass.box(pos + up * y + b.x * (sx * (w * 0.5 + 0.05)) + b.z * (off * d), Vector3(0.12, 1.3, 1.1), b)
+				wood.box(pos + up * (y - 0.75) + b.x * (sx * (w * 0.5 + 0.08)) + b.z * (off * d), Vector3(0.2, 0.14, 1.4), b)
+
+
+## Dorfkirche: Langhaus von West nach Ost, Turm mit spitzem Helm im Westen, Chor im Osten.
+func _church(stone: MeshKit, wood: MeshKit, glass: MeshKit) -> void:
+	var c := Vector3(CHURCH.x, height_at(CHURCH.x, CHURCH.z) - 0.5, CHURCH.z)
+	var white := MeshKit.new()
+	var slate := MeshKit.new()
+	var gold := MeshKit.new()
+	var face := MeshKit.new()
+	var along := Basis(Vector3.UP, PI * 0.5)
+	# Sockel, Langhaus, Dach
+	stone.box(c + Vector3(4, 0.4, 0), Vector3(31, 1.8, 14), Basis.IDENTITY, 1.0)
+	white.box(c + Vector3(4, 7.6, 0), Vector3(30, 13, 13), Basis.IDENTITY, 1.0)
+	slate.gable(c + Vector3(4, 14.1, 0), Vector3(13, 9, 30), along, 0.7)
+	for sx: float in [-1.0, 1.0]:
+		white.tri_out(c + Vector3(4 + sx * 15.72, 14.1, -6.5), c + Vector3(4 + sx * 15.72, 22.6, 0),
+				c + Vector3(4 + sx * 15.72, 14.1, 6.5), Vector3(sx, 0, 0))
+	# Chor: halbrunder Anbau im Osten mit Kegeldach
+	white.cylinder(c + Vector3(19, 1.0, 0), c + Vector3(19, 11.0, 0), 5.6, 5.6, 14)
+	slate.cylinder(c + Vector3(19, 11.0, 0), c + Vector3(19, 17.0, 0), 6.1, 0.1, 14)
+	# Turm
+	var t := c + Vector3(-15.0, 0, 0)
+	stone.box(t + Vector3(0, 0.4, 0), Vector3(10.6, 1.8, 10.6), Basis.IDENTITY, 1.0)
+	white.box(t + Vector3(0, 16.0, 0), Vector3(9.6, 30, 9.6), Basis.IDENTITY, 1.0)
+	stone.box(t + Vector3(0, 31.2, 0), Vector3(10.4, 0.8, 10.4), Basis.IDENTITY, 1.0)
+	# Spitzer Helm: vierseitige Pyramide, an den Turmkanten ausgerichtet
+	slate.xf = Transform3D(Basis(Vector3.UP, PI * 0.25), t + Vector3(0, 31.6, 0))
+	slate.cylinder(Vector3.ZERO, Vector3(0, 19.0, 0), 7.3, 0.08, 4)
+	slate.xf = Transform3D.IDENTITY
+	gold.sphere(t + Vector3(0, 50.8, 0), Vector3.ONE * 0.6, 6, 10)
+	gold.box(t + Vector3(0, 52.6, 0), Vector3(0.22, 3.0, 0.22))
+	gold.box(t + Vector3(0, 53.0, 0), Vector3(0.22, 0.22, 1.7))
+	# Schallfenster, Uhren und Portal
+	for side: Vector3 in [Vector3(1, 0, 0), Vector3(-1, 0, 0), Vector3(0, 0, 1), Vector3(0, 0, -1)]:
+		var cross := Vector3(side.z, 0, -side.x)
+		for off: float in [-1.5, 1.5]:
+			glass.box(t + Vector3(0, 26.0, 0) + side * 4.82 + cross * off, Vector3(1.4, 4.0, 1.4) - side.abs() * 1.3)
+		face.cylinder(t + Vector3(0, 19.5, 0) + side * 4.82, t + Vector3(0, 19.5, 0) + side * 4.95, 1.9, 1.9, 20)
+		gold.box(t + Vector3(0, 20.1, 0) + side * 5.0, Vector3(0.16, 1.4, 0.16) + cross.abs() * 0.0)
+		gold.box(t + Vector3(0, 19.5, 0) + side * 5.0 + cross * 0.5, Vector3(0.14, 0.14, 0.14) + cross.abs() * 1.0)
+	wood.box(t + Vector3(-4.86, 2.9, 0), Vector3(0.2, 4.4, 2.8))
+	# Hohe Fenster am Langhaus
+	for sz: float in [-1.0, 1.0]:
+		for i in 5:
+			var x := -6.0 + i * 5.2
+			glass.box(c + Vector3(x, 7.6, sz * 6.55), Vector3(1.5, 5.6, 0.14))
+			glass.cylinder(c + Vector3(x, 10.4, sz * 6.5), c + Vector3(x, 10.4, sz * 6.62), 0.75, 0.75, 10)
+			stone.box(c + Vector3(x, 4.6, sz * 6.6), Vector3(2.0, 0.3, 0.3))
+	# Kirchhofmauer und Grabsteine
+	for sz: float in [-1.0, 1.0]:
+		stone.box(c + Vector3(3, 0.9, sz * 19.0), Vector3(56, 1.6, 0.8), Basis.IDENTITY, 1.0)
+	for sx: float in [-1.0, 1.0]:
+		stone.box(c + Vector3(3 + sx * 28.0, 0.9, -8.0), Vector3(0.8, 1.6, 22.0), Basis.IDENTITY, 1.0)
+	for i in 14:
+		var g := c + Vector3(rng.randf_range(-6.0, 24.0), 0.9, rng.randf_range(-17.0, -9.5))
+		stone.box(g, Vector3(0.9, rng.randf_range(1.2, 1.9), 0.25), Basis(Vector3.UP, rng.randf_range(-0.2, 0.2)))
+	white.attach(self, Mat.surface(1, Color(0.86, 0.84, 0.78), Color(0.76, 0.74, 0.68), 0.45))
+	slate.attach(self, Mat.surface(3, Color(0.22, 0.26, 0.33), Color(0.14, 0.17, 0.23), 0.55))
+	var gold_mat := Mat.std(Color(1.0, 0.8, 0.3), 0.3, 1.0)
+	gold.attach(self, gold_mat)
+	face.attach(self, Mat.std(Color(0.95, 0.94, 0.88), 0.6))
+	buildings.append(Vector3(c.x + 3.0, 31.0, c.z))
