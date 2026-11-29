@@ -22,6 +22,10 @@ static func apply(parent: Node3D, cfg: Dictionary) -> WorldEnvironment:
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	env.ambient_light_energy = cfg.get("ambient", 1.0)
+	if cfg.has("ambient_color"):
+		# Eigenes Grundlicht statt Himmelslicht (z. B. im Weltraum, wo der Himmel schwarz ist)
+		env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+		env.ambient_light_color = cfg["ambient_color"]
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
 	env.tonemap_exposure = cfg.get("exposure", 1.0)

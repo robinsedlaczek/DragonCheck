@@ -9,7 +9,7 @@ render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabl
 uniform vec3 color_a : source_color = vec3(1.0, 0.85, 0.3);
 uniform vec3 color_b : source_color = vec3(1.0, 0.45, 0.1);
 uniform int style = 0;
-uniform float energy = 1.5;
+uniform float energy = 1.1;
 uniform float radius = 19.0;
 uniform bool film = false;
 
@@ -55,7 +55,7 @@ void fragment() {
 	if (film) {
 		// Schleier: in der Mitte durchsichtig, die Wellen laufen nach innen.
 		float ripple = 0.5 + 0.5 * sin(d * 20.0 + TIME * 6.0);
-		a *= pow(d, 2.2) * (0.12 + 0.3 * ripple);
+		a *= pow(d, 2.6) * (0.08 + 0.22 * ripple);
 	} else {
 		// Der Schlauch leuchtet an den Raendern weicher.
 		a *= 0.35 + 0.65 * pow(clamp(dot(NORMAL, VIEW), 0.0, 1.0), 0.6);

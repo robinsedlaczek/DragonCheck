@@ -7,7 +7,7 @@ static var _all: Array[TrackDefinition] = []
 
 static func all() -> Array[TrackDefinition]:
 	if _all.is_empty():
-		_all = [_medieval(), _scifi(), _berlin(), _silvester(), _volcano(), _clouds()]
+		_all = [_medieval(), _scifi(), _berlin(), _silvester(), _volcano(), _clouds(), _deathstar()]
 	return _all
 
 
@@ -181,4 +181,36 @@ static func _clouds() -> TrackDefinition:
 	t.treats = [[0.05, 0, 0], [0.18, 8, 3], [0.31, -8, 0], [0.44, 0, 5], [0.57, 8, -3], [0.7, -8, 2], [0.83, 0, -4], [0.95, 8, 0]]
 	t.winds = [[0.11, -9, 0, 11, 70], [0.24, 9, 2, 11, 70], [0.37, -8, -2, 11, 70], [0.5, 9, 0, 11, 70],
 			[0.63, -9, 3, 11, 70], [0.76, 8, -2, 11, 70], [0.89, -9, 0, 11, 70]]
+	return t
+
+
+static func _deathstar() -> TrackDefinition:
+	var t := TrackDefinition.new()
+	t.id = &"deathstar"
+	t.display_name = "Todesstern"
+	t.theme = "Star Wars"
+	t.color = Color(0.45, 1.0, 0.5)
+	t.description = "Über die düstere Raumstation: zweimal über den großen Äquatorgraben, durch den schmalen Graben über die Ventilationsöffnung und quer durch die Schüssel des Superlasers."
+	t.world_script = load("res://scripts/worlds/deathstar_world.gd")
+	t.laps = 1
+	# [x, z, Höhe über der Kugeloberfläche]. Negative Höhen liegen im Graben bzw. in der Schüssel.
+	var course := [
+		[-350, 640, 60], [-120, 665, 58], [140, 640, 55], [330, 560, 52], [400, 440, 50],
+		[385, 290, 44], [330, 150, 22], [300, 20, -26], [300, -130, -30], [300, -290, -30],
+		[300, -380, -26], [298, -520, -8], [270, -650, 34], [170, -740, 58], [0, -770, 66],
+		[-180, -720, 64], [-330, -600, 50], [-430, -430, 20], [-500, -260, -30], [-540, -100, -35],
+		[-560, 60, 10], [-540, 220, 46], [-500, 380, 50], [-450, 540, 56],
+	]
+	t.control_points.clear()
+	for p: Array in course:
+		t.control_points.append(Vector3(p[0], DeathStarWorld.sphere_y(p[0], p[1]) + p[2], p[1]))
+	t.treats = [
+		[0.04, 0, 0], [0.13, 8, 3], [0.22, -8, 0], [0.30, 0, 5], [0.37, 0, 0], [0.42, 0, -2],
+		[0.54, 8, -3], [0.63, -8, 2], [0.72, 0, 4], [0.79, 0, -3], [0.90, 8, 0], [0.97, -6, 2],
+	]
+	# Im schmalen Graben und in der Schüssel weht kein Gegenwind.
+	t.winds = [
+		[0.08, -9, 0, 11, 70], [0.17, 9, 2, 11, 70], [0.26, -8, -2, 11, 70], [0.50, 9, 0, 11, 70],
+		[0.58, -9, 3, 11, 70], [0.67, 8, -2, 11, 75], [0.86, -9, 0, 11, 70], [0.94, 9, 2, 11, 70],
+	]
 	return t
