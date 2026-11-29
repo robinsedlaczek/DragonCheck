@@ -1,6 +1,6 @@
 shader_type spatial;
-// Stadthaus bei Tag: verputzte Fassade mit Fensterraster und Dach.
-// Die Farbe kommt je Haus aus der Instanzfarbe (rgb = Fassade, a = Zufallswert).
+// City house by day: plastered facade with a window grid and a roof.
+// The color comes per house from the instance color (rgb = facade, a = random value).
 
 #include "noise.gdshaderinc"
 
@@ -25,7 +25,7 @@ void fragment() {
 	vec2 f = fract(p);
 	float win = step(0.24, f.x) * step(f.x, 0.76) * step(0.28, f.y) * step(f.y, 0.82);
 	win = mix(win, step(0.06, f.x) * step(0.1, f.y), glassiness);
-	// In der Ferne verschwimmen die Fenster zu einem Mittelton.
+	// In the distance the windows blur into a mid-tone.
 	float detail = clamp(1.0 - length(fwidth(p)) * 1.2, 0.0, 1.0);
 	float seed = floor(tint.a * 31.0);
 	vec3 wall = tint.rgb * (0.92 + 0.12 * hash12(vec2(cell.y, seed)));

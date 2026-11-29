@@ -1,11 +1,11 @@
 class_name AiPilot
 extends Pilot
-## Computergegner: folgt der Strecke mit Vorausschau, steuert Leckerlis an,
-## weicht Gegenwinden aus und passt sein Tempo leicht an die Spieler an.
+## AI opponent: follows the track with look-ahead, steers towards treats,
+## avoids headwinds and slightly adapts its pace to the players.
 
 var racer: Racer
 var race: RaceScene
-## 0..1: wie gut der Gegner fliegt.
+## 0..1: how well the opponent flies.
 var skill := 0.8
 
 var _lateral := Vector2.ZERO
@@ -20,7 +20,7 @@ func _init(r: Racer, scene: RaceScene, skill_level: float = 0.8) -> void:
 func steer() -> Vector2:
 	var path := race.path
 	var s := racer.offset
-	# Grundlinie: leichtes Pendeln, damit zwei Computergegner nicht aufeinander kleben
+	# Base line: slight weaving so that two AI opponents do not stick to each other
 	var want := Vector2(sin(s * 0.013 + racer.index * 2.1) * 5.0, cos(s * 0.017 + racer.index) * 3.0)
 	for t: Treat in race.treats:
 		if not t.available:
@@ -37,25 +37,25 @@ func steer() -> Vector2:
 				if away.length() < 0.5:
 					away = -w.lateral if w.lateral.length() > 0.5 else Vector2.RIGHT
 				want = w.lateral + away.normalized() * (w.radius + 10.0)
-	# Mit Ringregeln haelt der Computer mehr Abstand zum Rahmen des naechsten Rings.
-	# (Der Ring gilt noch 12 m nach dem Durchflug, damit das Heck sicher hindurch ist.)
+	# With ring rules the AI keeps more distance from the frame of the next ring.
+	# (The ring still counts for 12 m after passing through, so the tail gets through safely.)
 	var ring := race.gate_radius_at(race.next_gate(s - 12.0))
 	want = want.limit_length(ring - (9.0 if racer.hard else 5.0))
-	# Testhilfe: --ai-offset=<m> laesst den ersten Computerpiloten absichtlich seitlich versetzt fliegen.
+	# Test helper: --ai-offset=<m> makes the first AI pilot deliberately fly with a sideways offset.
 	if racer.index == 0 and Game.opts.has("ai-offset"):
 		want = Vector2(float(Game.opts["ai-offset"]), 0.0)
-	# Zeitbasiert glaetten (entspricht 6 % je Bild bei 60 Bildern/s). Steckt der Drache schon
-	# im Gegenwind, weicht er viermal so schnell aus.
+	# Time-based smoothing (equals 6 % per frame at 60 frames/s). If the dragon is already
+	# in the headwind, it evades four times as fast.
 	var rate := 3.7 * (4.0 if racer.in_wind else 1.0)
 	_lateral = _lateral.lerp(want, 1.0 - exp(-rate * dt))
 
 	var look := clampf(racer.speed * 0.95, 32.0, 75.0)
 	if racer.in_wind:
-		# Der Gegenwind ist staerker als der Drache. Wer hineingeraten ist, kommt nur seitlich
-		# wieder heraus: steil zur Seite zielen statt weit voraus.
+		# The headwind is stronger than the dragon. Whoever got into it only gets out
+		# sideways: aim steeply to the side instead of far ahead.
 		look = 18.0
-	# In Kurven schneidet ein Verfolger die Ecke. Deshalb den tatsaechlichen seitlichen Versatz
-	# messen und den Zielpunkt um den Fehler nachfuehren - so trifft er auch kleine Ringe.
+	# In curves a follower cuts the corner. So measure the actual sideways offset
+	# and correct the target point by the error - this way it hits small rings too.
 	var frame := path.frame_at(s)
 	var rel := racer.global_position - path.pos_at(s)
 	var actual := Vector2(rel.dot(frame.x), rel.dot(frame.y))
@@ -69,7 +69,7 @@ func steer() -> Vector2:
 
 
 func throttle() -> float:
-	# Gummiband: liegt der Gegner weit vor den Spielern, laesst er nach; liegt er hinten, gibt er Gas.
+	# Rubber banding: if the opponent is far ahead of the players, it eases off; if it is behind, it speeds up.
 	var gap := racer.progress - race.human_progress()
 	if race.human_count() == 0:
 		return skill

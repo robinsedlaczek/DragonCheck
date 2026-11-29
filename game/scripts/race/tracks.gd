@@ -1,6 +1,6 @@
 class_name Tracks
 extends RefCounted
-## Liste aller Rennstrecken.
+## List of all race tracks.
 
 static var _all: Array[TrackDefinition] = []
 
@@ -11,7 +11,7 @@ static func all() -> Array[TrackDefinition]:
 	return _all
 
 
-## Zufaellige Strecke fuer ein Rennen.
+## Random track for a race.
 static func random_id() -> StringName:
 	var list := all()
 	return list[randi() % list.size()].id
@@ -41,7 +41,7 @@ static func _medieval() -> TrackDefinition:
 	t.description = "Mittelalter: Rund um die Burg, über das Dorf und zwischen den schwebenden Felsen hindurch."
 	t.world_script = load("res://scripts/worlds/medieval_world.gd")
 	t.laps = 3
-	# Rundkurs um den Burgberg (Mitte), gegen den Uhrzeigersinn.
+	# Circuit around the castle hill (center), counterclockwise.
 	t.ring([
 		[0, 235, 95], [28, 262, 112], [58, 222, 138], [88, 178, 124],
 		[118, 214, 92], [150, 262, 74], [182, 232, 86], [212, 186, 116],
@@ -109,7 +109,7 @@ static func _berlin() -> TrackDefinition:
 	t.description = "Über das Brandenburger Tor, Unter den Linden zum Dom, um den Fernsehturm, an der Spree zurück über den Reichstag und um die Siegessäule."
 	t.world_script = load("res://scripts/worlds/berlin_world.gd")
 	t.laps = 1
-	# Ein langer Kurs von West nach Ost und zurück (Norden = -z).
+	# A long course from west to east and back (north = -z).
 	t.points([
 		[-330, 74, 0], [-150, 78, 0], [0, 82, 0], [240, 84, 0], [470, 88, 10],
 		[640, 104, 45], [820, 150, 62], [960, 195, 55], [1062, 212, 0], [1060, 215, -82],
@@ -155,7 +155,7 @@ static func _volcano() -> TrackDefinition:
 	t.description = "Rund um den Vulkan und einmal quer durch den Krater, dicht über dem Lavasee."
 	t.world_script = load("res://scripts/worlds/volcano_world.gd")
 	t.laps = 2
-	# Dreiviertelkreis um den Berg, dann über den Rand in den Krater und im Bogen zurück.
+	# Three-quarter circle around the mountain, then over the rim into the crater and back in an arc.
 	t.points([
 		[0, 122, 345], [190, 124, 295], [335, 132, 80], [305, 168, -175], [130, 232, -335],
 		[-95, 298, -305], [-195, 336, -175], [-112, 338, -100], [-42, 303, -38], [42, 303, 38], [108, 336, 104],
@@ -193,7 +193,7 @@ static func _deathstar() -> TrackDefinition:
 	t.description = "Über die düstere Raumstation: zweimal über den großen Äquatorgraben, durch den schmalen Graben über die Ventilationsöffnung und quer durch die Schüssel des Superlasers."
 	t.world_script = load("res://scripts/worlds/deathstar_world.gd")
 	t.laps = 1
-	# [x, z, Höhe über der Kugeloberfläche]. Negative Höhen liegen im Graben bzw. in der Schüssel.
+	# [x, z, height above the sphere surface]. Negative heights lie in the trench or in the dish.
 	var course := [
 		[-350, 640, 60], [-120, 665, 58], [140, 640, 55], [330, 560, 52], [400, 440, 50],
 		[372, 290, 46], [312, 150, 30], [300, 20, -26], [300, -130, -30], [300, -290, -30],
@@ -208,7 +208,7 @@ static func _deathstar() -> TrackDefinition:
 		[0.04, 0, 0], [0.13, 8, 3], [0.22, -8, 0], [0.30, 0, 5], [0.37, 0, 0], [0.42, 0, -2],
 		[0.54, 8, -3], [0.63, -8, 2], [0.72, 0, 4], [0.79, 0, -3], [0.90, 8, 0], [0.97, -6, 2],
 	]
-	# Im schmalen Graben und in der Schüssel weht kein Gegenwind.
+	# No headwind blows in the narrow trench and in the dish.
 	t.winds = [
 		[0.08, -9, 0, 11, 70], [0.17, 9, 2, 11, 70], [0.26, -8, -2, 11, 70], [0.50, 9, 0, 11, 70],
 		[0.58, -9, 3, 11, 70], [0.67, 8, -2, 11, 75], [0.86, -9, 0, 11, 70], [0.94, 9, 2, 11, 70],
@@ -225,7 +225,7 @@ static func _pigeons() -> TrackDefinition:
 	t.description = "Durch eine Großstadt voller Tauben: zweimal über den Marktplatz mit dem großen Springbrunnen, um Rathausturm und Dom herum."
 	t.world_script = load("res://scripts/worlds/pigeon_world.gd")
 	t.laps = 2
-	# Schiefe Acht: Die Strecke kreuzt sich über dem Springbrunnen (Mitte) - erst tief, dann hoch.
+	# Tilted figure eight: the track crosses itself above the fountain (center) - first low, then high.
 	t.points([
 		[-120, 54, 40], [0, 50, 0], [150, 60, -60], [330, 80, -80], [460, 95, 20],
 		[430, 105, 190], [270, 112, 270], [110, 112, 180], [0, 110, 0], [-120, 108, -190],

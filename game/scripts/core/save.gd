@@ -1,11 +1,11 @@
 extends Node
-## Spielstand: Bestzeiten, Einstellungen und (fuer spaeter) der Zustand der Drachen.
+## Save file: best times, settings and (for later) the state of the dragons.
 
 const DEFAULT_PATH := "user://dragoncheck.json"
 const TEST_PATH := "user://dragoncheck_test.json"
 
-## Datei des Spielstands. Im Testlauf (--test) eine eigene Datei, damit der echte
-## Spielstand unberuehrt bleibt; --save-file=<name> waehlt eine andere Datei in user://.
+## File of the save. In a test run (--test) a separate file, so that the real
+## save file stays untouched; --save-file=<name> selects another file in user://.
 var path := DEFAULT_PATH
 
 var data: Dictionary = {
@@ -19,7 +19,7 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg == "--test" or arg.begins_with("--test="):
 			path = TEST_PATH
-			# Jeder Testlauf beginnt mit einem leeren Spielstand.
+			# Every test run starts with an empty save file.
 			if FileAccess.file_exists(path):
 				DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 		elif arg.begins_with("--save-file="):
@@ -27,7 +27,7 @@ func _ready() -> void:
 	load_file()
 
 
-## Liest den Spielstand aus der Datei (fehlt sie, bleiben die Vorgaben).
+## Reads the save data from the file (if it is missing, the defaults remain).
 func load_file() -> void:
 	if not FileAccess.file_exists(path):
 		return
@@ -55,12 +55,12 @@ func set_setting(key: String, value: Variant) -> void:
 	flush()
 
 
-## Beste Rennzeit einer Strecke in Sekunden, 0 wenn es noch keine gibt.
+## Best race time of a track in seconds, 0 if there is none yet.
 func best_time(track: StringName) -> float:
 	return float(data["best"].get(String(track), 0.0))
 
 
-## Meldet eine Rennzeit. Gibt true zurueck, wenn sie eine neue Bestzeit ist.
+## Submits a race time. Returns true if it is a new best time.
 func submit_time(track: StringName, seconds: float) -> bool:
 	var old := best_time(track)
 	if old > 0.0 and seconds >= old:
@@ -70,7 +70,7 @@ func submit_time(track: StringName, seconds: float) -> bool:
 	return true
 
 
-## Gespeicherter Zustand eines Drachen (Hunger, Durst, ...). Vorbereitet fuer Version 2.
+## Saved state of a dragon (hunger, thirst, ...). Prepared for version 2.
 func dragon_state(id: StringName) -> Dictionary:
 	var key := String(id)
 	if not data["dragons"].has(key):

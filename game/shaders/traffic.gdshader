@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode unshaded, shadows_disabled;
-// Fliegender Verkehr: Lichter, die entlang ihrer lokalen z-Achse eine Bahn abfahren.
-// INSTANCE_CUSTOM: x = Tempo (Durchlaeufe pro Sekunde), y = Startversatz 0..1
+// Flying traffic: lights that travel a path along their local z axis.
+// INSTANCE_CUSTOM: x = speed (cycles per second), y = start offset 0..1
 
 uniform float lane_length = 3000.0;
 

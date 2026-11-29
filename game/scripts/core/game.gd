@@ -1,23 +1,23 @@
 extends Node
-## Zentraler Spielzustand und Szenenwechsel (Wiese <-> Rennen).
+## Central game state and scene switching (meadow <-> race).
 
-## SINGLE: Rennen gegen den Computer. TWO_PLAYER: Rennen zu zweit am geteilten Bildschirm.
-## TRAINING: ein Spieler allein, Strecke frei gewaehlt.
+## SINGLE: race against the computer. TWO_PLAYER: race for two on a split screen.
+## TRAINING: one player alone, track freely chosen.
 enum Mode { SINGLE, TWO_PLAYER, TRAINING }
 
 const DIFFICULTY_NAMES := ["Einfach", "Normal", "Schwer"]
 
 var mode: Mode = Mode.SINGLE
-## Gewaehlter Drache je Spieler-Slot. Im Einzelspiel fliegt Slot 2 als Gegner mit.
+## Chosen dragon per player slot. In single player, slot 2 flies along as the opponent.
 var dragon_ids: Array[StringName] = [&"ember", &"azur"]
 var track_id: StringName = &"medieval"
 var vr_active := false
-## 0 = Einfach, 1 = Normal (Abprallen an den Ringen, Ringe sind Pflicht),
-## 2 = Schwer (wie Normal, dazu sind die Ringe abwechselnd kleiner und groesser).
+## 0 = "Einfach", 1 = "Normal" (bouncing off the rings, rings are mandatory),
+## 2 = "Schwer" (like "Normal", plus the rings are alternately smaller and larger).
 var difficulty := 0
 ## Size of the 3D image relative to the window (1 = full resolution). HUD and menus stay sharp.
 var render_scale := 1.0
-## Kommandozeilen-Optionen (nach "--"), z. B. --race=medieval --players=2 --shot=bild.png
+## Command-line options (after "--"), e.g. --race=medieval --players=2 --shot=image.png
 var opts: Dictionary = {}
 var current: Node
 var last_results: Array = []
@@ -31,7 +31,7 @@ func _ready() -> void:
 		var kv := arg.trim_prefix("--").split("=", true, 1)
 		opts[kv[0]] = kv[1] if kv.size() > 1 else "1"
 	difficulty = clampi(int(Save.setting("difficulty", 0)), 0, DIFFICULTY_NAMES.size() - 1)
-	# Testhilfen: --easy, --hard (= Normal), --expert (= Schwer) oder --difficulty=0|1|2
+	# Test helpers: --easy, --hard (= "Normal"), --expert (= "Schwer") or --difficulty=0|1|2
 	if opts.has("hard"):
 		difficulty = 1
 	if opts.has("expert"):
@@ -41,10 +41,10 @@ func _ready() -> void:
 	if opts.has("difficulty"):
 		difficulty = clampi(int(opts["difficulty"]), 0, DIFFICULTY_NAMES.size() - 1)
 	if opts.has("shot"):
-		# Testlaeufe sollen dem Benutzer nicht den Tastaturfokus wegnehmen.
+		# Test runs should not take the keyboard focus away from the user.
 		DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_NO_FOCUS, true)
 	elif OS.has_feature("template") and not opts.has("windowed") and DisplayServer.get_name() != "headless":
-		# Das fertige Spiel (EXE) startet im Vollbild; F11 schaltet um, --windowed startet im Fenster.
+		# The finished game (EXE) starts in fullscreen; F11 toggles, --windowed starts in a window.
 		get_window().mode = Window.MODE_FULLSCREEN
 
 
@@ -70,7 +70,7 @@ func boot(host: Node) -> void:
 	if opts.has("render-scale"):
 		set_render_scale(float(opts["render-scale"]))
 	if opts.has("test"):
-		# Automatische Tests (tools/run-tests.sh). Die Tests liegen nicht in der fertigen EXE.
+		# Automated tests (tools/run-tests.sh). The tests are not part of the finished EXE.
 		var runner: Node = load("res://tests/test_runner.gd").new()
 		host.add_child(runner)
 		return
@@ -98,17 +98,17 @@ func player_count() -> int:
 	return 2 if mode == Mode.TWO_PLAYER else 1
 
 
-## Ab "Normal": am Ringrahmen prallt man ab, ausgelassene Ringe kosten 100 m.
+## From "Normal" up: you bounce off the ring frame, skipped rings cost 100 m.
 func ring_rules() -> bool:
 	return difficulty >= 1
 
 
-## Nur "Schwer": die Ringe sind abwechselnd groesser und kleiner.
+## "Schwer" only: the rings are alternately larger and smaller.
 func varied_rings() -> bool:
 	return difficulty >= 2
 
 
-## Groesse eines Rings im Verhaeltnis zur normalen Groesse. Der Startring (Nummer 0) ist gross.
+## Size of a ring relative to the normal size. The start ring (number 0) is large.
 func ring_scale(gate_index: int) -> float:
 	if not varied_rings():
 		return 1.0
@@ -140,7 +140,7 @@ func start_race() -> void:
 	_swap(RaceScene.new())
 
 
-## Ebene fuer Menues und Anzeigen. Im VR-Modus liegt sie auf einer Tafel in der 3D-Welt.
+## Layer for menus and HUDs. In VR mode it lies on a panel in the 3D world.
 func ui_layer(owner_node: Node, layer: int = 1) -> Node:
 	if vr_active and VrRig.instance != null:
 		return VrRig.instance.ui_container(owner_node)
@@ -155,7 +155,7 @@ func quit() -> void:
 	get_tree().quit()
 
 
-## Entfernt die laufende Szene (fuer Tests).
+## Removes the running scene (for tests).
 func close_current() -> void:
 	if current != null:
 		_host.remove_child(current)
@@ -168,7 +168,7 @@ func close_current() -> void:
 
 func _swap(scene: Node) -> void:
 	if current != null:
-		# Erst aus dem Baum nehmen, damit alte und neue Szene nie gleichzeitig aktiv sind.
+		# Remove it from the tree first, so the old and new scene are never active at the same time.
 		_host.remove_child(current)
 		current.queue_free()
 	Sfx.stop_wind()
@@ -176,8 +176,8 @@ func _swap(scene: Node) -> void:
 	_host.add_child(scene)
 
 
-## Automatische Bildschirmfotos fuer Tests:
-## --shot=<Datei> [--shot-delay=<s>] [--shots=<Anzahl>] [--shot-interval=<s>]
+## Automatic screenshots for tests:
+## --shot=<file> [--shot-delay=<s>] [--shots=<count>] [--shot-interval=<s>]
 func _take_shots() -> void:
 	var path: String = opts["shot"]
 	var count := int(opts.get("shots", "1"))
@@ -187,14 +187,14 @@ func _take_shots() -> void:
 		var img := get_viewport().get_texture().get_image()
 		var file := path if count == 1 else path.replace(".png", "_%d.png" % i)
 		img.save_png(file)
-		print("Bildschirmfoto: ", file, "  (", Engine.get_frames_per_second(), " Bilder/s)")
+		print("Screenshot: ", file, "  (", Engine.get_frames_per_second(), " fps)")
 		if i < count - 1:
 			await get_tree().create_timer(float(opts.get("shot-interval", "5")), true, false, true).timeout
 	quit()
 
 
-## Testhilfe: simuliert nach einer Wartezeit einen Druck auf die A-Taste von Controller 1
-## (--press-a=<Sekunden>). So laesst sich die Menuebedienung ohne Menschen pruefen.
+## Test helper: after a delay, simulates a press of the A button of controller 1
+## (--press-a=<seconds>). This way the menu controls can be checked without a human.
 func _press_a(delay: float) -> void:
 	await get_tree().create_timer(delay, true, false, true).timeout
 	for pressed: bool in [true, false]:
@@ -204,4 +204,4 @@ func _press_a(delay: float) -> void:
 		ev.pressed = pressed
 		Input.parse_input_event(ev)
 		await get_tree().process_frame
-	print("Test: A-Taste gedrueckt")
+	print("Test: A button pressed")

@@ -1,5 +1,5 @@
 shader_type spatial;
-// Wasser: bewegte Wellen ueber Rauschen, spiegelt den Himmel.
+// Water: moving waves from noise, reflects the sky.
 
 #include "noise.gdshaderinc"
 

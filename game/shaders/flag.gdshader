@@ -1,6 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled;
-// Wehende Fahne / Banner. UV.x = Abstand vom Mast (0..1), dort haelt der Stoff fest.
+// Waving flag / banner. UV.x = distance from the pole (0..1), where the cloth is held.
 
 uniform vec3 color_a : source_color = vec3(0.7, 0.08, 0.06);
 uniform vec3 color_b : source_color = vec3(0.95, 0.75, 0.2);
@@ -15,7 +15,7 @@ void vertex() {
 
 void fragment() {
 	float band = stripes > 0.5 ? step(0.5, fract(UV.y * 3.0)) : smoothstep(0.42, 0.44, abs(UV.y - 0.5) * 2.0 + 0.0);
-	// Schachbrett fuer die Zielflagge
+	// Checkerboard for the finish flag
 	if (stripes > 1.5) {
 		band = mod(floor(UV.x * 8.0) + floor(UV.y * 3.0), 2.0);
 	}

@@ -1,8 +1,8 @@
 class_name WindZone
 extends Node3D
-## Gegenwind: ein sichtbarer Windschlauch entlang der Strecke. Wer hineingeraet, wird
-## gegen die Flugrichtung zurueckgedrueckt. Der Schlauch fuellt nur einen Teil des Tors,
-## man kann also seitlich ausweichen.
+## Headwind: a visible wind tube along the track. Whoever gets into it is pushed
+## back against the flight direction. The tube fills only part of the gate,
+## so you can dodge sideways.
 
 const PUSH := 62.0
 
@@ -23,7 +23,7 @@ func setup(path: TrackPath, s: float, lat: Vector2, r: float, zone_length: float
 	_center = path.point(s, lat)
 	_forward = path.tan_at(s)
 
-	# Schlauch folgt der Strecke, damit er auch in Kurven im Tor bleibt.
+	# The tube follows the track so that it stays inside the gate in curves too.
 	var pts := PackedVector3Array()
 	var radii := PackedVector2Array()
 	var steps := 10
@@ -45,7 +45,7 @@ func setup(path: TrackPath, s: float, lat: Vector2, r: float, zone_length: float
 		k.attach(self, mat, false)
 
 
-## Schub an der Position pos (Nullvektor ausserhalb des Windes).
+## Push at position pos (zero vector outside the wind).
 func push_at(pos: Vector3) -> Vector3:
 	var d := pos - _center
 	var along := d.dot(_forward)

@@ -1,5 +1,5 @@
 shader_type spatial;
-// Boden der Zukunftsstadt: dunkle Platten, Strassen im Raster mit leuchtenden Leitlinien.
+// Ground of the future city: dark plates, streets in a grid with glowing guide lines.
 
 #include "noise.gdshaderinc"
 
@@ -15,7 +15,7 @@ void vertex() {
 
 void fragment() {
 	vec2 p = wpos.xz;
-	// Abstand zur naechsten Strassenmitte (Strassen liegen zwischen den Haeusern)
+	// Distance to the nearest street center (streets lie between the houses)
 	vec2 g = abs(fract(p / grid) - 0.5) * grid;
 	float d = min(g.x, g.y);
 	float aa = clamp(fwidth(d), 0.02, 40.0);
@@ -31,7 +31,7 @@ void fragment() {
 	METALLIC = 0.6;
 	ROUGHNESS = mix(0.5, 0.25, street);
 	vec3 glow = line_color * center * 3.0 * pulse + accent_color * edge * 0.8;
-	// vereinzelte leuchtende Bodenplatten
+	// scattered glowing ground plates
 	glow += mix(line_color, accent_color, hash12(plate + 9.0)) * step(0.992, tone) * (1.0 - street) * 2.0;
 	EMISSION = glow * far_fade + line_color * 0.012;
 }

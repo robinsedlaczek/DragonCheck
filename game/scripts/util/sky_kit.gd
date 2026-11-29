@@ -1,14 +1,14 @@
 class_name SkyKit
 extends RefCounted
-## Baut Himmel, Umgebungslicht, Nebel und Sonne einer Welt aus wenigen Angaben.
+## Builds sky, ambient light, fog and sun of a world from a few settings.
 
 
-## cfg-Schluessel (alle optional):
-##   sky: Dictionary mit Parametern fuer shaders/sky.gdshader
-##   sun_dir: Vector3 (Richtung ZUR Sonne), sun_color: Color, sun_energy: float
+## cfg keys (all optional):
+##   sky: Dictionary with parameters for shaders/sky.gdshader
+##   sun_dir: Vector3 (direction TOWARDS the sun), sun_color: Color, sun_energy: float
 ##   ambient: float, fog_color: Color, fog_density: float, fog_sky: float
-##   volumetric: float (Dichte, 0 = aus), glow: float, exposure: float
-##   aerial: float (wie stark der Nebel die Himmelsfarbe annimmt)
+##   volumetric: float (density, 0 = off), glow: float, exposure: float
+##   aerial: float (how strongly the fog takes on the sky color)
 static func apply(parent: Node3D, cfg: Dictionary) -> WorldEnvironment:
 	var mobile := RenderingServer.get_current_rendering_method() != "forward_plus"
 
@@ -23,7 +23,7 @@ static func apply(parent: Node3D, cfg: Dictionary) -> WorldEnvironment:
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	env.ambient_light_energy = cfg.get("ambient", 1.0)
 	if cfg.has("ambient_color"):
-		# Eigenes Grundlicht statt Himmelslicht (z. B. im Weltraum, wo der Himmel schwarz ist)
+		# Custom ambient light instead of sky light (e.g. in space, where the sky is black)
 		env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 		env.ambient_light_color = cfg["ambient_color"]
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
@@ -73,7 +73,7 @@ static func apply(parent: Node3D, cfg: Dictionary) -> WorldEnvironment:
 	sun.shadow_bias = 0.05
 	sun.shadow_normal_bias = 1.5
 	sun.light_angular_distance = 0.6
-	# Das Licht strahlt entlang -Z; es soll von der Sonne weg zeigen.
+	# The light shines along -Z; it should point away from the sun.
 	sun.basis = Basis.looking_at(-dir, Vector3.UP if absf(dir.y) < 0.98 else Vector3.RIGHT)
 	parent.add_child(sun)
 	return we

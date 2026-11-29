@@ -1,10 +1,10 @@
 shader_type spatial;
 render_mode cull_disabled;
-// Taube im Schwarm (MultiMesh). Jede Taube kreist um den Mittelpunkt ihrer Instanz und
-// schlaegt mit den Fluegeln - alles im Shader, daher kosten viele hundert Tauben fast nichts.
-// INSTANCE_CUSTOM: r = Bahnradius, g = Winkelgeschwindigkeit (Vorzeichen = Richtung),
-// b = Startwinkel (0..1), a = 1 fliegt / 0 sitzt.
-// Die Farbe kommt aus Vertexfarbe mal Instanzfarbe.
+// Pigeon in a flock (MultiMesh). Each pigeon circles around the center of its instance and
+// flaps its wings - all in the shader, so many hundreds of pigeons cost almost nothing.
+// INSTANCE_CUSTOM: r = orbit radius, g = angular velocity (sign = direction),
+// b = start angle (0..1), a = 1 flying / 0 sitting.
+// The color comes from vertex color times instance color.
 
 varying vec3 tint;
 
@@ -15,13 +15,13 @@ void vertex() {
 	float flying = INSTANCE_CUSTOM.a;
 	float a = TIME * speed + start * TAU;
 	vec3 v = VERTEX;
-	// Fluegelschlag: alles abseits der Koerpermitte bewegt sich auf und ab
+	// Wing beat: everything away from the body center moves up and down
 	v.y += (sin(TIME * (9.0 + start * 5.0) + start * 40.0) * 0.55 + 0.1) * abs(v.x) * flying;
-	// Blick entlang der Kreisbahn (das Modell schaut nach -z)
+	// Looking along the circular path (the model faces -z)
 	float dir = speed < 0.0 ? -1.0 : 1.0;
 	vec3 fwd = vec3(-sin(a), 0.0, cos(a)) * dir;
 	vec3 right = vec3(-fwd.z, 0.0, fwd.x);
-	// In die Kurve legen
+	// Lean into the turn
 	float bank = 0.35 * dir * flying;
 	vec3 up = normalize(vec3(0.0, 1.0, 0.0) - vec3(cos(a), 0.0, sin(a)) * bank);
 	vec3 world = right * v.x + up * v.y - fwd * v.z;

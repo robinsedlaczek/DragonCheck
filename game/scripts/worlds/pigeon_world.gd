@@ -1,8 +1,8 @@
 class_name PigeonWorld
 extends WorldBase
-## Welt 8 - Taubenstadt: eine Grossstadt am Nachmittag. In der Mitte liegt der Marktplatz mit
-## einem grossen Springbrunnen und vielen Marktstaenden; ueberall kreisen Taubenschwaerme.
-## Die Strecke kreuzt sich ueber dem Brunnen in zwei Hoehen.
+## World 8 - Taubenstadt: a big city in the afternoon. In the middle lies the market square with
+## a large fountain and many market stalls; flocks of pigeons circle everywhere.
+## The track crosses itself above the fountain at two heights.
 
 const GRID := 70.0
 const PLAZA_RADIUS := 150.0
@@ -12,11 +12,11 @@ const CATHEDRAL := Vector3(-310.0, 0.0, -70.0)
 ## Park: min x, min z, max x, max z
 const PARK := Vector4(250.0, 40.0, 430.0, 220.0)
 
-## Wie viele Tauben fliegen bzw. sitzen (fuer Tests und Anzeige).
+## How many pigeons are flying or sitting (for tests and display).
 var flying_pigeons := 0
 var sitting_pigeons := 0
 var stalls := 0
-## Schwaerme: x, y, z = Mittelpunkt der Kreisbahn, w = Bahnradius.
+## Flocks: x, y, z = center of the circular path, w = path radius.
 var flocks: Array[Vector4] = []
 
 var _stone: ShaderMaterial
@@ -26,7 +26,7 @@ var _sand: ShaderMaterial
 func build() -> void:
 	rng.seed = 4711
 	wind_color = Color(1.0, 0.97, 0.9)
-	# Naechster Ring: himmelblaues Pulsieren
+	# Next ring: sky-blue pulse
 	highlight_a = Color(0.45, 0.8, 1.0)
 	highlight_b = Color(1.0, 1.0, 1.0)
 	highlight_style = 0
@@ -58,10 +58,10 @@ func build() -> void:
 	_pigeons()
 
 
-# ---------------------------------------------------------------- Marktplatz und Brunnen
+# ---------------------------------------------------------------- Market square and fountain
 
 func _plaza() -> void:
-	# Gepflasterter runder Platz
+	# Paved round square
 	var k := MeshKit.new()
 	var n := 64
 	for i in n:
@@ -70,7 +70,7 @@ func _plaza() -> void:
 		k.tri_out(Vector3(0, 0.08, 0), Vector3(cos(a1), 0, sin(a1)) * PLAZA_RADIUS + Vector3(0, 0.08, 0),
 				Vector3(cos(a0), 0, sin(a0)) * PLAZA_RADIUS + Vector3(0, 0.08, 0), Vector3.UP)
 	k.attach(self, Mat.surface(1, Color(0.7, 0.66, 0.58), Color(0.56, 0.52, 0.46), 0.5), false)
-	# Haeuser rund um den Platz: geschlossene Front mit vier Zufahrten
+	# Houses around the square: closed front with four access roads
 	var box := MeshKit.new()
 	box.color = Color.WHITE
 	box.box(Vector3(0, 0.5, 0), Vector3.ONE)
@@ -81,7 +81,7 @@ func _plaza() -> void:
 	var count := 30
 	for i in count:
 		var a := TAU * i / count
-		# Zufahrten in den vier Himmelsrichtungen freilassen
+		# Leave the access roads in the four cardinal directions clear
 		if absf(wrapf(a, -PI * 0.25, PI * 0.25)) < 0.16:
 			continue
 		var r := PLAZA_RADIUS + 22.0
@@ -101,7 +101,7 @@ func _plaza() -> void:
 
 func _fountain() -> void:
 	var k := MeshKit.new()
-	# Becken, Sockel und zwei Schalen
+	# Basin, pedestal and two bowls
 	k.torus(Vector3(0, 0.9, 0), Basis.IDENTITY, FOUNTAIN_RADIUS, Vector2(1.8, 1.5), 48, 8)
 	for i in 3:
 		k.cylinder(Vector3(0, 0.1 + i * 0.35, 0), Vector3(0, 0.45 + i * 0.35, 0), FOUNTAIN_RADIUS + 5.0 - i * 1.6, FOUNTAIN_RADIUS + 5.0 - i * 1.6, 48)
@@ -112,20 +112,20 @@ func _fountain() -> void:
 	k.cylinder(Vector3(0, 16.0, 0), Vector3(0, 16.9, 0), 1.6, 7.0, 20)
 	k.torus(Vector3(0, 17.0, 0), Basis.IDENTITY, 7.0, Vector2(0.5, 0.45), 28, 6)
 	k.cylinder(Vector3(0, 16.9, 0), Vector3(0, 20.0, 0), 1.2, 0.7, 10)
-	# Acht Wasserspeier am Beckenrand
+	# Eight water spouts at the rim of the basin
 	for i in 8:
 		var a := TAU * i / 8.0
 		var p := Vector3(cos(a), 0, sin(a)) * (FOUNTAIN_RADIUS - 5.0)
 		k.cylinder(p + Vector3(0, 0.5, 0), p + Vector3(0, 2.6, 0), 1.3, 0.8, 8)
 	k.attach(self, _stone)
-	# Wasserflaechen
+	# Water surfaces
 	var water := MeshKit.new()
 	water.cylinder(Vector3(0, 1.3, 0), Vector3(0, 1.5, 0), FOUNTAIN_RADIUS - 1.0, FOUNTAIN_RADIUS - 1.0, 48)
 	water.cylinder(Vector3(0, 10.5, 0), Vector3(0, 10.7, 0), 13.4, 13.4, 28)
 	water.cylinder(Vector3(0, 17.0, 0), Vector3(0, 17.15, 0), 6.6, 6.6, 20)
 	water.attach(self, Mat.shader("water", {"wave_scale": 0.6, "wave_strength": 0.2,
 			"deep_color": Color(0.06, 0.26, 0.36), "shallow_color": Color(0.3, 0.62, 0.7)}), false)
-	# Fontaenen: hoher Strahl in der Mitte, Kranz aus kleineren, Wasservorhaenge von den Schalen
+	# Fountain jets: tall jet in the middle, ring of smaller ones, curtains of water from the bowls
 	var spray := Color(0.85, 0.95, 1.0)
 	add_beam(Vector3(0, 27.0, 0), Vector3(0, 20.0, 0), 1.1, spray, 1.3)
 	add_beam(Vector3(0, 17.0, 0), Vector3(0, 10.6, 0), 6.9, spray, 0.55)
@@ -137,7 +137,7 @@ func _fountain() -> void:
 	add_obstacle(Vector2.ZERO, Vector2(14.0, 14.0), 0.0, 21.0)
 
 
-## Marktstaende in drei Ringen um den Brunnen; die Gassen in den vier Himmelsrichtungen bleiben frei.
+## Market stalls in three rings around the fountain; the lanes in the four cardinal directions stay clear.
 func _market() -> void:
 	var wood := MeshKit.new()
 	var white := MeshKit.new()
@@ -151,7 +151,7 @@ func _market() -> void:
 			if absf(wrapf(a, -PI * 0.25, PI * 0.25)) < 9.0 / r + 0.06:
 				continue
 			var p := Vector3(cos(a) * r, 0.08, sin(a) * r)
-			# Der Stand schaut zum Brunnen.
+			# The stall faces the fountain.
 			var b := Basis(Vector3.UP, -a + PI * 0.5).scaled(Vector3.ONE * 1.7)
 			_stall(p, b, wood, white, cloth[rng.randi() % 4], goods)
 			stalls += 1
@@ -164,8 +164,8 @@ func _market() -> void:
 		goods[i].attach(self, Mat.std(good_colors[i], 0.6), false)
 
 
-## Ein Marktstand: Tisch, vier Pfosten, gestreiftes Dach, Kisten mit Obst und Gemuese.
-## Lokal: Breite entlang x (6 m), Tiefe entlang z (4 m), offen nach -z.
+## A market stall: table, four posts, striped roof, crates of fruit and vegetables.
+## Local: width along x (6 m), depth along z (4 m), open towards -z.
 func _stall(pos: Vector3, b: Basis, wood: MeshKit, white: MeshKit, cloth: MeshKit, goods: Array[MeshKit]) -> void:
 	var up := b.y
 	wood.box(pos + up * 1.0 - b.z * 0.6, Vector3(6.0, 0.16, 2.0), b, 1.0)
@@ -173,12 +173,12 @@ func _stall(pos: Vector3, b: Basis, wood: MeshKit, white: MeshKit, cloth: MeshKi
 		for sz: float in [-1.0, 1.0]:
 			wood.box(pos + up * 1.7 + b.x * sx * 2.9 + b.z * sz * 1.9, Vector3(0.16, 3.4, 0.16), b)
 		wood.box(pos + up * 0.5 + b.x * sx * 2.6 - b.z * 0.6, Vector3(0.14, 1.0, 1.8), b)
-	# Gestreiftes Dach: sechs Bahnen, abwechselnd weiss und farbig
+	# Striped roof: six strips, alternating white and colored
 	for i in 6:
 		var kit := white if i % 2 == 0 else cloth
 		var x := -2.75 + i * 1.1
 		kit.gable(pos + up * 3.4 + b.x * x, Vector3(4.6, 1.0, 1.1), Basis(b.z, b.y, -b.x), 0.0)
-	# Kisten mit Ware
+	# Crates with goods
 	for i in 4:
 		var c := pos + up * 1.25 + b.x * (-2.1 + i * 1.4) - b.z * 0.6
 		wood.box(c, Vector3(1.1, 0.34, 1.3), b, 1.0)
@@ -187,7 +187,7 @@ func _stall(pos: Vector3, b: Basis, wood: MeshKit, white: MeshKit, cloth: MeshKi
 			kind.sphere(c + up * 0.28 + b.x * rng.randf_range(-0.35, 0.35) + b.z * rng.randf_range(-0.45, 0.45), Vector3.ONE * 0.34, 4, 6)
 
 
-# ---------------------------------------------------------------- Wahrzeichen
+# ---------------------------------------------------------------- Landmarks
 
 func _town_hall() -> void:
 	var c := TOWN_HALL
@@ -195,11 +195,11 @@ func _town_hall() -> void:
 	var roof := MeshKit.new()
 	k.box(c + Vector3(0, 15, 0), Vector3(96, 30, 40), Basis.IDENTITY, 0.3)
 	roof.gable(c + Vector3(0, 30, 0), Vector3(40, 14, 96), Basis(Vector3.UP, PI * 0.5), 1.5)
-	# Arkaden an der Platzseite
+	# Arcades on the square side
 	for i in 11:
 		k.cylinder(c + Vector3(-45 + i * 9.0, 0, 23), c + Vector3(-45 + i * 9.0, 9, 23), 1.2, 1.0, 10)
 	k.box(c + Vector3(0, 10, 23), Vector3(96, 2, 5), Basis.IDENTITY, 0.3)
-	# Uhrturm
+	# Clock tower
 	var t := c + Vector3(0, 0, -6)
 	k.box(t + Vector3(0, 45, 0), Vector3(16, 90, 16), Basis.IDENTITY, 0.3)
 	k.box(t + Vector3(0, 91, 0), Vector3(19, 2, 19), Basis.IDENTITY, 0.3)
@@ -243,7 +243,7 @@ func _cathedral() -> void:
 		add_obstacle(Vector2(c.x + sx * 20.0, c.z - 44.0), Vector2(7.5, 7.5), 0.0, 72.0)
 
 
-# ---------------------------------------------------------------- Stadt
+# ---------------------------------------------------------------- City
 
 func _free_for_block(x: float, z: float) -> bool:
 	if Vector2(x, z).length() < PLAZA_RADIUS + 78.0:
@@ -255,7 +255,7 @@ func _free_for_block(x: float, z: float) -> bool:
 	return Vector2(x - CATHEDRAL.x, z - CATHEDRAL.z).length() >= 104.0
 
 
-## Haeuserblocks im Strassenraster. Unter der Strecke bleiben die Haeuser niedrig.
+## City blocks in the street grid. Below the track the houses stay low.
 func _blocks() -> void:
 	var box := MeshKit.new()
 	box.color = Color.WHITE
@@ -278,7 +278,7 @@ func _blocks() -> void:
 			if h < 11.0:
 				continue
 			var col: Color = palette[rng.randi() % palette.size()].darkened(0.22)
-			# Blockrandbebauung: vier Riegel um einen Hof
+			# Perimeter block development: four wings around a courtyard
 			for side in 4:
 				var b := Basis(Vector3.UP, side * PI * 0.5)
 				var c := col
@@ -290,7 +290,7 @@ func _blocks() -> void:
 	scatter(mesh, xfs, cols)
 
 
-## Hochhaeuser in der Ferne - es ist eine Grossstadt.
+## High-rises in the distance - it is a big city.
 func _skyline() -> void:
 	var box := MeshKit.new()
 	box.color = Color.WHITE
@@ -317,7 +317,7 @@ func _skyline() -> void:
 
 func _trees() -> void:
 	var list: Array[Transform3D] = []
-	# Baumkranz am Rand des Platzes
+	# Ring of trees at the edge of the square
 	for i in 40:
 		var a := TAU * i / 40.0
 		if absf(wrapf(a, -PI * 0.25, PI * 0.25)) < 0.1:
@@ -332,11 +332,11 @@ func _trees() -> void:
 	scatter(round_tree_mesh(), list)
 
 
-# ---------------------------------------------------------------- Tauben
+# ---------------------------------------------------------------- Pigeons
 
 func _pigeon_mesh() -> ArrayMesh:
 	var k := MeshKit.new()
-	# Koerper hell, Kopf dunkler, Fluegel mit dunklen Binden und Spitzen; Blick nach -z
+	# Body light, head darker, wings with dark bars and tips; facing -z
 	k.color = Color(1, 1, 1)
 	k.sphere(Vector3.ZERO, Vector3(0.17, 0.15, 0.42), 5, 8)
 	k.color = Color(0.6, 0.62, 0.66)
@@ -353,15 +353,15 @@ func _pigeon_mesh() -> ArrayMesh:
 	return k.commit(Mat.shader("pigeon"))
 
 
-## Viele Taubenschwaerme: ueber dem Platz, ueber den Daechern und entlang der Strecke.
-## Dazu Tauben, die auf dem Platz und am Brunnen sitzen.
+## Many flocks of pigeons: above the square, above the rooftops and along the track.
+## Plus pigeons sitting on the square and at the fountain.
 func _pigeons() -> void:
 	var xfs: Array[Transform3D] = []
 	var cols: Array[Color] = []
 	var data: Array[Color] = []
 	var feather := [Color(0.62, 0.64, 0.7), Color(0.5, 0.52, 0.58), Color(0.74, 0.74, 0.78), Color(0.92, 0.92, 0.92),
 			Color(0.56, 0.46, 0.4), Color(0.4, 0.42, 0.48)]
-	# Mittelpunkte der Schwaerme: x, Hoehe, z, Bahnradius
+	# Centers of the flocks: x, height, z, path radius
 	for i in 9:
 		var a := rng.randf() * TAU
 		var r := rng.randf_range(0.0, 110.0)
@@ -377,7 +377,7 @@ func _pigeons() -> void:
 		flocks.append(Vector4(cos(a) * r, rng.randf_range(40.0, 90.0), sin(a) * r, rng.randf_range(40.0, 110.0)))
 	for f in flocks:
 		var radius := f.w
-		# Etwa 13 m/s, mal links-, mal rechtsherum
+		# About 13 m/s, sometimes counterclockwise, sometimes clockwise
 		var speed := rng.randf_range(11.0, 15.0) / radius * (1.0 if rng.randf() < 0.5 else -1.0)
 		var start := rng.randf()
 		for k in rng.randi_range(26, 44):
@@ -385,10 +385,10 @@ func _pigeons() -> void:
 			var centre := Vector3(f.x + rng.randf_range(-5.0, 5.0), f.y + rng.randf_range(-3.5, 3.5), f.z + rng.randf_range(-5.0, 5.0))
 			xfs.append(Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * size), centre))
 			cols.append(feather[rng.randi() % feather.size()])
-			# Der Bahnradius wird im Shader mit der Groesse skaliert, deshalb hier geteilt.
+			# The path radius is scaled by the size in the shader, hence divided here.
 			data.append(Color((radius + rng.randf_range(-7.0, 7.0)) / size, speed, fposmod(start + rng.randf_range(-0.03, 0.03), 1.0), 1.0))
 			flying_pigeons += 1
-	# Sitzende Tauben auf dem Platz, am Beckenrand und auf den Schalen des Brunnens
+	# Sitting pigeons on the square, at the rim of the basin and on the bowls of the fountain
 	for i in 320:
 		var a := rng.randf() * TAU
 		var r := rng.randf_range(FOUNTAIN_RADIUS + 6.0, PLAZA_RADIUS - 12.0)
@@ -398,7 +398,7 @@ func _pigeons() -> void:
 		elif i % 17 == 0:
 			pos = Vector3(cos(a) * 14.0, 11.2, sin(a) * 14.0)
 		var size := rng.randf_range(1.0, 1.3)
-		# Fluegel angelegt: in der Breite gestaucht
+		# Wings folded: compressed in width
 		xfs.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(size * 0.3, size, size)), pos))
 		cols.append(feather[rng.randi() % feather.size()])
 		data.append(Color(0.0, 0.0, 0.0, 0.0))
@@ -421,7 +421,7 @@ func _pigeons() -> void:
 	add_child(mmi)
 
 
-# ---------------------------------------------------------------- Strecke
+# ---------------------------------------------------------------- Track
 
 func decorate_track() -> void:
 	edge_lights(Color(1.0, 0.92, 0.7), 2.0, 40.0, 0.4, -9.0)
@@ -429,7 +429,7 @@ func decorate_track() -> void:
 
 func make_gate(radius: float, is_start: bool) -> Node3D:
 	if _gate_proto == null:
-		# Heller Steinring mit tuerkisfarbenen Feldern (wie die Kupferdaecher der Stadt)
+		# Light stone ring with turquoise panels (like the copper roofs of the city)
 		_gate_proto = ring_gate(radius, Mat.std(Color(0.88, 0.84, 0.76), 0.5, 0.1), Mat.glow(Color(0.25, 0.85, 0.75), 3.0))
 	var gate: Node3D = _gate_proto.duplicate()
 	if is_start:
@@ -439,7 +439,7 @@ func make_gate(radius: float, is_start: bool) -> Node3D:
 
 func make_treat() -> Node3D:
 	if _treat_proto == null:
-		# Brezel vom Markt, mit Salz
+		# Pretzel from the market, with salt
 		_treat_proto = Node3D.new()
 		var upright := Basis(Vector3.RIGHT, Vector3.BACK, Vector3.UP)
 		var dough := MeshKit.new()

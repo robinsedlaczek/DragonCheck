@@ -1,13 +1,13 @@
 shader_type spatial;
-// Stadtboden bei Tag: Strassenraster zwischen den Haeuserblocks, ein Park (Rechteck)
-// und eine breite Allee entlang der x-Achse.
+// City ground by day: street grid between the blocks of houses, a park (rectangle)
+// and a wide avenue along the x axis.
 
 #include "noise.gdshaderinc"
 
 uniform float grid = 70.0;
-// Park als Rechteck: min x, min z, max x, max z
+// Park as a rectangle: min x, min z, max x, max z
 uniform vec4 park = vec4(-1150.0, -330.0, -70.0, 330.0);
-// Allee: von x bis x, halbe Breite
+// Avenue: from x to x, half width
 uniform vec3 avenue = vec3(-1150.0, 760.0, 17.0);
 
 varying vec3 wpos;
@@ -31,14 +31,14 @@ void fragment() {
 	vec3 city = mix(yard, asphalt, street);
 	city = mix(city, vec3(0.85), mark * street * clamp(1.0 - aa * 0.3, 0.0, 1.0));
 
-	// Park: Wiese mit hellen Wegen
+	// Park: meadow with light paths
 	float big = fbm(p * 0.01);
 	vec3 grass = mix(vec3(0.1, 0.27, 0.07), vec3(0.24, 0.4, 0.12), big) * (0.8 + 0.4 * fine);
 	float path = 1.0 - smoothstep(0.012, 0.03, abs(fbm(p * 0.006 + 7.0) - 0.5));
 	grass = mix(grass, vec3(0.62, 0.56, 0.42), path * 0.8);
 	vec3 col = mix(city, grass, in_park);
 
-	// Allee
+	// Avenue
 	float on_avenue = step(avenue.x, p.x) * step(p.x, avenue.y);
 	float road = (1.0 - smoothstep(avenue.z, avenue.z + 1.0, abs(p.y))) * on_avenue;
 	float centre = (1.0 - smoothstep(0.3, 0.6, abs(p.y))) * step(0.4, fract(p.x / 12.0)) * on_avenue;

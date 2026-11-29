@@ -1,6 +1,6 @@
 extends WorldBase
-## Welt 6 - Wolkenreich: hoch ueber einem Wolkenmeer schweben Inseln, in der Mitte steht ein
-## Kristallschloss. Regenboegen spannen sich ueber die Strecke, Ballons treiben vorbei.
+## World 6 - cloud realm: islands float high above a sea of clouds, in the middle stands a
+## crystal castle. Rainbows span the track, balloons drift past.
 
 var _noise := FastNoiseLite.new()
 var _puffs := FastNoiseLite.new()
@@ -9,7 +9,7 @@ var _puffs := FastNoiseLite.new()
 func build() -> void:
 	rng.seed = 2468
 	wind_color = Color(1.0, 1.0, 1.0)
-	# Naechster Ring: Regenbogen
+	# Next ring: rainbow
 	highlight_a = Color(1.0, 1.0, 1.0)
 	highlight_b = Color(1.0, 0.7, 0.9)
 	highlight_style = 2
@@ -47,7 +47,7 @@ func _islands_and_castle() -> void:
 	var rock := MeshKit.new()
 	var crystal := MeshKit.new()
 	var trees: Array[Transform3D] = []
-	# Schlossinsel in der Mitte des Kleeblatts
+	# Castle island in the middle of the cloverleaf
 	var centre := Vector3(0, 118, 0)
 	add_island(centre, 34.0, grass, rock)
 	var white := MeshKit.new()
@@ -66,7 +66,7 @@ func _islands_and_castle() -> void:
 	roofs.attach(self, Mat.std(Color(0.95, 0.45, 0.7), 0.4, 0.2))
 	add_obstacle(Vector2(0, 0), Vector2(12, 12), centre.y, centre.y + 86.0)
 
-	# Schwebende Inseln ringsum
+	# Floating islands all around
 	var placed := 0
 	var attempts := 0
 	while placed < 15 and attempts < 200:
@@ -88,7 +88,7 @@ func _islands_and_castle() -> void:
 			var edge := c + Vector3(size * 0.82, 0, size * 0.2)
 			add_beam(edge, Vector3(edge.x, 30.0, edge.z), 2.6, Color(0.85, 0.95, 1.0), 0.9)
 		if placed % 2 == 0:
-			# Leuchtende Kristalle
+			# Glowing crystals
 			for j in 3:
 				var p := c + Vector3(rng.randf_range(-0.4, 0.4) * size, size * 0.1, rng.randf_range(-0.4, 0.4) * size)
 				var hgt := rng.randf_range(6.0, 14.0)
@@ -99,7 +99,7 @@ func _islands_and_castle() -> void:
 	scatter(round_tree_mesh(Color(0.2, 0.5, 0.2), Color(0.95, 0.6, 0.75)), trees)
 
 
-## Regenbogen als flaches Band in einer senkrechten Ebene.
+## Rainbow as a flat ribbon in a vertical plane.
 func _rainbow(center: Vector3, yaw: float, radius: float, width: float) -> void:
 	var k := MeshKit.new()
 	var b := Basis(Vector3.UP, yaw)
@@ -153,7 +153,7 @@ func _balloons() -> void:
 	baskets.attach(self, Mat.surface(2, Color(0.5, 0.34, 0.18), Color(0.34, 0.22, 0.12), 2.0))
 
 
-# ---------------------------------------------------------------- Strecke
+# ---------------------------------------------------------------- Track
 
 func decorate_track() -> void:
 	edge_lights(Color(1.0, 0.75, 0.9), 3.5, 28.0, 0.6, -3.0)
@@ -161,7 +161,7 @@ func decorate_track() -> void:
 
 func make_gate(radius: float, is_start: bool) -> Node3D:
 	if _gate_proto == null:
-		# Pinker Ring mit gelben Lichtern und tuerkisem Aussenring - hebt sich gut vom Wolkenweiss ab
+		# Pink ring with yellow lights and a turquoise outer ring - stands out well against the white of the clouds
 		_gate_proto = ring_gate(radius, Mat.std(Color(0.95, 0.3, 0.6), 0.35, 0.2), Mat.glow(Color(1.0, 0.95, 0.5), 3.5), Vector2(1.3, 1.6), 12)
 		var k := MeshKit.new()
 		k.torus(Vector3.ZERO, Basis(Vector3.RIGHT, Vector3.BACK, Vector3.UP), radius + 4.4, Vector2(0.3, 0.3), 44, 5)
@@ -174,7 +174,7 @@ func make_gate(radius: float, is_start: bool) -> Node3D:
 
 func make_treat() -> Node3D:
 	if _treat_proto == null:
-		# Zuckerwatte am Stiel
+		# Cotton candy on a stick
 		_treat_proto = Node3D.new()
 		var fluff := MeshKit.new()
 		fluff.sphere(Vector3(0, 1.0, 0), Vector3(1.9, 2.1, 1.9), 7, 12)

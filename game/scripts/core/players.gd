@@ -1,6 +1,6 @@
 extends Node
-## Eingabe je Spieler. Jeder Spieler bekommt ein Geraet zugewiesen und wird direkt
-## von diesem Geraet gelesen, damit zwei Controller sauber getrennt bleiben.
+## Input per player. Each player is assigned a device and is read directly
+## from that device, so that two controllers stay cleanly separated.
 
 enum Kind { JOYPAD, KEYS_A, KEYS_B, XR }
 
@@ -9,9 +9,9 @@ signal devices_changed
 const DEADZONE := 0.2
 
 var slots: Array[Dictionary] = []
-## "Stick nach oben" umkehren, getrennt je Spieler (Index 0 = Spieler 1).
+## Invert "stick up", separately per player (index 0 = player 1).
 var invert: Array[bool] = [false, false]
-## Wird im VR-Modus vom VrRig gesetzt: {"steer": Vector2, "throttle": float, "brake": float}
+## Set by the VrRig in VR mode: {"steer": Vector2, "throttle": float, "brake": float}
 var xr_state: Dictionary = {}
 
 var _count := 1
@@ -19,19 +19,19 @@ var _count := 1
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	# Der fruehere gemeinsame Wert "invert_y" gilt als Vorgabe fuer Spieler 1.
+	# The former shared value "invert_y" serves as the default for player 1.
 	invert[0] = bool(Save.setting("invert_p1", Save.setting("invert_y", false)))
 	invert[1] = bool(Save.setting("invert_p2", false))
 	Input.joy_connection_changed.connect(_on_joy_changed)
 	_map_menu_buttons()
 	assign(1)
 	for pad in Input.get_connected_joypads():
-		print("Controller erkannt: ", Input.get_joy_name(pad), " (Geraet ", pad, ", GUID ", Input.get_joy_guid(pad), ")")
+		print("Controller detected: ", Input.get_joy_name(pad), " (device ", pad, ", GUID ", Input.get_joy_guid(pad), ")")
 
 
-## Godot belegt "Bestaetigen" (ui_accept) von Haus aus nur mit Eingabe und Leertaste und
-## "Zurueck" (ui_cancel) nur mit Esc. Damit die Menues mit dem Controller bedienbar sind,
-## kommen hier A (bestaetigen) und B (zurueck) dazu - fuer alle Controller (device = -1).
+## By default Godot binds "confirm" (ui_accept) only to Enter and Space and
+## "back" (ui_cancel) only to Esc. So that the menus can be operated with the controller,
+## A (confirm) and B (back) are added here - for all controllers (device = -1).
 func _map_menu_buttons() -> void:
 	var extra := {"ui_accept": JOY_BUTTON_A, "ui_cancel": JOY_BUTTON_B}
 	for action: String in extra:
@@ -43,12 +43,12 @@ func _map_menu_buttons() -> void:
 
 
 func _on_joy_changed(device: int, connected: bool) -> void:
-	print("Controller ", device, " ", ("verbunden: " + Input.get_joy_name(device)) if connected else "getrennt")
+	print("Controller ", device, " ", ("connected: " + Input.get_joy_name(device)) if connected else "disconnected")
 	assign(_count)
 
 
-## Verteilt die angeschlossenen Controller auf die Spieler. Fehlt ein Controller,
-## bekommt der Spieler eine Tastaturbelegung.
+## Distributes the connected controllers among the players. If a controller is missing,
+## the player gets a keyboard layout.
 func assign(count: int) -> void:
 	_count = count
 	slots.clear()
@@ -57,7 +57,7 @@ func assign(count: int) -> void:
 	var next_keys := 0
 	for i in count:
 		if i < pads.size():
-			# Im Einzelspiel darf zusaetzlich die Tastatur benutzt werden.
+			# In single player the keyboard may be used in addition.
 			slots.append({"kind": Kind.JOYPAD, "device": pads[i], "also_keys": count == 1})
 		else:
 			slots.append({"kind": key_kinds[mini(next_keys, 1)], "device": -1, "also_keys": false})
@@ -91,7 +91,7 @@ func device_label(player: int) -> String:
 	return "-"
 
 
-## Lenkung: x > 0 = rechts, y > 0 = steigen.
+## Steering: x > 0 = right, y > 0 = climb.
 func steer(player: int) -> Vector2:
 	if player >= slots.size():
 		return Vector2.ZERO
@@ -116,7 +116,7 @@ func steer(player: int) -> Vector2:
 		Kind.KEYS_B:
 			v = _keys_b_steer()
 		Kind.XR:
-			# VR-Controller; ein zusaetzlich angeschlossenes Gamepad funktioniert ebenfalls.
+			# VR controllers; an additionally connected gamepad works as well.
 			v = xr_state.get("steer", Vector2.ZERO)
 			for pad in Input.get_connected_joypads():
 				var stick := Vector2(Input.get_joy_axis(pad, JOY_AXIS_LEFT_X), -Input.get_joy_axis(pad, JOY_AXIS_LEFT_Y))
@@ -204,7 +204,7 @@ func _keys_b_steer() -> Vector2:
 	return v
 
 
-## Kurzes Vibrieren des Controllers eines Spielers.
+## Short vibration of a player's controller.
 func rumble(player: int, weak: float, strong: float, seconds: float) -> void:
 	if player < slots.size() and slots[player]["kind"] == Kind.JOYPAD:
 		Input.start_joy_vibration(slots[player]["device"], weak, strong, seconds)

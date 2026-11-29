@@ -1,6 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled;
-// Grashalme (MultiMesh): wiegen sich im Wind, Farbe verlaeuft von der Wurzel zur Spitze.
+// Blades of grass (MultiMesh): sway in the wind, color runs from the root to the tip.
 
 uniform vec3 root_color : source_color = vec3(0.06, 0.18, 0.04);
 uniform vec3 tip_color : source_color = vec3(0.38, 0.6, 0.16);
@@ -17,7 +17,7 @@ void vertex() {
 	float bend = UV.y * UV.y;
 	VERTEX.x += w * wind * bend;
 	VERTEX.z += w * wind * 0.5 * bend;
-	// Normale nach oben: das Gras wird weich und gleichmaessig beleuchtet.
+	// Normal pointing up: the grass is lit softly and evenly.
 	NORMAL = vec3(0.0, 1.0, 0.0);
 }
 

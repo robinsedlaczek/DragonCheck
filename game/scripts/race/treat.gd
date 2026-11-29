@@ -1,10 +1,10 @@
 class_name Treat
 extends Node3D
-## Leckerli in der Luft. Wer hindurchfliegt, bekommt kurz Turbo. Es ist praktisch sofort
-## wieder da, damit auch der nachfolgende Drache es bekommt.
+## Treat in the air. Whoever flies through it gets a short boost. It is back practically
+## at once so that the following dragon gets it too.
 
 const RADIUS := 8.0
-## Nach 42 Millisekunden erscheint das Leckerli wieder (Anforderung R-10).
+## After 42 milliseconds the treat reappears (requirement R-10).
 const RESPAWN := 0.042
 
 var offset := 0.0
@@ -14,8 +14,8 @@ var available := true
 var _model: Node3D
 var _timer := 0.0
 var _t := 0.0
-## Drachen, die gerade im Leckerli stecken. Sie bekommen es erst wieder, wenn sie es
-## verlassen haben - sonst gaebe es im Durchflug mehrfach Turbo.
+## Dragons that are currently inside the treat. They only get it again once they have
+## left it - otherwise there would be several boosts while flying through.
 var _inside: Array[Node3D] = []
 
 
@@ -25,7 +25,7 @@ func setup(model: Node3D) -> void:
 	_t = randf() * 10.0
 
 
-## Prueft, ob der Drache das Leckerli jetzt bekommt. Gibt true zurueck, wenn er es frisst.
+## Checks whether the dragon gets the treat now. Returns true if it eats it.
 func try_collect(racer: Node3D) -> bool:
 	if racer.position.distance_squared_to(position) >= RADIUS * RADIUS:
 		_inside.erase(racer)
@@ -54,5 +54,5 @@ func _process(delta: float) -> void:
 			_model.visible = true
 			_model.scale = Vector3.ONE * 0.3
 	if _model.scale.x < 1.0:
-		# Kurzes Aufploppen
+		# Short pop
 		_model.scale = Vector3.ONE * minf(_model.scale.x + delta * 6.0, 1.0)

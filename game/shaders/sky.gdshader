@@ -1,5 +1,5 @@
 shader_type sky;
-// Prozeduraler Himmel: Farbverlauf, Sonne, Wolken, Sterne, Nebel und Planeten.
+// Procedural sky: color gradient, sun, clouds, stars, fog and planets.
 
 #include "noise.gdshaderinc"
 
@@ -38,12 +38,12 @@ vec4 planet(vec3 d, vec3 dir, float radius, vec3 ca, vec3 cb, vec3 light, float 
 		float lit = clamp(dot(n, light) * 1.2 + 0.25, 0.03, 1.0);
 		float band = fbm(vec2(local.y * 6.0 + fbm(local.xy * 3.0) * 0.8, local.x * 0.7));
 		vec3 col = mix(ca, cb, band) * lit;
-		// duenne Atmosphaere am Rand
+		// thin atmosphere at the rim
 		col += ca * pow(1.0 - z, 3.0) * 0.5 * lit;
 		res = vec4(col, 1.0);
 	}
 	if (rings > 0.0 && c > 0.0) {
-		// Ringe als flache Ellipse
+		// Rings as a flat ellipse
 		vec2 rp = vec2(dot(local, normalize(cross(dir, vec3(0.2, 1.0, 0.0)))), local.y * 3.6 + local.x * 0.9);
 		float rr = length(rp);
 		float ring = smoothstep(1.35, 1.45, rr) * smoothstep(2.3, 2.15, rr);
@@ -65,7 +65,7 @@ void sky() {
 	float sun_dot = max(dot(d, sd), 0.0);
 
 	if (star_amount > 0.0 && h > -0.05) {
-		// Jede Zelle der Himmelskugel kann einen Stern tragen: ein runder Punkt in der Zellmitte.
+		// Each cell of the sky sphere can carry a star: a round dot in the cell center.
 		vec3 q = d * 230.0;
 		vec3 cell = floor(q);
 		float s = hash13(cell);
@@ -87,13 +87,13 @@ void sky() {
 		col = mix(col, p2.rgb * planet_amount * 1.3, p2.a);
 	}
 
-	// Sonne mit Hof
+	// Sun with halo
 	if (LIGHT0_ENABLED) {
 		float disc = smoothstep(cos(sun_size), cos(sun_size * 0.7), sun_dot);
 		col += sun_color * (disc * 12.0 + pow(sun_dot, 180.0) * 1.2 * sun_glow + pow(sun_dot, 9.0) * 0.28 * sun_glow);
 	}
 
-	// Wolken auf einer gedachten Ebene, mit einfacher Selbstbeschattung zur Sonne hin
+	// Clouds on an imaginary plane, with simple self-shadowing towards the sun
 	if (cloud_cover > 0.0 && h > 0.0) {
 		vec2 uv = d.xz / (h + 0.1) * 0.55 * cloud_scale;
 		float n = fbm(uv * 1.6 + vec2(3.1, 1.7)) * 0.65 + fbm(uv * 4.9) * 0.35;

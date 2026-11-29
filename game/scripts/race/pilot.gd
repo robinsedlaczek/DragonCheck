@@ -1,14 +1,14 @@
 class_name Pilot
 extends RefCounted
-## Wer einen Drachen steuert. Mensch und Computer liefern dieselben Werte.
+## Who controls a dragon. Human and AI deliver the same values.
 
 
-## Dauer des aktuellen Rechenschritts; wird vom Drachen vor jeder Abfrage gesetzt. Damit
-## reagiert der Computergegner bei jeder Bildrate gleich schnell.
+## Duration of the current simulation step; set by the dragon before each query. This way
+## the AI opponent reacts equally fast at any frame rate.
 var dt := 1.0 / 60.0
 
 
-## x > 0 = rechts, y > 0 = steigen; jeweils -1..1.
+## x > 0 = right, y > 0 = climb; each -1..1.
 func steer() -> Vector2:
 	return Vector2.ZERO
 

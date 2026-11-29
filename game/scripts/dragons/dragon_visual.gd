@@ -1,14 +1,14 @@
 class_name DragonVisual
 extends Node3D
-## Sichtbares Drachenmodell mit Animation. Kapselt das Modell: die Spiellogik kennt nur
-## diese Klasse, sodass das prozedurale Modell spaeter durch ein modelliertes ersetzt werden kann.
+## Visible dragon model with animation. Encapsulates the model: the game logic only knows
+## this class, so that the procedural model can later be replaced by a modeled one.
 ##
-## Die Haltung wird jedes Bild aus drei Grundhaltungen gemischt: Stehen/Laufen, Schlafen
-## und Fliegen. Dadurch gibt es weiche Uebergaenge (Hinlegen, Abheben, Landen).
+## Every frame the pose is blended from three base poses: standing/walking, sleeping
+## and flying. This gives smooth transitions (lying down, taking off, landing).
 
 enum Pose { FLY, STAND }
 
-## Eine vollstaendige Koerperhaltung: Drehung aller Gelenke.
+## A complete body pose: rotation of all joints.
 class Frame:
 	var body_y := 0.0
 	var body := Quaternion.IDENTITY
@@ -42,7 +42,7 @@ class Frame:
 var def: DragonDefinition
 var pose: Pose = Pose.FLY
 
-# Vom DragonBuilder gefuellt. Index 0 = rechts, 1 = links.
+# Filled by the DragonBuilder. Index 0 = right, 1 = left.
 var body: Node3D
 var neck1: Node3D
 var neck2: Node3D
@@ -57,21 +57,21 @@ var hip_local := Vector3.ZERO
 var leg_length := 1.36
 var skin_materials: Array[ShaderMaterial] = []
 
-## Fluegelschlaege pro Sekunde und Ausschlag (0 = Gleiten, 1 = kraeftig).
+## Wing beats per second and amplitude (0 = gliding, 1 = powerful).
 var flap_rate := 1.2
 var flap_amp := 1.0
-## 0 = am Boden, 1 = in der Luft. Zwischenwerte beim Abheben und Landen.
+## 0 = on the ground, 1 = in the air. Intermediate values during take-off and landing.
 var air := 1.0
-## 0 = Kopf oben, 1 = Kopf am Boden (fressen/trinken).
+## 0 = head up, 1 = head on the ground (eating/drinking).
 var eat := 0.0
-## 0 = wach, 1 = liegt und schlaeft.
+## 0 = awake, 1 = lying down and asleep.
 var sleep := 0.0
-## 0 = Kopf oben, 1 = Hals nach vorn gestreckt und Maul weit offen (drohen, zuschnappen).
+## 0 = head up, 1 = neck stretched forward and mouth wide open (threatening, snapping).
 var bite := 0.0
-## 0 = steht, 1 = laeuft. walk_phase wird vom Aufrufer passend zur Wegstrecke weitergedreht.
+## 0 = standing, 1 = walking. walk_phase is advanced by the caller to match the distance covered.
 var walk := 0.0
 var walk_phase := 0.0
-## Kopf folgt der Lenkung (x: links/rechts, y: hoch/runter), -1..1.
+## Head follows the steering (x: left/right, y: up/down), -1..1.
 var look := Vector2.ZERO
 
 var _phase := 0.0
@@ -98,7 +98,7 @@ func setup(definition: DragonDefinition) -> void:
 	_animate(0.0)
 
 
-## Setzt die Haltung sofort (ohne Uebergang): FLY = in der Luft, STAND = am Boden.
+## Sets the pose immediately (without transition): FLY = in the air, STAND = on the ground.
 func set_pose(p: Pose) -> void:
 	pose = p
 	air = 1.0 if p == Pose.FLY else 0.0
@@ -137,7 +137,7 @@ func _animate(delta: float) -> void:
 	head.basis = Basis(f.head)
 	jaw.basis = Basis(Vector3.RIGHT, -f.jaw)
 
-	# Schwanzbewegung: im Flug lebhaft, am Boden ruhig, im Schlaf fast still.
+	# Tail movement: lively in flight, calm on the ground, almost still when asleep.
 	var sway := lerpf(lerpf(0.12, 0.02, _sleep), 0.22, a)
 	if absf(sway - _sway) > 0.005:
 		_sway = sway
@@ -160,7 +160,7 @@ func _frame_fly() -> Frame:
 		f.shoulder[i] = _q(Vector3.BACK, sh * s)
 		f.wrist[i] = _q(Vector3.BACK, wr * s)
 		f.hip[i] = _q(Vector3.RIGHT, deg_to_rad(-66.0) + sin(_t * 1.7 + i) * 0.04)
-	# Der Koerper hebt sich beim Abschlag der Fluegel.
+	# The body rises on the downstroke of the wings.
 	f.body_y = -a * 0.13 * flap_amp
 	f.body = _q(Vector3.RIGHT, cos(_phase) * 0.02 * flap_amp)
 	f.neck1 = _q(Vector3.UP, -look.x * 0.22) * _q(Vector3.RIGHT, deg_to_rad(-9.0) + look.y * 0.12 + a * 0.02)
@@ -177,17 +177,17 @@ func _frame_stand() -> Frame:
 	var breathe := sin(_t * 1.3)
 	var step := sin(walk_phase)
 	f.body_y = _stand_height + breathe * 0.02 + w * absf(cos(walk_phase)) * 0.07
-	# Beim Laufen wiegt sich der Koerper leicht von Seite zu Seite.
+	# When walking, the body sways slightly from side to side.
 	f.body = _q(Vector3.BACK, w * step * 0.035) * _q(Vector3.RIGHT, _stand_pitch)
 	for i in 2:
 		var s := 1.0 if i == 0 else -1.0
-		# Kreuzgang: rechter Fluegelarm schwingt mit dem linken Hinterbein.
+		# Diagonal gait: the right wing arm swings with the left hind leg.
 		var arm := sin(walk_phase + (PI if i == 0 else 0.0))
 		var leg := sin(walk_phase + (0.0 if i == 0 else PI))
 		var lift := maxf(cos(walk_phase + (PI if i == 0 else 0.0)), 0.0)
 		f.shoulder[i] = _q(Vector3.UP, (_stand_yaw + w * arm * 0.34) * s) \
 				* _q(Vector3.BACK, -(_stand_shoulder - w * lift * 0.1) * s)
-		# Hand nach oben-hinten einklappen (wie ein Flugsaurier am Boden)
+		# Fold the hand up and back (like a pterosaur on the ground)
 		var fold := _stand_shoulder + deg_to_rad(74.0) + breathe * 0.015
 		f.wrist[i] = _q(Vector3.BACK, fold * s) * _q(Vector3.UP, deg_to_rad(-42.0) * s)
 		f.hip[i] = _q(Vector3.RIGHT, -_stand_pitch + w * leg * 0.42)
@@ -200,7 +200,7 @@ func _frame_stand() -> Frame:
 	var yawn := maxf(0.0, sin(_t * 0.21) - 0.93) * 6.0
 	f.jaw = 0.03 + chew + yawn * (1.0 - e)
 	if _bite > 0.001:
-		# Zuschnappen: Hals waagerecht nach vorn, Kopf gerade, Maul auf
+		# Snapping: neck horizontal and forward, head straight, mouth open
 		f.neck1 = f.neck1.slerp(_q(Vector3.RIGHT, deg_to_rad(-8.0)), _bite)
 		f.neck2 = f.neck2.slerp(_q(Vector3.RIGHT, deg_to_rad(-8.0)), _bite)
 		f.head = f.head.slerp(_q(Vector3.RIGHT, deg_to_rad(2.0)), _bite)
@@ -208,7 +208,7 @@ func _frame_stand() -> Frame:
 	return f
 
 
-## Liegend: Bauch am Boden, Beine und Fluegel angelegt, Kopf seitlich abgelegt.
+## Lying down: belly on the ground, legs and wings tucked in, head resting to the side.
 func _frame_sleep() -> Frame:
 	var f := Frame.new()
 	var breathe := sin(_t * 0.8)
@@ -216,10 +216,10 @@ func _frame_sleep() -> Frame:
 	f.body = Quaternion.IDENTITY
 	for i in 2:
 		var s := 1.0 if i == 0 else -1.0
-		# Fluegelarm nach hinten an den Koerper legen, Hand flach darueber falten.
+		# Lay the wing arm back against the body, fold the hand flat over it.
 		f.shoulder[i] = _q(Vector3.UP, deg_to_rad(-58.0) * s) * _q(Vector3.BACK, -_sleep_shoulder * s)
 		f.wrist[i] = _q(Vector3.BACK, _sleep_shoulder * s) * _q(Vector3.UP, deg_to_rad(150.0) * s)
-		# Hinterbeine nach vorn unter den Bauch ziehen.
+		# Pull the hind legs forward under the belly.
 		f.hip[i] = _q(Vector3.BACK, deg_to_rad(16.0) * s) * _q(Vector3.RIGHT, deg_to_rad(78.0))
 	f.neck1 = _q(Vector3.UP, deg_to_rad(34.0)) * _q(Vector3.RIGHT, deg_to_rad(-18.0) + breathe * 0.01)
 	f.neck2 = _q(Vector3.UP, deg_to_rad(40.0)) * _q(Vector3.RIGHT, deg_to_rad(-22.0))
@@ -228,8 +228,8 @@ func _frame_sleep() -> Frame:
 	return f
 
 
-## Berechnet die Standhaltung: Fuesse auf den Boden, dann den Schulterwinkel so,
-## dass die Fluegelkrallen den Boden beruehren. Dasselbe fuer die Liegehaltung.
+## Computes the standing pose: feet on the ground, then the shoulder angle such
+## that the wing claws touch the ground. The same for the lying pose.
 func _solve_stand() -> void:
 	var bb := Basis(Vector3.RIGHT, _stand_pitch)
 	_stand_height = leg_length - (bb * hip_local).y
@@ -252,6 +252,6 @@ func _solve_shoulder(body_basis: Basis, height: float, yaw: float, wrist_height:
 	return result
 
 
-## Punkt im Raum, an dem der Reiter bzw. die VR-Kamera sitzt.
+## Point in space where the rider or the VR camera sits.
 func rider_point() -> Vector3:
 	return Vector3(0, 1.15, -0.55)

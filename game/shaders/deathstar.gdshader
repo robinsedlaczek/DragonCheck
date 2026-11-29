@@ -1,12 +1,12 @@
 shader_type spatial;
-// Oberflaeche der Raumstation: graue Metallplatten in drei Groessen, dunkle Fugen und
-// vereinzelte Lichtpunkte. Das Muster haengt an der Weltposition, daher passen Boden,
-// Grabenwaende und Aufbauten zusammen. In der Superlaser-Schuessel laufen Ringe und Rippen.
+// Surface of the space station: gray metal plates in three sizes, dark seams and
+// scattered points of light. The pattern is tied to the world position, so the ground,
+// trench walls and superstructures match. Rings and ribs run through the superlaser dish.
 
 #include "noise.gdshaderinc"
 
 uniform vec3 base : source_color = vec3(0.3, 0.31, 0.33);
-// Schuessel: x, z = Mitte, y = Radius (0 = keine)
+// Dish: x, z = center, y = radius (0 = none)
 uniform vec3 dish = vec3(0.0, 0.0, 0.0);
 uniform float lights = 1.0;
 
@@ -39,7 +39,7 @@ void fragment() {
 	vec3 col = base * (1.0 + shade);
 	col *= mix(1.0, 0.35, seam);
 
-	// Superlaser-Schuessel: konzentrische Ringe und acht Rippen
+	// Superlaser dish: concentric rings and eight ribs
 	float rim = 0.0;
 	if (dish.y > 0.0) {
 		vec2 dp = wpos.xz - dish.xz;
@@ -53,7 +53,7 @@ void fragment() {
 		rim = 1.0 - smoothstep(0.0, 0.012, abs(d - 1.0));
 	}
 
-	// Lichtpunkte: kleine helle Fenster, wenige davon rot
+	// Points of light: small bright windows, a few of them red
 	vec2 wq = p / 5.5;
 	vec2 wid = floor(wq);
 	vec2 wf = fract(wq);

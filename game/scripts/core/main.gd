@@ -1,5 +1,5 @@
 extends Node
-## Startszene. Uebergibt sofort an den Spielzustand (Autoload "Game").
+## Start scene. Hands over to the game state (autoload "Game") immediately.
 
 
 func _ready() -> void:

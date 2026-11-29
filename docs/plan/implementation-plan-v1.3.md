@@ -21,7 +21,7 @@ Legend: ⬜ open · 🔄 in progress · ✅ done · ⚠️ done with limitations
 | 11 | Track Taubenstadt (S-24, S-25) | ✅ | 2724 m, 2 laps, AI 1:31; more than 1500 pigeons, more than 40 market stalls |
 | 12 | Documentation, EXE (D-20) | ✅ | README, test coverage, EXE rebuilt and checked with a simulated A button |
 | 13 | Addendum: slim benchmark for the frame rate (PF-01 to PF-09) | ⚠️ | built, 18 tests, trial run on one track passed; the full run over all scenes is still pending |
-| 14 | Addendum: repository language English (D-21) | ⚠️ | all documents, file names, launcher scripts and the benchmark tool are in English; the older GDScript files still have German comments, console output and test descriptions |
+| 14 | Addendum: repository language English (D-21) | ✅ | documents, file names, launcher scripts, code comments, console output and test descriptions are in English; in-game texts stay German |
 
 ### Bugs found and fixed
 
@@ -160,8 +160,10 @@ The new tests uncovered bugs in the previous state (details in the
 - Launcher scripts (`*.bat`, `tools/*.sh`) and the benchmark tool (`Benchmark`, `BenchStats`, report
   text, scene ids `single` / `split` / `meadow`) are in English.
 - Texts the players see in the game (menus, track and dragon names) stay German.
-- **Open:** comments, console output and test descriptions in the older GDScript files and shaders are
-  still German.
+- Comments, console output (`print`, test runner) and test descriptions in all GDScript files and shaders
+  are translated. A script compared every file with its previous version to make sure that nothing but
+  comments and developer-facing strings changed; the 140 tests pass unchanged.
+- Project description and EXE file description are in English.
 
 ## Change log
 
@@ -176,3 +178,4 @@ The new tests uncovered bugs in the previous state (details in the
 | 2026-11-29 | Addendum item 13: slim benchmark built (`--bench`, `--split`, `--render-scale`) |
 | 2026-11-29 | Correction: the active screen has 3840 × 1080, not 4K |
 | 2026-11-29 | Addendum item 14: documentation, file names, launcher scripts and benchmark tool switched to English |
+| 2026-11-29 | Addendum item 14: code comments, console output and test descriptions translated (97 files) |

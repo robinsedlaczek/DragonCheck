@@ -1,6 +1,6 @@
 shader_type spatial;
-// Drachenhaut mit prozeduralen Schuppen.
-// Vertexfarbe: r = Gewicht der Schwanzbewegung, g = Bauchplatten an/aus.
+// Dragon skin with procedural scales.
+// Vertex color: r = weight of the tail movement, g = belly plates on/off.
 
 #include "noise.gdshaderinc"
 
@@ -25,19 +25,19 @@ void vertex() {
 }
 
 void fragment() {
-	// Schuppen: versetzte Zellen in der Abwicklung des Koerpers.
+	// Scales: staggered cells in the unwrapped surface of the body.
 	vec2 p = vec2(UV.x * scales_around, UV.y * scales_along);
 	vec3 cell = voronoi(p);
 	float edge = smoothstep(0.02, 0.22, cell.y - cell.x);
 	float dome = (1.0 - smoothstep(0.0, 0.75, cell.x)) * edge;
 
-	// Bauch: helle Querplatten auf der Unterseite (u = 0.75).
+	// Belly: light transverse plates on the underside (u = 0.75).
 	float belly = belly_flag * smoothstep(0.17, 0.09, abs(UV.x - 0.75));
 	float plate = fract(UV.y * 4.2);
 	float plate_edge = smoothstep(0.0, 0.1, plate) * smoothstep(1.0, 0.86, plate);
 	float plate_dome = plate_edge * (0.6 + 0.4 * sin(plate * 3.14159));
 
-	// Ruecken etwas dunkler, grossflaechige Farbschwankung.
+	// Back slightly darker, large-scale color variation.
 	float back = smoothstep(0.2, 0.0, abs(UV.x - 0.25));
 	float blotch = fbm(vec2(UV.x * 5.0, UV.y * 0.9));
 	vec3 col = base_color * (0.8 + 0.3 * cell.z + 0.3 * blotch);

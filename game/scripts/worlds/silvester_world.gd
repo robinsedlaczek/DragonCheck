@@ -1,7 +1,7 @@
 extends WorldBase
-## Welt 4 - Silvesternacht: klare Sternennacht ueber winterlichen Feldern. Ueberall steigt
-## buntes Feuerwerk auf. Im Osten liegt ein Bauernhof mit einer Weide voller Kuehe, im
-## Westen ein Dorf mit erleuchteten Fenstern.
+## World 4 - New Year's Eve: clear starry night over wintry fields. Colorful fireworks
+## rise everywhere. In the east lies a farm with a pasture full of cows, in the
+## west a village with lit windows.
 
 const PASTURE := Vector3(300, 0, 0)
 const VILLAGE := Vector3(-300, 0, 0)
@@ -13,7 +13,7 @@ var _window: StandardMaterial3D
 func build() -> void:
 	rng.seed = 3112
 	wind_color = Color(0.75, 0.88, 1.0)
-	# Naechster Ring: Wunderkerzen-Funkeln
+	# Next ring: sparkler sparkle
 	highlight_a = Color(1.0, 0.9, 0.5)
 	highlight_b = Color(1.0, 0.4, 0.8)
 	highlight_style = 3
@@ -30,7 +30,7 @@ func build() -> void:
 			"sun_size": 0.035, "sun_glow": 0.35, "cloud_cover": 0.0, "star_amount": 2.4,
 			"nebula_amount": 0.12, "nebula_a": Color(0.15, 0.2, 0.5), "nebula_b": Color(0.1, 0.25, 0.4),
 		},
-		# Die "Sonne" ist hier der Vollmond.
+		# The "sun" here is the full moon.
 		"sun_dir": Vector3(0.45, 0.55, -0.5), "sun_color": Color(0.62, 0.72, 1.0), "sun_energy": 1.25,
 		"ambient": 5.0, "fog_color": Color(0.06, 0.09, 0.2), "fog_density": 0.00035, "aerial": 0.1,
 		"volumetric": 0.0, "glow": 1.1, "exposure": 1.15, "shadow_distance": 500.0,
@@ -46,18 +46,18 @@ func build() -> void:
 
 func height_at(x: float, z: float) -> float:
 	var h := 10.0 + _noise.get_noise_2d(x, z) * 13.0
-	# Dorf und Weide liegen auf ebenen Flaechen
+	# Village and pasture lie on flat areas
 	for c: Vector3 in [PASTURE, VILLAGE]:
 		h = lerpf(h, 9.0, smoothstep(190.0, 110.0, Vector2(x - c.x, z - c.z).length()))
 	return h
 
 
-# ---------------------------------------------------------------- Dorf
+# ---------------------------------------------------------------- Village
 
 func _house(walls: MeshKit, roofs: MeshKit, lights: MeshKit, pos: Vector3, b: Basis, w: float, h: float, d: float) -> void:
 	walls.box(pos + Vector3(0, h * 0.5 - 0.5, 0), Vector3(w, h + 1.0, d), b, 1.0)
 	roofs.gable(pos + Vector3(0, h, 0), Vector3(w, w * 0.6, d), b, 0.7)
-	# Erleuchtete Fenster an den Laengsseiten
+	# Lit windows on the long sides
 	for s: float in [-1.0, 1.0]:
 		for i in int(d / 3.5):
 			if rng.randf() < 0.3:
@@ -78,7 +78,7 @@ func _village() -> void:
 		p.y = height_at(p.x, p.z)
 		_house(walls, roofs, lights, p, Basis(Vector3.UP, rng.randf() * TAU),
 				rng.randf_range(7.0, 10.0), rng.randf_range(4.5, 7.0), rng.randf_range(9.0, 14.0))
-	# Kirche mit Turm und leuchtender Uhr
+	# Church with tower and glowing clock
 	var c := VILLAGE + Vector3(0, height_at(VILLAGE.x, VILLAGE.z), 0)
 	stone.box(c + Vector3(0, 6, 8), Vector3(12, 14, 24), Basis.IDENTITY, 1.0)
 	roofs.gable(c + Vector3(0, 13, 8), Vector3(12, 8, 24), Basis.IDENTITY, 0.6)
@@ -92,7 +92,7 @@ func _village() -> void:
 	roofs.attach(self, Mat.surface(3, Color(0.25, 0.1, 0.08), Color(0.16, 0.07, 0.06), 0.7))
 	stone.attach(self, Mat.surface(1, Color(0.4, 0.4, 0.42), Color(0.28, 0.28, 0.3), 0.5))
 	lights.attach(self, _window, false)
-	# Geschmueckter Baum auf dem Dorfplatz
+	# Decorated tree on the village square
 	var tree := MeshInstance3D.new()
 	tree.mesh = pine_mesh()
 	tree.position = c + Vector3(22, 0, 26)
@@ -105,7 +105,7 @@ func _village() -> void:
 		var rad := (1.0 - t) * 7.4 + 0.3
 		balls.sphere(tree.position + Vector3(cos(a) * rad, 6.0 + t * 24.0, sin(a) * rad), Vector3.ONE * 0.5, 4, 6)
 	balls.attach(self, Mat.glow(Color(1.0, 0.85, 0.4), 5.0, true), false)
-	# Strassenlaternen
+	# Street lamps
 	var lamps := MeshKit.new()
 	var posts := MeshKit.new()
 	for i in 16:
@@ -118,7 +118,7 @@ func _village() -> void:
 	lamps.attach(self, Mat.glow(Color(1.0, 0.75, 0.45), 6.0, true), false)
 
 
-# ---------------------------------------------------------------- Bauernhof und Weide
+# ---------------------------------------------------------------- Farm and pasture
 
 func _farm_and_pasture() -> void:
 	var ground := height_at(PASTURE.x, PASTURE.z)
@@ -128,10 +128,10 @@ func _farm_and_pasture() -> void:
 	var wood := MeshKit.new()
 	var farm := PASTURE + Vector3(-95, ground, -70)
 	_house(walls, roofs, lights, farm, Basis(Vector3.UP, 0.3), 10.0, 6.0, 16.0)
-	# Scheune
+	# Barn
 	wood.box(farm + Vector3(34, 5.0, 6), Vector3(16, 11, 28), Basis(Vector3.UP, -0.2), 1.0)
 	roofs.gable(farm + Vector3(34, 10.5, 6), Vector3(16, 8, 28), Basis(Vector3.UP, -0.2), 1.0)
-	# Weidezaun mit Laternen
+	# Pasture fence with lanterns
 	var half := Vector2(78, 58)
 	var lamps := MeshKit.new()
 	var corners := [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]
@@ -151,7 +151,7 @@ func _farm_and_pasture() -> void:
 				wood.box((p + q) * 0.5 + Vector3(0, hgt, 0), Vector3(0.16, 0.28, dir.length()), bb)
 			if i % 4 == 0:
 				lamps.sphere(p + Vector3(0, 2.8, 0), Vector3.ONE * 0.5, 4, 6)
-	# Futterraufe und Traenke
+	# Hay rack and water trough
 	wood.box(PASTURE + Vector3(20, ground + 1.0, -30), Vector3(7, 0.4, 2.6))
 	for s: float in [-1.0, 1.0]:
 		wood.box(PASTURE + Vector3(20 + s * 3.2, ground + 0.5, -30), Vector3(0.4, 1.0, 2.6))
@@ -166,7 +166,7 @@ func _farm_and_pasture() -> void:
 	wood.attach(self, Mat.surface(2, Color(0.4, 0.27, 0.16), Color(0.25, 0.16, 0.09), 0.6))
 	lights.attach(self, _window, false)
 	lamps.attach(self, Mat.glow(Color(1.0, 0.8, 0.5), 6.0, true), false)
-	# Ein paar echte Lichtquellen, damit die Kuehe gut zu sehen sind
+	# A few real light sources so that the cows are easy to see
 	for p2: Vector2 in [Vector2(-40, -25), Vector2(40, -25), Vector2(-40, 25), Vector2(40, 25), Vector2(0, 0)]:
 		var lamp := OmniLight3D.new()
 		lamp.light_color = Color(1.0, 0.82, 0.55)
@@ -175,7 +175,7 @@ func _farm_and_pasture() -> void:
 		lamp.position = PASTURE + Vector3(p2.x, ground + 14.0, p2.y)
 		add_child(lamp)
 
-	# Verschiedene Kuehe: schwarz-bunt, braun-weiss, hell, Hochlandrind, schwarz
+	# Various cows: black pied, brown and white, light, Highland cattle, black
 	var breeds := [
 		{"a": Color(0.95, 0.94, 0.9), "b": Color(0.05, 0.05, 0.05), "patches": 0.5, "horns": 0.5, "shaggy": false},
 		{"a": Color(0.95, 0.92, 0.86), "b": Color(0.5, 0.25, 0.1), "patches": 0.62, "horns": 0.6, "shaggy": false},
@@ -188,7 +188,7 @@ func _farm_and_pasture() -> void:
 		_cow(p, rng.randf() * TAU, breeds[i % breeds.size()], rng.randf_range(1.5, 2.0), rng.randf() < 0.45, float(i))
 
 
-## Baut eine Kuh. grazing: Kopf am Boden.
+## Builds a cow. grazing: head at the ground.
 func _cow(pos: Vector3, yaw: float, breed: Dictionary, size: float, grazing: bool, seed_value: float) -> void:
 	var node := Node3D.new()
 	node.position = pos
@@ -197,10 +197,10 @@ func _cow(pos: Vector3, yaw: float, breed: Dictionary, size: float, grazing: boo
 	add_child(node)
 	var k := MeshKit.new()
 	var shag := 1.18 if breed["shaggy"] else 1.0
-	# Rumpf (Blick nach -z)
+	# Body (facing -z)
 	k.sphere(Vector3(0, 1.3, 0), Vector3(0.58 * shag, 0.6 * shag, 1.2), 7, 12)
 	k.sphere(Vector3(0, 1.42, -0.75), Vector3(0.46 * shag, 0.5 * shag, 0.55), 6, 10)
-	# Hals und Kopf
+	# Neck and head
 	var head := Vector3(0, 0.45, -1.75) if grazing else Vector3(0, 1.75, -1.7)
 	var neck := MeshKit.smooth_path(
 			PackedVector3Array([Vector3(0, 1.45, -0.95), (Vector3(0, 1.45, -0.95) + head) * 0.5 + Vector3(0, 0.1, -0.15), head]),
@@ -210,7 +210,7 @@ func _cow(pos: Vector3, yaw: float, breed: Dictionary, size: float, grazing: boo
 	k.sphere((head + snout) * 0.5, Vector3(0.24 * shag, 0.26, 0.42), 6, 8)
 	for s: float in [-1.0, 1.0]:
 		k.sphere(head + Vector3(s * 0.3, 0.12, 0.05), Vector3(0.16, 0.08, 0.1), 4, 6)
-		# Beine
+		# Legs
 		for z: float in [-0.75, 0.8]:
 			k.cylinder(Vector3(s * 0.32, 1.0, z), Vector3(s * 0.32, 0.0, z), 0.15, 0.1, 6)
 	k.cylinder(Vector3(0, 1.6, 1.15), Vector3(0, 0.55, 1.35), 0.05, 0.04, 5)
@@ -236,7 +236,7 @@ func _woods() -> void:
 	for i in 2600:
 		var x := rng.randf_range(-1700.0, 1700.0)
 		var z := rng.randf_range(-1400.0, 1400.0)
-		# Wald nur in zusammenhaengenden Flecken, nicht im Dorf und nicht auf der Weide
+		# Forest only in contiguous patches, not in the village and not on the pasture
 		if _noise.get_noise_2d(x * 3.0 + 500.0, z * 3.0) < 0.18:
 			continue
 		if Vector2(x - PASTURE.x, z - PASTURE.z).length() < 150.0 or Vector2(x - VILLAGE.x, z - VILLAGE.z).length() < 150.0:
@@ -247,7 +247,7 @@ func _woods() -> void:
 	scatter(pine_mesh(Color(0.03, 0.1, 0.05), Color(0.08, 0.17, 0.08)), list)
 
 
-# ---------------------------------------------------------------- Feuerwerk
+# ---------------------------------------------------------------- Fireworks
 
 func _fireworks() -> void:
 	var quad := MeshKit.new()
@@ -266,7 +266,7 @@ func _fireworks() -> void:
 	mm.instance_count = bursts * sparks
 	var idx := 0
 	for b in bursts:
-		# Die meisten Raketen steigen ueber Dorf und Hof auf, der Rest ueber den Feldern.
+		# Most rockets rise above village and farm, the rest above the fields.
 		var centre: Vector3
 		var pick := rng.randf()
 		if pick < 0.3:
@@ -282,7 +282,7 @@ func _fireworks() -> void:
 		var phase := rng.randf()
 		var strength := rng.randf_range(0.7, 1.3)
 		for s in sparks:
-			# gleichmaessig auf einer Kugel verteilte Richtung
+			# direction distributed evenly on a sphere
 			var z := rng.randf_range(-1.0, 1.0)
 			var a := rng.randf() * TAU
 			var r := sqrt(1.0 - z * z)
@@ -299,7 +299,7 @@ func _fireworks() -> void:
 	add_child(mmi)
 
 
-# ---------------------------------------------------------------- Strecke
+# ---------------------------------------------------------------- Track
 
 func decorate_track() -> void:
 	edge_lights(Color(1.0, 0.8, 0.45), 5.0, 26.0, 0.5, -3.0)
@@ -307,7 +307,7 @@ func decorate_track() -> void:
 
 func make_gate(radius: float, is_start: bool) -> Node3D:
 	if _gate_proto == null:
-		# Dunkler Ring mit einer Lichterkette
+		# Dark ring with a string of lights
 		_gate_proto = ring_gate(radius, Mat.std(Color(0.1, 0.09, 0.09), 0.6, 0.3), Mat.glow(Color(1.0, 0.8, 0.4), 5.0, true), Vector2(1.0, 1.2), 20)
 	var gate: Node3D = _gate_proto.duplicate()
 	if is_start:
@@ -317,7 +317,7 @@ func make_gate(radius: float, is_start: bool) -> Node3D:
 
 func make_treat() -> Node3D:
 	if _treat_proto == null:
-		# Zimtstern: goldener Stern mit Schein
+		# Cinnamon star: golden star with a glow
 		_treat_proto = Node3D.new()
 		var k := MeshKit.new()
 		k.smooth = false

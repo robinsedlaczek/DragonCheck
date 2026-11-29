@@ -1,17 +1,17 @@
 class_name Station
 extends Node3D
-## Ein Ort auf der Drachenwiese, an dem ein Drache etwas tun kann: fressen, trinken, ruhen.
-## In Version 1 nutzen die Drachen die Stationen von selbst. Spaeter kann der Spieler sie
-## ueber dieselbe Schnittstelle bedienen (fuettern, traenken, schlafen legen).
+## A place on the dragon meadow where a dragon can do something: eat, drink, rest.
+## In version 1 the dragons use the stations on their own. Later the player can operate them
+## through the same interface (feed, water, put to sleep).
 
 enum Kind { FEED, DRINK, REST, STABLE, ROOF }
 
 var kind: Kind = Kind.FEED
 var title := ""
-## Wo der Drache steht und wohin er blickt (Weltkoordinaten).
+## Where the dragon stands and where it looks (world coordinates).
 var stand_point := Vector3.ZERO
 var look_point := Vector3.ZERO
-## Drache, der die Station gerade benutzt.
+## Dragon currently using the station.
 var occupant: Node3D
 
 
@@ -23,7 +23,7 @@ func setup(station_kind: Kind, station_title: String, stand: Vector3, look: Vect
 	position = look
 
 
-## Welches Beduerfnis die Station stillt (Schluessel im Spielstand).
+## Which need the station satisfies (key in the savegame).
 func need_key() -> String:
 	match kind:
 		Kind.FEED:

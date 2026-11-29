@@ -1,26 +1,26 @@
 class_name DeathStarWorld
 extends WorldBase
-## Welt 7 - Todesstern (frei nach Star Wars): Man fliegt ueber die Oberflaeche einer riesigen,
-## duesteren Raumstation. Die Oberflaeche ist eine Kugelkappe - am Horizont faellt sie sichtbar ab.
-## Zu sehen sind der breite Aequatorgraben, ein schmaler Graben mit der Ventilationsoeffnung
-## und die Schuessel des Superlasers.
+## World 7 - Death Star (loosely based on Star Wars): you fly over the surface of a huge,
+## gloomy space station. The surface is a spherical cap - at the horizon it visibly drops away.
+## Visible are the wide equatorial trench, a narrow trench with the exhaust port
+## and the superlaser dish.
 
-## Radius der Kugel. Der hoechste Punkt der Kappe liegt im Ursprung.
+## Radius of the sphere. The highest point of the cap is at the origin.
 const R := 3000.0
-## Aequatorgraben: laeuft entlang der x-Achse bei z = EQUATOR_Z.
+## Equatorial trench: runs along the x axis at z = EQUATOR_Z.
 const EQUATOR_Z := 380.0
 const EQUATOR_HALF := 70.0
 const EQUATOR_DEPTH := 90.0
-## Schmaler Graben: laeuft entlang der z-Achse bei x = TRENCH_X, vom Aequatorgraben nach Norden.
+## Narrow trench: runs along the z axis at x = TRENCH_X, from the equatorial trench northwards.
 const TRENCH_X := 300.0
 const TRENCH_HALF := 34.0
 const TRENCH_DEPTH := 60.0
 const TRENCH_END := -640.0
-## Ventilationsoeffnung im Boden des schmalen Grabens
+## Exhaust port in the floor of the narrow trench
 const PORT := Vector3(300.0, 0.0, -400.0)
 const PORT_RADIUS := 22.0
 const PORT_HALF_Z := 28.0
-## Superlaser: runde Schuessel
+## Superlaser: round dish
 const DISH := Vector3(-520.0, 0.0, -180.0)
 const DISH_RADIUS := 330.0
 const DISH_DEPTH := 105.0
@@ -30,12 +30,12 @@ const GRID_CELL := 44.0
 var _metal: ShaderMaterial
 
 
-## Hoehe der glatten Kugel (ohne Graeben und Schuessel) an einer Stelle.
+## Height of the smooth sphere (without trenches and dish) at a position.
 static func sphere_y(x: float, z: float) -> float:
 	return sqrt(maxf(R * R - x * x - z * z, 0.0)) - R
 
 
-## Richtung "nach oben" auf der Kugel.
+## Direction "up" on the sphere.
 static func normal_at(x: float, z: float) -> Vector3:
 	return Vector3(x, sqrt(maxf(R * R - x * x - z * z, 1.0)), z).normalized()
 
@@ -67,7 +67,7 @@ func height_at(x: float, z: float) -> float:
 func build() -> void:
 	rng.seed = 1977
 	wind_color = Color(0.6, 1.0, 0.75)
-	# Naechster Ring: gruenes Lauflicht wie der Superlaser
+	# Next ring: green running light like the superlaser
 	highlight_a = Color(0.3, 1.0, 0.35)
 	highlight_b = Color(0.85, 1.0, 0.8)
 	highlight_style = 4
@@ -83,7 +83,7 @@ func build() -> void:
 			"planet_color_a": Color(0.75, 0.42, 0.2), "planet_color_b": Color(0.45, 0.2, 0.12),
 			"moon_dir": Vector3(0.7, 0.35, 0.6), "moon_radius": 0.035,
 		},
-		# Harte, flache Sonne: lange Schatten ueber den Aufbauten, sonst fast dunkel.
+		# Hard, low sun: long shadows across the superstructures, otherwise almost dark.
 		"sun_dir": Vector3(0.62, 0.34, 0.5), "sun_color": Color(0.95, 0.96, 1.0), "sun_energy": 1.5,
 		"ambient": 0.6, "ambient_color": Color(0.34, 0.38, 0.48), "fog_color": Color(0.04, 0.05, 0.07), "fog_density": 0.00012, "aerial": 0.0,
 		"volumetric": 0.0, "glow": 0.8, "exposure": 1.0, "shadow_distance": 900.0,
@@ -96,10 +96,10 @@ func build() -> void:
 	_trench_details()
 
 
-# ---------------------------------------------------------------- Oberflaeche
+# ---------------------------------------------------------------- Surface
 
-## Baut die Kugelkappe als Gitter. Die Gitterlinien liegen genau auf den Grabenkanten; an
-## Hoehenspruengen zwischen zwei Zellen entstehen senkrechte Waende.
+## Builds the spherical cap as a grid. The grid lines lie exactly on the trench edges; at
+## height jumps between two cells, vertical walls are created.
 func _surface() -> void:
 	var xs := _lines([TRENCH_X - TRENCH_HALF, TRENCH_X + TRENCH_HALF])
 	var zs := _lines([EQUATOR_Z - EQUATOR_HALF, EQUATOR_Z + EQUATOR_HALF, TRENCH_END,
@@ -108,8 +108,8 @@ func _surface() -> void:
 	var walls := MeshKit.new()
 	var nx := xs.size() - 1
 	var nz := zs.size() - 1
-	# Eckhoehen jeder Zelle: an leicht nach innen gerueckten Stellen gemessen, damit jede
-	# Zelle eindeutig oben oder im Graben liegt.
+	# Corner heights of each cell: measured at positions moved slightly inwards so that every
+	# cell lies unambiguously on top or in the trench.
 	var corner := func(x0: float, x1: float, z0: float, z1: float, cx: int, cz: int) -> Vector3:
 		var x := x0 if cx == 0 else x1
 		var z := z0 if cz == 0 else z1
@@ -130,10 +130,10 @@ func _surface() -> void:
 			var b: Vector3 = corner.call(x0, x1, z0, z1, 1, 0)
 			var c: Vector3 = corner.call(x0, x1, z0, z1, 1, 1)
 			var d: Vector3 = corner.call(x0, x1, z0, z1, 0, 1)
-			# Im Grabenboden bleibt fuer die Ventilationsoeffnung ein Loch.
+			# A hole remains in the trench floor for the exhaust port.
 			if not _in_port_cell(mx, mz):
 				top.quad_out(a, b, c, d, Vector3.UP, 1.0, 0)
-			# Waende zur Nachbarzelle in +x und +z
+			# Walls to the neighboring cell in +x and +z
 			if i + 1 < nx:
 				var nb: Vector3 = corner.call(x1, xs[i + 2], z0, z1, 0, 0)
 				var nc: Vector3 = corner.call(x1, xs[i + 2], z0, z1, 0, 1)
@@ -148,7 +148,7 @@ func _surface() -> void:
 	walls.attach(self, _metal)
 
 
-## Gleichmaessige Gitterlinien plus die genannten festen Linien, sortiert.
+## Evenly spaced grid lines plus the given fixed lines, sorted.
 func _lines(extra: Array) -> PackedFloat32Array:
 	var list: Array[float] = []
 	var v := -EXTENT
@@ -170,15 +170,15 @@ func _in_port_cell(x: float, z: float) -> bool:
 	return absf(x - PORT.x) < TRENCH_HALF and absf(z - PORT.z) < PORT_HALF_Z
 
 
-# ---------------------------------------------------------------- Ventilationsoeffnung
+# ---------------------------------------------------------------- Exhaust port
 
-## Runder Schacht im Boden des schmalen Grabens: Bodenplatte mit Loch, Kragen, tiefer Schacht
-## mit Leuchtringen und Glut am Grund.
+## Round shaft in the floor of the narrow trench: floor plate with a hole, collar, deep shaft
+## with glowing rings and embers at the bottom.
 func _exhaust_port() -> void:
 	var floor_y := func(x: float, z: float) -> float: return sphere_y(x, z) - TRENCH_DEPTH
 	var plate := MeshKit.new()
 	var shaft := MeshKit.new()
-	# Winkel rundherum; die vier Ecken des Rechtecks sind dabei, damit die Platte genau passt.
+	# Angles all the way around; the four corners of the rectangle are included so that the plate fits exactly.
 	var angles: Array[float] = []
 	for i in 48:
 		angles.append(TAU * i / 48.0)
@@ -202,7 +202,7 @@ func _exhaust_port() -> void:
 			ring.append(Vector3(pr.x, floor_y.call(pr.x, pr.z), pr.z))
 			edge.append(Vector3(pe.x, floor_y.call(pe.x, pe.z), pe.z))
 		plate.quad_out(ring[0], ring[1], edge[1], edge[0], Vector3.UP)
-		# Schachtwand (von innen zu sehen)
+		# Shaft wall (seen from the inside)
 		var mid := (a0 + a1) * 0.5
 		shaft.quad_out(ring[0], ring[1], ring[1] + Vector3(0, -depth, 0), ring[0] + Vector3(0, -depth, 0),
 				Vector3(-cos(mid), 0, -sin(mid)))
@@ -210,14 +210,14 @@ func _exhaust_port() -> void:
 	shaft.attach(self, Mat.shader("deathstar", {"base": Color(0.2, 0.2, 0.22), "lights": 0.4}), false)
 
 	var base := Vector3(PORT.x, floor_y.call(PORT.x, PORT.z), PORT.z)
-	# Kragen um die Oeffnung und vier Stuetzen
+	# Collar around the opening and four supports
 	var collar := MeshKit.new()
 	collar.torus(base + Vector3(0, 0.6, 0), Basis.IDENTITY, PORT_RADIUS + 1.6, Vector2(2.4, 1.6), 40, 8)
 	for i in 8:
 		var a := TAU * i / 8.0 + PI / 8.0
 		collar.box(base + Vector3(cos(a) * (PORT_RADIUS + 5.0), 1.0, sin(a) * (PORT_RADIUS + 5.0)), Vector3(3.0, 2.4, 5.0), Basis(Vector3.UP, -a + PI * 0.5))
 	collar.attach(self, _metal)
-	# Leuchtringe im Schacht und Glut am Grund
+	# Glowing rings in the shaft and embers at the bottom
 	var rings := MeshKit.new()
 	for y: float in [-6.0, -22.0, -44.0, -72.0, -108.0, -150.0]:
 		rings.torus(base + Vector3(0, y, 0), Basis.IDENTITY, PORT_RADIUS - 0.5, Vector2(0.7, 0.7), 40, 5)
@@ -231,7 +231,7 @@ func _exhaust_port() -> void:
 	glow.omni_range = 110.0
 	glow.position = base + Vector3(0, 6.0, 0)
 	add_child(glow)
-	# Lichtsaeule: warme Abluft steigt aus dem Schacht
+	# Pillar of light: warm exhaust air rises from the shaft
 	add_beam(base + Vector3(0, 46.0, 0), base + Vector3(0, -30.0, 0), PORT_RADIUS * 0.55, Color(1.0, 0.5, 0.2), 0.28)
 
 
@@ -240,7 +240,7 @@ func _exhaust_port() -> void:
 func _superlaser() -> void:
 	var bottom := Vector3(DISH.x, height_at(DISH.x, DISH.z), DISH.z)
 	var k := MeshKit.new()
-	# Emitter in der Mitte der Schuessel
+	# Emitter in the middle of the dish
 	k.cylinder(bottom + Vector3(0, -2, 0), bottom + Vector3(0, 12, 0), 26.0, 18.0, 16)
 	k.cylinder(bottom + Vector3(0, 12, 0), bottom + Vector3(0, 30, 0), 12.0, 5.0, 12)
 	for i in 8:
@@ -260,7 +260,7 @@ func _superlaser() -> void:
 	glow.omni_range = 260.0
 	glow.position = bottom + Vector3(0, 40.0, 0)
 	add_child(glow)
-	# Acht Strahlduesen am Rand der Schuessel
+	# Eight beam nozzles at the rim of the dish
 	var jets := MeshKit.new()
 	var tips := MeshKit.new()
 	for i in 8:
@@ -273,9 +273,9 @@ func _superlaser() -> void:
 	tips.attach(self, Mat.glow(Color(0.35, 1.0, 0.4), 4.0, true), false)
 
 
-# ---------------------------------------------------------------- Aufbauten
+# ---------------------------------------------------------------- Superstructures
 
-## Ist die Stelle frei fuer Aufbauten (nicht im Graben, in der Schuessel oder an der Strecke)?
+## Is the position free for superstructures (not in the trench, in the dish or at the track)?
 func _free(x: float, z: float, margin: float) -> bool:
 	if absf(z - EQUATOR_Z) < EQUATOR_HALF + margin:
 		return false
@@ -284,7 +284,7 @@ func _free(x: float, z: float, margin: float) -> bool:
 	return not in_dish(x, z, margin)
 
 
-## Kaesten, Bloecke und Tuerme auf der Oberflaeche - stehen senkrecht zur Kugel.
+## Boxes, blocks and towers on the surface - standing perpendicular to the sphere.
 func _superstructure() -> void:
 	var box := MeshKit.new()
 	box.color = Color.WHITE
@@ -302,7 +302,7 @@ func _superstructure() -> void:
 			continue
 		var cl := path.clearance(x, z)
 		var h := rng.randf_range(3.0, 15.0)
-		# Abseits der Strecke stehen auch hohe Tuerme.
+		# Away from the track there are tall towers too.
 		var tower := cl.x > 150.0 and rng.randf() < 0.12
 		if tower:
 			w = rng.randf_range(12.0, 24.0)
@@ -319,7 +319,7 @@ func _superstructure() -> void:
 			add_obstacle(Vector2(x, z), Vector2(w, d) * 0.5, pos.y, pos.y + h)
 	scatter(mesh, xfs)
 
-	# Geschuetztuerme beiderseits des schmalen Grabens
+	# Gun turrets on both sides of the narrow trench
 	var k := MeshKit.new()
 	var z := EQUATOR_Z - EQUATOR_HALF - 90.0
 	var side := 1.0
@@ -336,15 +336,15 @@ func _superstructure() -> void:
 	k.attach(self, _metal)
 
 
-## Einbauten in den Graeben: flache Kaesten und Rohre am Boden, Platten an den Waenden.
-## Im schmalen Graben bleibt alles niedrig - dort fliegen die Drachen.
+## Fittings in the trenches: flat boxes and pipes on the floor, plates on the walls.
+## In the narrow trench everything stays low - that is where the dragons fly.
 func _trench_details() -> void:
 	var box := MeshKit.new()
 	box.color = Color.WHITE
 	box.box(Vector3(0, 0.5, 0), Vector3.ONE)
 	var mesh := box.commit(_metal)
 	var xfs: Array[Transform3D] = []
-	# Aequatorgraben: breite Bloecke am Boden, Simse an den Waenden
+	# Equatorial trench: wide blocks on the floor, ledges on the walls
 	var x := -1500.0
 	while x < 1500.0:
 		var floor_y := sphere_y(x, EQUATOR_Z) - EQUATOR_DEPTH
@@ -359,7 +359,7 @@ func _trench_details() -> void:
 				xfs.append(Transform3D(Basis.IDENTITY.scaled(Vector3(rng.randf_range(30.0, 70.0), hh, 9.0)),
 						Vector3(x, floor_y + rng.randf_range(10.0, EQUATOR_DEPTH - hh - 6.0), EQUATOR_Z + s * (EQUATOR_HALF - 4.5))))
 		x += 62.0
-	# Schmaler Graben: niedrige Kaesten am Boden, flache Platten an den Waenden
+	# Narrow trench: low boxes on the floor, flat plates on the walls
 	var z := EQUATOR_Z - EQUATOR_HALF - 20.0
 	while z > TRENCH_END + 10.0:
 		var floor_y := sphere_y(TRENCH_X, z) - TRENCH_DEPTH
@@ -374,7 +374,7 @@ func _trench_details() -> void:
 						Vector3(TRENCH_X + s * (TRENCH_HALF - 1.2), floor_y + rng.randf_range(3.0, TRENCH_DEPTH - hh - 3.0), z)))
 		z -= 30.0
 	scatter(mesh, xfs)
-	# Zwei Rohre laengs durch den schmalen Graben
+	# Two pipes lengthwise through the narrow trench
 	var pipes := MeshKit.new()
 	for s: float in [-1.0, 1.0]:
 		var pts := PackedVector3Array()
@@ -388,7 +388,7 @@ func _trench_details() -> void:
 	pipes.attach(self, Mat.std(Color(0.16, 0.16, 0.18), 0.4, 0.8))
 
 
-# ---------------------------------------------------------------- Strecke
+# ---------------------------------------------------------------- Track
 
 func decorate_track() -> void:
 	edge_lights(Color(0.6, 0.85, 1.0), 4.0, 40.0, 0.45, -9.0)
@@ -396,7 +396,7 @@ func decorate_track() -> void:
 
 func make_gate(radius: float, is_start: bool) -> Node3D:
 	if _gate_proto == null:
-		# Dunkler Stahlring mit roten Signalfeldern
+		# Dark steel ring with red signal panels
 		_gate_proto = ring_gate(radius, Mat.std(Color(0.12, 0.12, 0.14), 0.35, 0.9), Mat.glow(Color(1.0, 0.16, 0.1), 5.0))
 	var gate: Node3D = _gate_proto.duplicate()
 	if is_start:
@@ -406,7 +406,7 @@ func make_gate(radius: float, is_start: bool) -> Node3D:
 
 func make_treat() -> Node3D:
 	if _treat_proto == null:
-		# Sternenkeks: leuchtender fuenfzackiger Stern
+		# Star cookie: glowing five-pointed star
 		_treat_proto = Node3D.new()
 		var star := MeshKit.new()
 		star.sphere(Vector3.ZERO, Vector3(1.4, 1.4, 0.7), 6, 10)

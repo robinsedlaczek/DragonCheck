@@ -1,5 +1,5 @@
 shader_type spatial;
-// Bunter Ball / Ballon: senkrechte Streifen in drei Farben um die Hochachse.
+// Colorful ball / balloon: vertical stripes in three colors around the vertical axis.
 
 uniform vec3 color_a : source_color = vec3(0.95, 0.2, 0.2);
 uniform vec3 color_b : source_color = vec3(1.0, 0.85, 0.2);

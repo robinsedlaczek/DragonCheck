@@ -1,5 +1,5 @@
 shader_type spatial;
-// Wolkenmeer von oben: weich, hell, mit rosigen Schatten.
+// Sea of clouds from above: soft, bright, with rosy shadows.
 
 #include "noise.gdshaderinc"
 

@@ -1,8 +1,8 @@
 class_name Hud
 extends Control
-## Anzeige eines Spielers im Rennen: Platz, Runde, Zeit, Tempo, Turbo, Hinweise und eine
-## schematische Streckenkarte mit allen Drachen. Jede Angabe steht auf einer eigenen
-## halbtransparenten Flaeche, damit sie vor jedem Hintergrund lesbar bleibt.
+## HUD of a player in the race: place, lap, time, speed, boost, hints and a
+## schematic track map with all dragons. Each item sits on its own
+## semi-transparent panel so that it stays readable against any background.
 
 var racer: Racer
 var racers: Array[Racer] = []
@@ -26,14 +26,14 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
-## narrow: schmale Darstellung fuer den geteilten Bildschirm.
+## narrow: narrow layout for split screen.
 func setup(r: Racer, all_racers: Array[Racer], track: TrackDefinition, narrow: bool) -> void:
 	racer = r
 	racers = all_racers
 	var solo := racers.size() < 2
 	var pad := 18.0 if narrow else 26.0
 
-	# Oben links: Platz und Runde
+	# Top left: place and lap
 	var left := UiKit.card(UiKit.PANEL, 18, 14)
 	var left_row := HBoxContainer.new()
 	left_row.add_theme_constant_override("separation", 26)
@@ -47,7 +47,7 @@ func setup(r: Racer, all_racers: Array[Racer], track: TrackDefinition, narrow: b
 	add_child(left)
 	UiKit.pin(left, 0.0, 0.0, Vector2(pad, pad))
 
-	# Oben rechts: Zeit
+	# Top right: time
 	var right := UiKit.card(UiKit.PANEL, 18, 14)
 	var right_col := VBoxContainer.new()
 	right_col.add_theme_constant_override("separation", 0)
@@ -65,7 +65,7 @@ func setup(r: Racer, all_racers: Array[Racer], track: TrackDefinition, narrow: b
 	add_child(right)
 	UiKit.pin(right, 1.0, 0.0, Vector2(-pad, pad))
 
-	# Unten Mitte: Tempo und Turbo
+	# Bottom center: speed and boost
 	var mid := UiKit.card(UiKit.PANEL, 18, 12)
 	var mid_col := VBoxContainer.new()
 	mid_col.add_theme_constant_override("separation", 4)
@@ -94,7 +94,7 @@ func setup(r: Racer, all_racers: Array[Racer], track: TrackDefinition, narrow: b
 	add_child(mid)
 	UiKit.pin(mid, 0.5, 1.0, Vector2(0, -pad))
 
-	# Unten links: Name mit Farbe des Drachen
+	# Bottom left: name with the color of the dragon
 	var tag := UiKit.card(UiKit.PANEL, 14, 10)
 	var tag_row := HBoxContainer.new()
 	tag_row.add_theme_constant_override("separation", 10)
@@ -110,7 +110,7 @@ func setup(r: Racer, all_racers: Array[Racer], track: TrackDefinition, narrow: b
 	add_child(tag)
 	UiKit.pin(tag, 0.0, 1.0, Vector2(pad, -pad))
 
-	# Unten rechts: Streckenkarte
+	# Bottom right: track map
 	var map_card := UiKit.card(UiKit.PANEL, 18, 8)
 	_map = TrackMap.new()
 	var map_size := 150.0 if narrow else 210.0
@@ -122,7 +122,7 @@ func setup(r: Racer, all_racers: Array[Racer], track: TrackDefinition, narrow: b
 	add_child(map_card)
 	UiKit.pin(map_card, 1.0, 1.0, Vector2(-pad, -pad))
 
-	# Hinweise (z. B. "Gegenwind!") auf einer eigenen Flaeche
+	# Hints (e.g. "Gegenwind!") on a panel of their own
 	_msg_card = UiKit.card(Color(0.03, 0.05, 0.1, 0.8), 22, 14)
 	_msg = UiKit.label("", 34 if narrow else 40, UiKit.TEXT, true)
 	_msg.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -153,7 +153,7 @@ func show_message(text: String, seconds: float, color: Color = Color.WHITE) -> v
 	_msg_time = seconds
 
 
-## Grosse Einblendung in der Bildmitte (Countdown, Ziel).
+## Large message in the center of the screen (countdown, finish).
 func big(text: String, seconds: float = 1.0, color: Color = Color.WHITE) -> void:
 	_big.text = text
 	_big.add_theme_color_override("font_color", color)

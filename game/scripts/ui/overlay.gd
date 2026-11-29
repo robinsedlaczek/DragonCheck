@@ -1,7 +1,7 @@
 class_name Overlay
 extends Control
-## Abgedunkelte Einblendung mit einer Karte in der Bildmitte: Titel, Textzeilen und Menue
-## (Pause, Ergebnis).
+## Dimmed overlay with a card in the center of the screen: title, text lines and menu
+## (pause, result).
 
 signal cancelled
 
@@ -44,7 +44,7 @@ func add_line(text: String, size: int = 28, color: Color = UiKit.TEXT, bold: boo
 	return l
 
 
-## Zeile mit Text links und Wert rechts auf einer hellen Flaeche (Ergebnisliste).
+## Row with text on the left and value on the right on a light panel (result list).
 func add_row(left: String, right: String, color: Color = UiKit.TEXT, highlight: bool = false) -> void:
 	var row := UiKit.card(Color(1.0, 0.78, 0.22, 0.16) if highlight else UiKit.PANEL_LIGHT, 12, 12)
 	row.custom_minimum_size = Vector2(760, 0)

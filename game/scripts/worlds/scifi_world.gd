@@ -1,6 +1,6 @@
 extends WorldBase
-## Welt 2 - Science-Fiction: naechtliche Zukunftsstadt mit Leuchtfenstern, Neon-Toren,
-## Zentralturm, fliegendem Verkehr und Planeten am Himmel.
+## World 2 - science fiction: future city at night with glowing windows, neon gates,
+## central tower, flying traffic and planets in the sky.
 
 const RING := Basis(Vector3.RIGHT, Vector3.BACK, Vector3.UP)
 const GRID := 85.0
@@ -13,7 +13,7 @@ var _metal: StandardMaterial3D
 func build() -> void:
 	rng.seed = 2077
 	wind_color = Color(1.0, 0.5, 0.95)
-	# Naechster Ring: Neon-Lauflicht
+	# Next ring: neon running light
 	highlight_a = Color(0.7, 1.0, 0.4)
 	highlight_b = Color(1.0, 1.0, 1.0)
 	highlight_style = 4
@@ -44,7 +44,7 @@ func build() -> void:
 	_traffic()
 
 
-# ---------------------------------------------------------------- Stadt
+# ---------------------------------------------------------------- City
 
 func _city() -> void:
 	var box := MeshKit.new()
@@ -69,7 +69,7 @@ func _city() -> void:
 			var d := rng.randf_range(34.0, 58.0)
 			var n01 := noise.get_noise_2d(x, z) * 0.5 + 0.5
 			var h := 40.0 + 420.0 * pow(n01, 1.5) * smoothstep(1700.0, 450.0, r) + rng.randf_range(0.0, 70.0)
-			# Haeuser an der Strecke bleiben niedrig, damit der Luftraum frei ist.
+			# Buildings along the track stay low so that the airspace is clear.
 			var cl := path.clearance(x, z)
 			var reach := maxf(w, d) * 0.72 + def.gate_radius + 24.0
 			var near_track := cl.x < reach
@@ -83,7 +83,7 @@ func _city() -> void:
 			cols.append(col)
 			add_obstacle(Vector2(x, z), Vector2(w, d) * 0.5, 0.0, h)
 			if h > 170.0 and not near_track and rng.randf() < 0.65:
-				# schmaler Aufsatz mit Signallicht
+				# narrow top section with a signal light
 				var h2 := h * rng.randf_range(0.2, 0.4)
 				xfs.append(Transform3D(Basis.IDENTITY.scaled(Vector3(w * 0.55, h2, d * 0.55)), Vector3(x, h, z)))
 				cols.append(col)
@@ -107,7 +107,7 @@ func _central_tower() -> void:
 	var sm := MeshKit.smooth_path(pts, rr, 4)
 	k.loft(sm[0], sm[1], 28, Vector3.BACK, true)
 	k.attach(self, Mat.shader("city", {"window_size": 5.0, "brightness": 1.0}))
-	# Leuchtringe um den Turm
+	# Glowing rings around the tower
 	var kr := MeshKit.new()
 	var kr2 := MeshKit.new()
 	for i in 6:
@@ -124,7 +124,7 @@ func _central_tower() -> void:
 	add_obstacle(Vector2.ZERO, Vector2(36, 36), 320.0, 620.0)
 
 
-## Schwebende Ringstationen in der Ferne.
+## Floating ring stations in the distance.
 func _stations() -> void:
 	var k := MeshKit.new()
 	var kl := MeshKit.new()
@@ -144,7 +144,7 @@ func _stations() -> void:
 	kl.attach(self, Mat.glow(Color(1.0, 0.75, 0.3), 5.0, true), false)
 
 
-## Stroeme fliegender Fahrzeuge unterhalb und oberhalb der Strecke.
+## Streams of flying vehicles below and above the track.
 func _traffic() -> void:
 	var k := MeshKit.new()
 	k.color = Color.WHITE
@@ -181,10 +181,10 @@ func _traffic() -> void:
 	add_child(mmi)
 
 
-# ---------------------------------------------------------------- Strecke
+# ---------------------------------------------------------------- Track
 
 func decorate_track() -> void:
-	# Zwei Neon-Schienen links und rechts unter der Strecke
+	# Two neon rails left and right below the track
 	for side: float in [-1.0, 1.0]:
 		var pts := PackedVector3Array()
 		var rr := PackedVector2Array()
@@ -238,7 +238,7 @@ func make_gate(radius: float, is_start: bool) -> Node3D:
 
 func make_treat() -> Node3D:
 	if _treat_proto == null:
-		# Energiefrucht: leuchtender Kristall mit Schein
+		# Energy fruit: luminous crystal with a glow
 		_treat_proto = Node3D.new()
 		var k := MeshKit.new()
 		k.smooth = false

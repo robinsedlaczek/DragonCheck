@@ -1,8 +1,8 @@
 class_name MenuList
 extends VBoxContainer
-## Menueliste, komplett mit Controller oder Tastatur bedienbar:
-## hoch/runter waehlt, links/rechts aendert einen Wert, A/Eingabe bestaetigt, B/Esc geht zurueck.
-## Jede Zeile ist eine Flaeche; die gewaehlte Zeile ist hervorgehoben, Werte stehen rechts.
+## Menu list, fully operable with controller or keyboard:
+## up/down selects, left/right changes a value, A/Enter confirms, B/Esc goes back.
+## Each row is a panel; the selected row is highlighted, values are on the right.
 
 signal chosen(id: String)
 signal changed(id: String, direction: int)
@@ -12,7 +12,7 @@ signal cancelled
 var font_size := 30
 var row_width := 540.0
 var index := 0
-## Solange > 0, werden Eingaben ignoriert (Schutz vor versehentlichem Bestaetigen).
+## While > 0, input is ignored (protection against confirming by accident).
 var lock_time := 0.0
 
 var _ids: Array[String] = []
@@ -155,11 +155,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		else:
 			chosen.emit(_ids[index])
 	elif event.is_action_pressed("ui_cancel") and not cancelled.get_connections().is_empty():
-		# Nur abfangen, wenn jemand auf "zurueck" hoert - sonst bleibt Esc fuer die Pause frei.
+		# Only intercept if someone listens for "back" - otherwise Esc stays free for the pause.
 		Sfx.play("click", -6.0, 0.8)
 		cancelled.emit()
 	else:
 		return
-	# Die Auswahl kann die Szene gewechselt haben; dann haengt das Menue nicht mehr im Baum.
+	# The selection may have changed the scene; then the menu is no longer in the tree.
 	if is_inside_tree():
 		get_viewport().set_input_as_handled()

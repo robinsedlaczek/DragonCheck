@@ -1,4 +1,4 @@
-// Gemeinsame Rauschfunktionen fuer alle prozeduralen Shader.
+// Shared noise functions for all procedural shaders.
 
 float hash12(vec2 p) {
 	vec3 p3 = fract(vec3(p.xyx) * 0.1031);
@@ -59,7 +59,7 @@ float fbm3(vec3 p) {
 	return s;
 }
 
-// Zellrauschen: x = Abstand zum naechsten Zellkern, y = Abstand zum zweitnaechsten, z = Zufallswert der Zelle.
+// Cell noise: x = distance to the nearest cell center, y = distance to the second nearest, z = random value of the cell.
 vec3 voronoi(vec2 p) {
 	vec2 n = floor(p);
 	vec2 f = fract(p);
@@ -84,7 +84,7 @@ vec3 voronoi(vec2 p) {
 	return vec3(sqrt(d1), sqrt(d2), id);
 }
 
-// Verbiegt die Normale anhand eines Hoehenwerts (Bump-Mapping ohne Tangenten).
+// Bends the normal based on a height value (bump mapping without tangents).
 vec3 bump_normal(vec3 n, vec3 pos, float height, float strength) {
 	vec3 dpdx = dFdx(pos);
 	vec3 dpdy = dFdy(pos);

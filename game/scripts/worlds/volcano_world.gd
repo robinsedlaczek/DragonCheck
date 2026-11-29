@@ -1,8 +1,8 @@
 extends WorldBase
-## Welt 5 - Vulkaninsel: eine Insel im Meer mit einem aktiven Vulkan. Die Strecke fuehrt um
-## den Berg herum und einmal quer durch den Krater ueber dem Lavasee.
+## World 5 - volcano island: an island in the sea with an active volcano. The track leads around
+## the mountain and once straight through the crater above the lava lake.
 
-## Alle waagerechten Masse sind mit S gestaucht (passend zur Strecke in tracks.gd).
+## All horizontal dimensions are compressed by S (matching the track in tracks.gd).
 const S := 0.8
 const CRATER := 120.0 * S
 const LAVA_Y := 224.0
@@ -14,7 +14,7 @@ var _lava: ShaderMaterial
 func build() -> void:
 	rng.seed = 808
 	wind_color = Color(1.0, 0.72, 0.5)
-	# Naechster Ring: Lavaglut
+	# Next ring: lava glow
 	highlight_a = Color(1.0, 0.9, 0.4)
 	highlight_b = Color(1.0, 0.25, 0.03)
 	highlight_style = 1
@@ -53,12 +53,12 @@ func height_at(x: float, z: float) -> float:
 	var n := _noise.get_noise_2d(x, z)
 	var h: float
 	if r < CRATER:
-		# Kraterkessel: flacher Boden, steile Innenwand
+		# Crater basin: flat floor, steep inner wall
 		h = lerpf(212.0, 300.0, smoothstep(CRATER * 0.55, CRATER, r))
 	else:
 		h = 300.0 * exp(-(r - CRATER) / (140.0 * S)) + 6.0
 	h += n * (3.0 + h * 0.07)
-	# Kueste: zum Meer hin abfallen
+	# Coast: slope down towards the sea
 	h -= smoothstep(520.0 * S, 760.0 * S, r) * 70.0
 	return h
 
@@ -73,9 +73,9 @@ func _lava_lake_and_rivers() -> void:
 	glow.omni_range = 380.0
 	glow.position = Vector3(0, LAVA_Y + 30.0, 0)
 	add_child(glow)
-	# Rauch- und Glutsaeule ueber dem Krater
+	# Column of smoke and embers above the crater
 	add_beam(Vector3(0, 900, 0), Vector3(0, LAVA_Y, 0), 34.0, Color(1.0, 0.4, 0.15), 0.35)
-	# Drei Lavastroeme den Hang hinab bis ins Meer
+	# Three lava flows down the slope into the sea
 	for start_angle: float in [3.5, 5.6, 1.4]:
 		var pts: Array[Vector3] = []
 		var a := start_angle
@@ -87,7 +87,7 @@ func _lava_lake_and_rivers() -> void:
 			pts.append(Vector3(x, maxf(height_at(x, z), 0.0) + 1.4, z))
 			r += 16.0
 		ribbon(pts, 15.0, _lava)
-		# Feuerschein entlang des Stroms
+		# Firelight along the flow
 		for i in range(4, pts.size(), 9):
 			var lamp := OmniLight3D.new()
 			lamp.light_color = Color(1.0, 0.4, 0.1)
@@ -135,7 +135,7 @@ func _plants() -> void:
 	scatter(round_tree_mesh(Color(0.05, 0.2, 0.06), Color(0.14, 0.34, 0.1)), trees)
 
 
-## Felsnadeln im Meer rund um die Insel.
+## Rock needles in the sea around the island.
 func _sea_stacks() -> void:
 	var k := MeshKit.new()
 	for i in 9:
@@ -152,7 +152,7 @@ func _sea_stacks() -> void:
 	k.attach(self, Mat.surface(4, Color(0.17, 0.15, 0.15), Color(0.08, 0.07, 0.08), 0.1))
 
 
-# ---------------------------------------------------------------- Strecke
+# ---------------------------------------------------------------- Track
 
 func decorate_track() -> void:
 	edge_lights(Color(1.0, 0.45, 0.12), 5.0, 27.0, 0.6, -3.0)
@@ -160,7 +160,7 @@ func decorate_track() -> void:
 
 func make_gate(radius: float, is_start: bool) -> Node3D:
 	if _gate_proto == null:
-		# Ring aus schwarzem Vulkanglas mit gluehenden Adern
+		# Ring of black volcanic glass with glowing veins
 		_gate_proto = ring_gate(radius, Mat.std(Color(0.05, 0.045, 0.05), 0.15, 0.4), Mat.glow(Color(1.0, 0.4, 0.08), 5.0, true), Vector2(1.5, 1.8), 14)
 	var gate: Node3D = _gate_proto.duplicate()
 	if is_start:
@@ -170,7 +170,7 @@ func make_gate(radius: float, is_start: bool) -> Node3D:
 
 func make_treat() -> Node3D:
 	if _treat_proto == null:
-		# Feuerfrucht: gluehende rote Schote mit gruenem Stiel
+		# Fire fruit: glowing red pod with a green stem
 		_treat_proto = Node3D.new()
 		var k := MeshKit.new()
 		var sm := MeshKit.smooth_path(

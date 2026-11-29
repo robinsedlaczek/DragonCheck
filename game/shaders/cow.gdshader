@@ -1,6 +1,6 @@
 shader_type spatial;
-// Kuhfell: zwei Farben in grossen Flecken. Die Flecken entstehen aus Rauschen im Raum,
-// jede Kuh bekommt ueber "seed" ein eigenes Muster.
+// Cow hide: two colors in large patches. The patches come from noise in space,
+// each cow gets its own pattern via "seed".
 
 #include "noise.gdshaderinc"
 
@@ -22,6 +22,6 @@ void fragment() {
 	vec3 col = mix(color_a, color_b, spot) * (0.9 + 0.2 * vnoise3(opos * 6.0));
 	ALBEDO = col;
 	ROUGHNESS = 0.85;
-	// leichtes Eigenleuchten, damit die Kuehe auch nachts zu erkennen sind
+	// slight self-glow so that the cows can be made out at night too
 	EMISSION = col * glow;
 }

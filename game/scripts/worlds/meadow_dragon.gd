@@ -1,12 +1,12 @@
 class_name MeadowDragon
 extends Node3D
-## Ein Drache auf der Drachenwiese, der sich selbststaendig beschaeftigt: fressen, trinken,
-## umherlaufen, fliegen, auf dem Stalldach landen, mit den Voegeln mitfliegen, im Teich
-## schwimmen und Fische jagen, Ball spielen, unter dem Baum schlafen, in den Stall gehen.
+## A dragon on the dragon meadow that keeps itself busy on its own: eating, drinking,
+## wandering around, flying, landing on the stable roof, flying along with the birds, swimming
+## in the pond and hunting fish, playing ball, sleeping under the tree, going into the stable.
 ##
-## Jede Beschaeftigung ist eine Folge einfacher Schritte (laufen, drehen, fressen ...).
-## Ist die Folge abgearbeitet, sucht sich der Drache per Zufall etwas Neues. Der Zufall wird
-## bei jedem Besuch der Wiese neu gestartet, daher laeuft es jedes Mal anders ab.
+## Every activity is a sequence of simple steps (walk, turn, eat ...).
+## Once the sequence is finished, the dragon randomly picks something new. The randomness is
+## restarted on every visit to the meadow, so things play out differently each time.
 
 enum Act { IDLE, WALK, TURN, EAT, SLEEP, FLY, FOLLOW, SWIM, BALL, STARTLE, FIGHT }
 
@@ -19,10 +19,10 @@ var visual: DragonVisual
 var world: MeadowWorld
 var index := 0
 var station: Station
-## Was der Drache gerade tut (fuer Anzeige und Tests).
+## What the dragon is currently doing (for display and tests).
 var activity := ""
 
-## Zaehler fuer Tests und Statistik.
+## Counters for tests and statistics.
 var fish_caught := 0
 var ball_kicks := 0
 
@@ -41,7 +41,7 @@ var _path := PackedVector3Array()
 var _path_at := PackedFloat32Array()
 var _path_pos := 0.0
 var _speed := 0.0
-## Standhoehe, wenn der Drache nicht auf dem Boden steht (Stalldach); NAN = Gelaende.
+## Standing height when the dragon is not standing on the ground (stable roof); NAN = terrain.
 var _floor := NAN
 var _zzz: Label3D
 var _t := 0.0
@@ -50,7 +50,7 @@ var _kicks_left := 0
 var _nudge := 0.0
 var _fish: MeadowFish
 var _monster: MeadowMonster
-## Zaehler: wie oft das Ungeheuer nach diesem Drachen geschnappt hat und wie oft er sich gewehrt hat.
+## Counters: how often the lake monster has snapped at this dragon and how often it fought back.
 var scares := 0
 var fights := 0
 
@@ -80,7 +80,7 @@ func setup(definition: DragonDefinition, meadow: MeadowWorld, dragon_index: int)
 	add_child(_zzz)
 
 
-## Beginnt an einem freien Platz mit einer zufaelligen ersten Beschaeftigung.
+## Starts at a free spot with a random first activity.
 func start_free(pos: Vector3) -> void:
 	position = Vector3(pos.x, world.ground_at(pos.x, pos.z), pos.z)
 	_yaw = _rng.randf() * TAU
@@ -93,14 +93,14 @@ func is_flying() -> bool:
 	return _act == Act.FLY or _act == Act.FOLLOW
 
 
-## Trinkt oder schwimmt der Drache gerade? Dann kann das Ungeheuer nach ihm schnappen.
+## Is the dragon currently drinking or swimming? Then the lake monster can snap at it.
 func is_at_lake() -> bool:
 	if _act == Act.SWIM:
 		return true
 	return _act == Act.EAT and station != null and station.kind == Station.Kind.DRINK
 
 
-## Das Ungeheuer taucht auf und schnappt: erschrocken zurueckspringen und - wenn fight - sich wehren.
+## The lake monster surfaces and snaps: jump back startled and - if fight - fight back.
 func monster_attack(monster: MeadowMonster, fight: bool) -> void:
 	_monster = monster
 	var swimming := _act == Act.SWIM
@@ -122,12 +122,12 @@ func monster_attack(monster: MeadowMonster, fight: bool) -> void:
 	_next()
 
 
-## Kann der Drache gerade zum Ballspielen eingeladen werden?
+## Can the dragon currently be invited to play ball?
 func is_free_for_play() -> bool:
 	return activity == "wander" and not is_flying()
 
 
-## Der andere Drache laedt zum Ballspielen ein: das Aktuelle abbrechen und mitspielen.
+## The other dragon invites it to play ball: abort the current activity and join in.
 func invite_to_ball() -> void:
 	_forced_plan = "ball"
 	_steps.clear()
@@ -188,9 +188,9 @@ func _process(delta: float) -> void:
 		rotation.y = _yaw
 
 
-# ---------------------------------------------------------------- Bewegung am Boden
+# ---------------------------------------------------------------- Movement on the ground
 
-## Am Boden: aufrecht ausrichten und der Bodenhoehe folgen.
+## On the ground: straighten up and follow the ground height.
 func _settle(dt: float) -> void:
 	rotation.x = lerpf(rotation.x, 0.0, minf(dt * 4.0, 1.0))
 	rotation.z = lerpf(rotation.z, 0.0, minf(dt * 4.0, 1.0))
@@ -198,7 +198,7 @@ func _settle(dt: float) -> void:
 	position.y = lerpf(position.y, ground, minf(dt * 5.0, 1.0))
 
 
-## Dreht auf der Stelle zur Richtung yaw. Gibt true zurueck, wenn sie erreicht ist.
+## Turns on the spot towards direction yaw. Returns true when it is reached.
 func _turn_to(yaw: float, dt: float) -> bool:
 	var err := wrapf(yaw - _yaw, -PI, PI)
 	_yaw += clampf(err, -1.5 * dt, 1.5 * dt)
@@ -210,7 +210,7 @@ func _turn_to(yaw: float, dt: float) -> bool:
 	return false
 
 
-## Laeuft zu einem Punkt. Gibt true zurueck, wenn er erreicht ist.
+## Walks to a point. Returns true when it is reached.
 func _move_to(dest: Vector3, dt: float, max_speed: float, arrive: float) -> bool:
 	_settle(dt)
 	var to := dest - position
@@ -218,7 +218,7 @@ func _move_to(dest: Vector3, dt: float, max_speed: float, arrive: float) -> bool
 	if to.length() < arrive:
 		visual.walk = 0.0
 		return true
-	# Dem anderen Drachen kurz den Vortritt lassen, statt durch ihn hindurchzulaufen.
+	# Briefly give way to the other dragon instead of walking through it.
 	var fwd := Vector3(-sin(_yaw), 0, -cos(_yaw))
 	for other in world.dragons:
 		if other == self or other.is_flying() or index < other.index:
@@ -232,7 +232,7 @@ func _move_to(dest: Vector3, dt: float, max_speed: float, arrive: float) -> bool
 	_wait = maxf(_wait - dt * 0.5, 0.0)
 	var err := wrapf(atan2(-to.x, -to.z) - _yaw, -PI, PI)
 	_yaw += clampf(err, -1.7 * dt, 1.7 * dt)
-	# In engen Wendungen langsamer werden.
+	# Slow down in tight turns.
 	var speed := max_speed * clampf(1.0 - absf(err) * 0.9, 0.2, 1.0)
 	fwd = Vector3(-sin(_yaw), 0, -cos(_yaw))
 	position += fwd * speed * dt
@@ -241,9 +241,9 @@ func _move_to(dest: Vector3, dt: float, max_speed: float, arrive: float) -> bool
 	return false
 
 
-# ---------------------------------------------------------------- Ungeheuer
+# ---------------------------------------------------------------- Lake monster
 
-## Dreht sich zum Ungeheuer hin und liefert den Weg dorthin (waagerecht).
+## Turns towards the lake monster and returns the way to it (horizontal).
 func _face_monster(dt: float, speed: float) -> Vector3:
 	var to := _monster.position - position
 	to.y = 0.0
@@ -252,7 +252,7 @@ func _face_monster(dt: float, speed: float) -> Vector3:
 	return to
 
 
-## Erschrocken zurueckspringen: ein Satz nach hinten, die Fluegel fahren hoch.
+## Jump back startled: one leap backwards, the wings go up.
 func _startle(dt: float) -> void:
 	_timer -= dt
 	var to := _face_monster(dt, 6.0)
@@ -270,8 +270,8 @@ func _startle(dt: float) -> void:
 		_next()
 
 
-## Sich wehren: drohen und zurueckschnappen, solange das Ungeheuer nicht ausholt; holt es
-## aus, zurueckweichen. Der Abstand bleibt immer groesser als die Reichweite des Ungeheuers.
+## Fight back: threaten and snap back as long as the lake monster is not winding up; when it
+## winds up, back away. The distance always stays greater than the lake monster's reach.
 func _fight(dt: float) -> void:
 	_timer -= dt
 	var to := _face_monster(dt, 5.0)
@@ -301,7 +301,7 @@ func _fight(dt: float) -> void:
 		visual.air = 0.16
 
 
-# ---------------------------------------------------------------- Fliegen
+# ---------------------------------------------------------------- Flying
 
 func _fly(dt: float) -> void:
 	var total := _path_at[_path_at.size() - 1]
@@ -327,7 +327,7 @@ func _fly(dt: float) -> void:
 	var err := wrapf(atan2(-tangent.x, -tangent.z) - _yaw, -PI, PI)
 	var turn := clampf(err, -2.2 * dt, 2.2 * dt)
 	_yaw += turn
-	# In die Kurve legen und der Steigung folgen; beim Landen wieder aufrichten.
+	# Bank into the turn and follow the slope; level out again when landing.
 	var level := clampf(remaining / 12.0, 0.0, 1.0) * clampf(_path_pos / 8.0, 0.0, 1.0)
 	var bank := clampf(turn / maxf(dt, 0.001) * 0.55, -0.6, 0.6) * level
 	rotation = Vector3(
@@ -336,7 +336,7 @@ func _fly(dt: float) -> void:
 			lerpf(rotation.z, bank, minf(dt * 3.0, 1.0)))
 
 
-## Frei hinter dem Vogelschwarm herfliegen.
+## Fly freely behind the flock of birds.
 func _follow(dt: float) -> void:
 	_timer -= dt
 	var target := world.birds.follow_point(index)
@@ -347,7 +347,7 @@ func _follow(dt: float) -> void:
 	var turn := clampf(err, -1.7 * dt, 1.7 * dt)
 	_yaw += turn
 	_pitch = lerpf(_pitch, asin(clampf(dir.y, -0.5, 0.6)), minf(dt * 2.0, 1.0))
-	# Aufschliessen, dann das Tempo des Schwarms halten
+	# Catch up, then keep the pace of the flock
 	_speed = move_toward(_speed, clampf(MeadowBirds.SPEED + (dist - 4.0) * 0.5, 8.0, 21.0), 8.0 * dt)
 	position += Vector3(-sin(_yaw) * cos(_pitch), sin(_pitch), -cos(_yaw) * cos(_pitch)) * _speed * dt
 	position.y = maxf(position.y, world.ground_at(position.x, position.z) + 0.2)
@@ -373,7 +373,7 @@ func _sample(d: float) -> Vector3:
 	return _path[lo].lerp(_path[hi], (d - _path_at[lo]) / maxf(span, 0.001))
 
 
-## Flugbahn: abheben (oder aus der Luft weiter), einen Bogen ueber die Wiese, am Ziel landen.
+## Flight path: take off (or continue from the air), an arc over the meadow, land at the destination.
 func _build_flight(dest: Vector3) -> void:
 	var start := position
 	var fwd := Vector3(-sin(_yaw), 0, -cos(_yaw))
@@ -417,13 +417,13 @@ func _build_flight(dest: Vector3) -> void:
 	visual.walk = 0.0
 
 
-# ---------------------------------------------------------------- Schwimmen und Ball
+# ---------------------------------------------------------------- Swimming and ball
 
-## Im Teich paddeln und Fischen nachsetzen.
+## Paddle in the pond and chase fish.
 func _swim(dt: float) -> void:
 	_timer -= dt
 	if visual.eat > 0.5:
-		# Zuschnappen
+		# Snap
 		_settle(dt)
 		_wait -= dt
 		if _wait <= 0.0:
@@ -436,7 +436,7 @@ func _swim(dt: float) -> void:
 		visual.eat = 0.0
 		_next()
 		return
-	# Der Kopf reicht etwa 4 m nach vorn: so weit vor dem Fisch anhalten.
+	# The head reaches about 4 m forward: stop that far in front of the fish.
 	var to := _fish.position - position
 	to.y = 0.0
 	if to.length() < 4.6 and absf(wrapf(atan2(-to.x, -to.z) - _yaw, -PI, PI)) < 0.5:
@@ -446,9 +446,9 @@ func _swim(dt: float) -> void:
 		_fish.catch_fish()
 		fish_caught += 1
 		if Game.opts.has("meadow-log"):
-			print("Wiese: ", visual.def.display_name, " schnappt einen Fisch")
+			print("Meadow: ", visual.def.display_name, " snaps a fish")
 		return
-	# Nicht ueber das Ufer hinaus schwimmen
+	# Do not swim beyond the shore
 	var goal := _fish.position
 	var from_centre := goal - MeadowWorld.POND
 	from_centre.y = 0.0
@@ -468,11 +468,11 @@ func _play_ball(dt: float) -> void:
 	var to_ball := ball.position - position
 	to_ball.y = 0.0
 	if not ball.is_turn_of(self) or not ball.is_resting():
-		# Warten und dem Ball nachschauen
+		# Wait and watch the ball
 		_settle(dt)
 		_turn_to(atan2(-to_ball.x, -to_ball.z), dt)
 		return
-	# Ziel des Stupsers: der Mitspieler, sonst irgendwohin auf die Wiese
+	# Target of the nudge: the other player, otherwise somewhere on the meadow
 	var aim := MeadowBall.CENTRE + Vector3(sin(_t * 0.7) * 20.0, 0, cos(_t * 0.5) * 20.0)
 	for other in ball.players:
 		if other != self:
@@ -480,7 +480,7 @@ func _play_ball(dt: float) -> void:
 	var dir := aim - ball.position
 	dir.y = 0.0
 	dir = dir.normalized()
-	# Hinter den Ball laufen (aus Sicht des Ziels), dann mit der Schnauze anstupsen.
+	# Walk behind the ball (as seen from the target), then nudge it with the snout.
 	var spot := ball.position - dir * 4.4
 	if _move_to(spot, dt, WALK_SPEED, 1.4):
 		if _turn_to(atan2(-dir.x, -dir.z), dt):
@@ -489,10 +489,10 @@ func _play_ball(dt: float) -> void:
 			ball_kicks += 1
 			_nudge = 0.7
 			if Game.opts.has("meadow-log"):
-				print("Wiese: ", visual.def.display_name, " stupst den Ball")
+				print("Meadow: ", visual.def.display_name, " nudges the ball")
 
 
-# ---------------------------------------------------------------- Schritte und Plaene
+# ---------------------------------------------------------------- Steps and plans
 
 func _next() -> void:
 	if _steps.is_empty():
@@ -534,12 +534,12 @@ func _release() -> void:
 	world.ball.players.erase(self)
 
 
-## Sucht per Zufall die naechste Beschaeftigung. Belegte Stationen und die letzte
-## Beschaeftigung werden uebersprungen, damit Abwechslung entsteht.
+## Randomly picks the next activity. Occupied stations and the last
+## activity are skipped so that there is variety.
 func _plan() -> void:
 	_release()
 	var forced: String = _forced_plan
-	# Testhilfe: --meadow-plan=<Beschaeftigung> gilt fuer den ersten Drachen.
+	# Test helper: --meadow-plan=<activity> applies to the first dragon.
 	if index == 0 and forced == "" and _last_plan != Game.opts.get("meadow-plan", ""):
 		forced = Game.opts.get("meadow-plan", "")
 	_forced_plan = ""
@@ -570,7 +570,7 @@ func _plan() -> void:
 	_last_plan = choice
 	activity = choice
 	if Game.opts.has("meadow-log"):
-		print("Wiese: ", visual.def.display_name, " -> ", choice)
+		print("Meadow: ", visual.def.display_name, " -> ", choice)
 	_steps.clear()
 	match choice:
 		"eat", "drink":
@@ -579,13 +579,13 @@ func _plan() -> void:
 			_steps.append({"act": Act.EAT, "time": _rng.randf_range(5.0, 11.0)})
 			_steps.append({"act": Act.IDLE, "time": _rng.randf_range(1.0, 3.0)})
 		"sleep":
-			# Unter dem Baum im Heunest
+			# Under the tree in the hay nest
 			_walk_to(station.stand_point)
 			_face(station.stand_point, station.look_point)
 			_steps.append({"act": Act.SLEEP, "time": _rng.randf_range(12.0, 24.0)})
 			_steps.append({"act": Act.IDLE, "time": 3.0})
 		"stable":
-			# Durch das Tor hinein, umdrehen, im Heu ausruhen, wieder heraus
+			# In through the gate, turn around, rest in the hay, back out again
 			_walk_to(world.stable_door())
 			_steps.append({"act": Act.WALK, "pos": station.stand_point})
 			_face(station.stand_point, world.stable_door())
@@ -595,7 +595,7 @@ func _plan() -> void:
 				_steps.append({"act": Act.IDLE, "time": 3.0})
 			_steps.append({"act": Act.WALK, "pos": world.stable_door()})
 		"roof":
-			# Auf den First des Stalldachs fliegen, Ausschau halten, wieder herunter
+			# Fly onto the ridge of the stable roof, keep a lookout, come back down
 			var perch := world.roof_point(_rng.randf_range(-9.0, 9.0))
 			_steps.append({"act": Act.IDLE, "time": 1.0})
 			_steps.append({"act": Act.FLY, "pos": perch, "floor": perch.y})
@@ -604,20 +604,20 @@ func _plan() -> void:
 			_steps.append({"act": Act.FLY, "pos": world.random_spot(_rng)})
 			_steps.append({"act": Act.IDLE, "time": 2.0})
 		"birds":
-			# Abheben und ein Stueck mit dem Vogelschwarm mitfliegen
+			# Take off and fly along with the flock of birds for a while
 			_steps.append({"act": Act.IDLE, "time": 1.0})
 			_steps.append({"act": Act.FOLLOW, "time": _rng.randf_range(14.0, 24.0)})
 			_steps.append({"act": Act.FLY, "pos": world.random_spot(_rng)})
 			_steps.append({"act": Act.IDLE, "time": 2.5})
 		"swim":
-			# In den Teich laufen, paddeln, Fische jagen, wieder ans Ufer
+			# Walk into the pond, paddle, hunt fish, back to the shore
 			_walk_to(station.stand_point)
 			_steps.append({"act": Act.WALK, "pos": MeadowWorld.POND + (station.stand_point - MeadowWorld.POND).limit_length(world.pond_radius() - 6.0)})
 			_steps.append({"act": Act.SWIM, "time": _rng.randf_range(16.0, 26.0)})
 			_steps.append({"act": Act.WALK, "pos": station.stand_point})
 			_steps.append({"act": Act.IDLE, "time": 2.0})
 		"ball":
-			# Den anderen Drachen einladen, wenn er gerade nichts Besonderes tut
+			# Invite the other dragon if it is not doing anything special right now
 			world.ball.players.append(self)
 			for other in world.dragons:
 				if other != self and other.is_free_for_play() and world.ball.players.size() < 2:

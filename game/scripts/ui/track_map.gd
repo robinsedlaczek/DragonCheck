@@ -1,12 +1,12 @@
 class_name TrackMap
 extends Control
-## Schematische Karte einer Strecke von oben: Verlauf, Startlinie und Markierungen fuer die
-## Drachen. Wird im Rennen (kleine Karte je Spieler), im Menue und im Gluecksrad benutzt.
+## Schematic map of a track from above: course, start line and markers for the
+## dragons. Used in the race (small map per player), in the menu and in the wheel of fortune.
 
 var line_color := Color(1, 1, 1, 0.9)
 var line_width := 4.0
 var padding := 12.0
-## Markierungen: {"pos": Vector2 (Welt x/z), "color": Color, "radius": float, "ring": bool}
+## Markers: {"pos": Vector2 (world x/z), "color": Color, "radius": float, "ring": bool}
 var markers: Array[Dictionary] = []
 
 var _outline := PackedVector2Array()
@@ -18,7 +18,7 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
-## Verlauf in Weltkoordinaten (x, z), geschlossen.
+## Course in world coordinates (x, z), closed.
 func set_outline(points: PackedVector2Array) -> void:
 	_outline = points
 	if points.is_empty():
@@ -40,7 +40,7 @@ func _to_map(p: Vector2) -> Vector2:
 	var span := _max - _min
 	var area := size - Vector2(padding, padding) * 2.0
 	var scale_factor := minf(area.x / maxf(span.x, 1.0), area.y / maxf(span.y, 1.0))
-	# Norden (-z) liegt oben, Osten (+x) rechts.
+	# North (-z) is up, east (+x) is to the right.
 	return size * 0.5 + (p - (_min + _max) * 0.5) * scale_factor
 
 
@@ -53,7 +53,7 @@ func _draw() -> void:
 	pts.append(pts[0])
 	draw_polyline(pts, Color(0, 0, 0, 0.55), line_width + 4.0, true)
 	draw_polyline(pts, line_color, line_width, true)
-	# Start/Ziel: kurzer Querstrich
+	# Start/finish: short cross line
 	var dir := (pts[1] - pts[0]).normalized()
 	var across := Vector2(-dir.y, dir.x) * (line_width * 2.2)
 	draw_line(pts[0] - across, pts[0] + across, Color.WHITE, 3.0, true)

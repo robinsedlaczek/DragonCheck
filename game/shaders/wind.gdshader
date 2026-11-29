@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled;
-// Gegenwind: durchscheinender Schlauch mit Streifen, die gegen die Flugrichtung laufen.
-// UV.x = Umfang (0..1), UV.y = Laenge in Metern.
+// Headwind: translucent tube with streaks that run against the flight direction.
+// UV.x = circumference (0..1), UV.y = length in meters.
 
 #include "noise.gdshaderinc"
 
@@ -14,7 +14,7 @@ uniform float direction = 1.0;
 void fragment() {
 	float a = UV.x * 6.28318;
 	float v = UV.y * 0.05 + TIME * speed * direction;
-	// nahtlos um den Umfang: Rauschen auf einem Zylinder
+	// seamless around the circumference: noise on a cylinder
 	vec3 p = vec3(cos(a) * 3.0, sin(a) * 3.0, v);
 	float streak = smoothstep(0.5, 0.82, vnoise3(vec3(p.xy * 2.6, v * 0.55)));
 	float gust = vnoise3(vec3(p.xy * 0.8, v * 0.3 + 4.0));

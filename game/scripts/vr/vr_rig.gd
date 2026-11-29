@@ -1,11 +1,11 @@
 class_name VrRig
 extends Node3D
-## VR-Modus (OpenXR, z. B. Meta Quest 3): Der Spieler sitzt auf dem Ruecken des Drachen.
-## Menues und Anzeigen liegen auf einer Tafel in der 3D-Welt, weil ein flaches Bild im
-## Headset nicht sichtbar ist.
+## VR mode (OpenXR, e.g. Meta Quest 3): the player sits on the back of the dragon.
+## Menus and HUDs lie on a panel in the 3D world, because a flat image is not
+## visible in the headset.
 ##
-## Start auf Windows:  godot --path game --xr-mode on   (Quest ueber Link / Air Link)
-## Auf der Quest selbst ist OpenXR im Android-Export eingeschaltet.
+## Start on Windows:  godot --path game --xr-mode on   (Quest via Link / Air Link)
+## On the Quest itself OpenXR is enabled in the Android export.
 
 static var instance: VrRig
 
@@ -23,13 +23,13 @@ var _accept := false
 var _menu := false
 
 
-## Schaltet VR ein, wenn ein Headset bereitsteht. Gibt true zurueck, wenn VR aktiv ist.
+## Turns VR on if a headset is ready. Returns true if VR is active.
 static func try_start(host: Node) -> bool:
 	var xr := XRServer.find_interface("OpenXR")
 	if xr == null:
 		return false
 	if not xr.is_initialized():
-		# Ohne --xr-mode on (bzw. Android-Export) bleibt das Spiel im normalen Bildschirmmodus.
+		# Without --xr-mode on (or the Android export) the game stays in normal screen mode.
 		if not Game.opts.has("vr") or not xr.initialize():
 			return false
 	var viewport := host.get_viewport()
@@ -37,12 +37,12 @@ static func try_start(host: Node) -> bool:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	instance = VrRig.new()
 	host.add_child(instance)
-	print("VR aktiv: ", xr.get_name())
+	print("VR active: ", xr.get_name())
 	return true
 
 
 func _ready() -> void:
-	# Nach allen anderen Knoten laufen, damit die Kamera dem Drachen ohne Verzoegerung folgt.
+	# Run after all other nodes so that the camera follows the dragon without delay.
 	process_priority = 20
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	origin = XROrigin3D.new()
@@ -57,7 +57,7 @@ func _ready() -> void:
 	right.tracker = &"right_hand"
 	origin.add_child(right)
 
-	# Bedienoberflaeche in ein eigenes Bild rendern und als Tafel anzeigen.
+	# Render the user interface into its own image and show it as a panel.
 	_ui_view = SubViewport.new()
 	_ui_view.size = Vector2i(1920, 1080)
 	_ui_view.transparent_bg = true
@@ -80,7 +80,7 @@ func _ready() -> void:
 	_panel.position = Vector3(0, 1.4, -3.0)
 
 
-## Behaelter fuer Menues/Anzeigen einer Szene. Wird mit der Szene wieder entfernt.
+## Container for the menus/HUDs of a scene. Is removed again together with the scene.
 func ui_container(owner_node: Node) -> Node:
 	var c := Control.new()
 	c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -90,7 +90,7 @@ func ui_container(owner_node: Node) -> Node:
 	return c
 
 
-## Fester Standpunkt (Drachenwiese, Menue).
+## Fixed standpoint (dragon meadow, menu).
 func stand_at(pos: Vector3, yaw: float) -> void:
 	_racer = null
 	origin.global_transform = Transform3D(Basis(Vector3.UP, yaw), pos)
@@ -98,26 +98,26 @@ func stand_at(pos: Vector3, yaw: float) -> void:
 	_panel.scale = Vector3.ONE
 
 
-## Auf dem Ruecken eines Drachen mitfliegen.
+## Fly along on the back of a dragon.
 func ride(racer: Racer) -> void:
 	_racer = racer
 	_yaw = racer.yaw
-	# Die Anzeige liegt im Flug weiter vorn und ist groesser, damit sie am Rand des Blickfelds bleibt.
+	# In flight the HUD lies further ahead and is larger, so that it stays at the edge of the field of view.
 	_panel.position = Vector3(0, 1.5, -4.5)
 	_panel.scale = Vector3.ONE * 1.7
 	XRServer.center_on_hmd(XRServer.RESET_BUT_KEEP_TILT, true)
 
 
 func _input(event: InputEvent) -> void:
-	# Eingaben an die Bedienoberflaeche auf der Tafel weiterreichen.
+	# Pass inputs on to the user interface on the panel.
 	_ui_view.push_input(event.duplicate())
 
 
 func _process(_delta: float) -> void:
 	_read_controllers()
 	if _racer != null and is_instance_valid(_racer):
-		# Der Sitz folgt Position und Flugrichtung, aber nicht dem Nicken und Rollen des
-		# Drachen - das haelt den Horizont ruhig und beugt Uebelkeit vor.
+		# The seat follows position and flight direction, but not the pitching and rolling of the
+		# dragon - this keeps the horizon steady and prevents nausea.
 		_yaw = lerp_angle(_yaw, _racer.yaw, 0.2)
 		var b := Basis(Vector3.UP, _yaw)
 		origin.global_transform = Transform3D(b, _racer.global_position + b * Vector3(0.0, 0.35, 0.1))
@@ -132,7 +132,7 @@ func _read_controllers() -> void:
 			"throttle": maxf(right.get_float("trigger"), 1.0 if right.is_button_pressed("ax_button") else 0.0),
 			"brake": maxf(left.get_float("trigger"), 1.0 if right.is_button_pressed("by_button") else 0.0),
 		}
-	# Stick und Tasten der VR-Controller bedienen auch die Menues.
+	# Stick and buttons of the VR controllers also operate the menus.
 	var nav := Vector2i(int(signf(stick.x)) if absf(stick.x) > 0.6 else 0, int(signf(stick.y)) if absf(stick.y) > 0.6 else 0)
 	if nav != _nav:
 		_nav = nav

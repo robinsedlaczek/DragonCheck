@@ -4,11 +4,11 @@ game/android/
 *.translation
 *.tmp
 
-# Builds und Testausgaben
+# Builds and test output
 build/
 game/_shots/
 
-# Betriebssystem / Editor
+# Operating system / editor
 Thumbs.db
 .DS_Store
 .vscode/

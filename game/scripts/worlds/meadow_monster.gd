@@ -1,40 +1,40 @@
 class_name MeadowMonster
 extends Node3D
-## Das Ungeheuer im See der Drachenwiese: eine Seeschlange mit langem Hals. Meist ist es
-## abgetaucht. Ab und zu lugt es hervor oder taucht auf und schaut sich um. Trinkt oder
-## schwimmt ein Drache, schnappt es manchmal nach ihm - immer daneben. Wehrt sich der Drache,
-## drohen und schnappen beide ein paar Mal, ohne sich zu treffen. Dann taucht es wieder ab.
+## The lake monster in the lake of the dragon meadow: a sea serpent with a long neck. Mostly it is
+## submerged. Now and then it peeks out, or surfaces and looks around. When a dragon drinks or
+## swims, it sometimes snaps at it - always missing. If the dragon fights back,
+## both threaten and snap a few times without hitting each other. Then it dives again.
 
 enum State { HIDDEN, LURK, RISE, LOOK, SNAP, FIGHT, SINK }
 
-## Anzahl und Laenge der Halsglieder
+## Number and length of the neck segments
 const JOINTS := 8
 const SEG := 0.85
-## Halshaltung (Winkel je Gelenk in Grad): aufgerichtet in S-Form bzw. nach vorn gestreckt
+## Neck pose (angle per joint in degrees): raised in an S shape or stretched forward
 const POSE_UP := [55.0, 20.0, 8.0, 0.0, -12.0, -22.0, -26.0, -20.0]
 const POSE_LUNGE := [30.0, -8.0, -8.0, -6.0, -6.0, -6.0, -6.0, -4.0]
 const POSE_BACK := [78.0, 16.0, 6.0, -4.0, -18.0, -28.0, -30.0, -22.0]
-## So weit bleibt das Maul beim Zuschnappen vom Drachen entfernt (gemessen bis zu dessen Standort).
+## The mouth stays this far away from the dragon when snapping (measured to the dragon's position).
 const KEEP_AWAY := 4.6
-## So tief liegt das Ungeheuer abgetaucht unter dem Wasserspiegel.
+## The lake monster lies this deep below the water level when submerged.
 const DEPTH := 7.5
 
 var world: MeadowWorld
 var state: State = State.HIDDEN
 var target: MeadowDragon
-## 0 = abgetaucht, 1 = Hals ragt aus dem Wasser
+## 0 = submerged, 1 = neck rises out of the water
 var rise := 0.0
-## -1 = Hals zurueckgebogen (ausholen), 0 = aufgerichtet, 1 = gestreckt (zuschnappen)
+## -1 = neck bent back (winding up), 0 = raised, 1 = stretched (snapping)
 var lunge := 0.0
-## true, solange das Ungeheuer ausholt oder zuschnappt: der Drache weicht dann zurueck.
+## true while the lake monster is winding up or snapping: the dragon then backs away.
 var threat := false
-## Reichweite des gestreckten Halses vom Standort bis zur Maulspitze (waagerecht).
+## Reach of the stretched neck from its position to the tip of the mouth (horizontal).
 var reach := 8.0
-## Zaehler fuer Tests und Protokoll
+## Counters for tests and log
 var surfaced := 0
 var snaps := 0
 var fights := 0
-## Kleinster Abstand zwischen Maulspitze und dem Drachen (Kopf oder Rumpf), der je vorkam.
+## Smallest distance between the tip of the mouth and the dragon (head or body) that ever occurred.
 var closest_miss := 1e9
 
 var _rng := RandomNumberGenerator.new()
@@ -69,7 +69,7 @@ func setup(meadow: MeadowWorld, seed_value: int) -> void:
 		_rng.seed = int(Game.opts["meadow-seed"]) * 7 + 3
 	else:
 		_rng.seed = seed_value
-	# Testhilfe: --monster=snap (nur schnappen) oder --monster=fight (schnappen und kaempfen)
+	# Test helper: --monster=snap (snap only) or --monster=fight (snap and fight)
 	_forced = Game.opts.get("monster", "")
 	_build()
 	position = MeadowWorld.POND + Vector3(3.0, MeadowWorld.WATER_Y, -2.0)
@@ -84,7 +84,7 @@ func is_out() -> bool:
 	return rise > 0.2
 
 
-## Weltposition der Maulspitze.
+## World position of the tip of the mouth.
 func mouth_position() -> Vector3:
 	return _mouth.global_position
 
@@ -93,7 +93,7 @@ func step_for_test(dt: float) -> void:
 	_process(dt)
 
 
-# ---------------------------------------------------------------- Ablauf
+# ---------------------------------------------------------------- Sequence
 
 func _process(delta: float) -> void:
 	var dt := minf(delta, 0.1)
@@ -104,14 +104,14 @@ func _process(delta: float) -> void:
 		State.HIDDEN:
 			_want_rise = 0.0
 			_swim_around(dt)
-			# (Im Testmodus --monster=... taucht es nicht von selbst auf, sondern wartet auf einen Drachen.)
+			# (In test mode --monster=... it does not surface on its own but waits for a dragon.)
 			if not _try_attack() and _timer <= 0.0 and _forced == "":
 				if _rng.randf() < 0.55:
 					_set_state(State.LURK, _rng.randf_range(5.0, 10.0))
 				else:
 					_surface()
 		State.LURK:
-			# Nur Augen und Stirn schauen aus dem Wasser.
+			# Only eyes and forehead peek out of the water.
 			_want_rise = 0.42
 			_rise_speed = 0.25
 			_want_yaw += sin(_t * 0.4) * 0.3 * dt
@@ -125,7 +125,7 @@ func _process(delta: float) -> void:
 			if rise > 0.97:
 				_set_state(State.LOOK, _rng.randf_range(5.0, 10.0))
 		State.LOOK:
-			# Umschauen; ab und zu das Maul aufreissen
+			# Look around; now and then open the mouth wide
 			_want_yaw += sin(_t * 0.35) * 0.5 * dt
 			_want_jaw = 0.5 if fmod(_t, 5.0) < 0.9 else 0.05
 			if _timer <= 0.0:
@@ -165,10 +165,10 @@ func _surface() -> void:
 	_splash()
 	_set_state(State.RISE, 0.0)
 	if Game.opts.has("meadow-log"):
-		print("Wiese: Ungeheuer taucht auf")
+		print("Meadow: lake monster surfaces")
 
 
-## Unter Wasser langsam zu wechselnden Stellen im See ziehen.
+## Under water, slowly drift to changing places in the lake.
 func _swim_around(dt: float) -> void:
 	if position.distance_to(_drift) < 1.0:
 		var a := _rng.randf() * TAU
@@ -181,13 +181,13 @@ func _swim_around(dt: float) -> void:
 		_want_yaw = atan2(-to.x, -to.z)
 
 
-## Beginnt einen Angriff, wenn ein Drache trinkt oder schwimmt und die Wartezeit um ist.
+## Starts an attack when a dragon is drinking or swimming and the waiting time is over.
 func _try_attack() -> bool:
 	if _attack_wait > 0.0:
 		return false
 	for d in world.dragons:
 		if d.is_at_lake():
-			# Nur manchmal: oft laesst es den Drachen in Ruhe trinken und schwimmen.
+			# Only sometimes: often it lets the dragon drink and swim in peace.
 			if _forced == "" and _rng.randf() > 0.4:
 				_attack_wait = _rng.randf_range(25.0, 50.0)
 				return false
@@ -204,7 +204,7 @@ func _try_attack() -> bool:
 	return false
 
 
-## Stellt sich (unter Wasser) so auf, dass der gestreckte Hals KEEP_AWAY vor dem Drachen endet.
+## Positions itself (under water) so that the stretched neck ends KEEP_AWAY in front of the dragon.
 func _take_position() -> void:
 	var dragon := Vector3(target.position.x, 0.0, target.position.z)
 	var centre := Vector3(MeadowWorld.POND.x, 0.0, MeadowWorld.POND.z)
@@ -227,12 +227,12 @@ func _face_target(instantly: bool = false) -> void:
 		_yaw = _want_yaw
 
 
-## Auftauchen und zuschnappen - daneben.
+## Surface and snap - missing.
 func _snap(dt: float) -> void:
 	_face_target()
 	match _phase:
 		0:
-			# Luftblasen: gleich geht es los
+			# Air bubbles: it is about to start
 			if _timer <= 0.0:
 				_phase = 1
 				_timer = 0.9
@@ -246,7 +246,7 @@ func _snap(dt: float) -> void:
 				Sfx.play("wind_hit", -4.0, 0.6)
 				target.monster_attack(self, _will_fight)
 				if Game.opts.has("meadow-log"):
-					print("Wiese: Ungeheuer schnappt nach ", target.visual.def.display_name)
+					print("Meadow: lake monster snaps at ", target.visual.def.display_name)
 		1:
 			if _timer <= 0.0:
 				_phase = 2
@@ -263,7 +263,7 @@ func _snap(dt: float) -> void:
 				_want_lunge = 0.0
 				threat = false
 				if Game.opts.has("meadow-log"):
-					print("Wiese: daneben! (Abstand %.1f m)" % closest_miss)
+					print("Meadow: missed! (distance %.1f m)" % closest_miss)
 		3:
 			if _timer <= 0.0:
 				if _will_fight:
@@ -271,24 +271,24 @@ func _snap(dt: float) -> void:
 					_rounds = _rng.randi_range(2, 4)
 					_set_state(State.FIGHT, 1.6)
 					if Game.opts.has("meadow-log"):
-						print("Wiese: ", target.visual.def.display_name, " wehrt sich - Kampf!")
+						print("Meadow: ", target.visual.def.display_name, " fights back - fight!")
 				else:
 					_set_state(State.LOOK, 2.0)
 
 
-## Kampf: das Ungeheuer holt aus und schnappt, der Drache weicht aus und schnappt zurueck.
+## Fight: the lake monster winds up and snaps, the dragon dodges and snaps back.
 func _fight(dt: float) -> void:
 	_face_target()
 	match _phase:
 		0:
-			# Der Drache ist dran: das Ungeheuer weicht fauchend zurueck.
+			# It is the dragon's turn: the lake monster backs away hissing.
 			_want_lunge = -0.7
 			_want_jaw = 0.45 + 0.25 * sin(_t * 9.0)
 			threat = false
 			if _timer <= 0.0:
 				if _rounds <= 0:
 					if Game.opts.has("meadow-log"):
-						print("Wiese: Ungeheuer gibt auf und taucht ab")
+						print("Meadow: lake monster gives up and dives")
 					_set_state(State.SINK, 3.0)
 					return
 				_rounds -= 1
@@ -320,7 +320,7 @@ func _measure_miss() -> void:
 	closest_miss = minf(closest_miss, d)
 
 
-# ---------------------------------------------------------------- Haltung
+# ---------------------------------------------------------------- Pose
 
 func _apply_pose() -> void:
 	var r := smoothstep(0.0, 1.0, rise)
@@ -330,13 +330,13 @@ func _apply_pose() -> void:
 	for i in JOINTS:
 		var up: float = POSE_UP[i]
 		var a := lerpf(up, POSE_LUNGE[i], l) if l >= 0.0 else lerpf(up, POSE_BACK[i], -l)
-		# Leichtes Schlaengeln, im Angriff ruhiger
+		# Slight undulation, calmer during the attack
 		var sway := (1.0 - absf(l)) * sin(_t * 1.1 + i * 0.7)
 		_joints[i].rotation = Vector3(deg_to_rad(a + sway * 3.0), deg_to_rad(sway * 4.0), 0.0)
 	_jaw.rotation.x = -_jaw_open * 0.75
 
 
-## Reichweite des gestreckten Halses: einmal ausmessen.
+## Reach of the stretched neck: measured once.
 func _measure_reach() -> float:
 	var keep_l := lunge
 	var keep_r := rise
@@ -349,7 +349,7 @@ func _measure_reach() -> float:
 	return Vector2(local.x, local.z).length()
 
 
-# ---------------------------------------------------------------- Modell
+# ---------------------------------------------------------------- Model
 
 func _build() -> void:
 	var skin := Mat.shader("dragon_skin", {
@@ -362,7 +362,7 @@ func _build() -> void:
 	})
 	_body = Node3D.new()
 	add_child(_body)
-	# Rumpf mit zwei Hoeckern und spitz zulaufendem Schwanz (liegt knapp unter der Wasserlinie)
+	# Body with two humps and a tapering tail (lies just below the waterline)
 	var k := MeshKit.new()
 	k.color = Color(0, 1, 0)
 	var p := PackedVector3Array()
@@ -374,14 +374,14 @@ func _build() -> void:
 	var sm := MeshKit.smooth_path(p, r, 5)
 	k.loft(sm[0], sm[1], 16)
 	k.attach(_body, skin)
-	# Rueckenkamm
+	# Dorsal crest
 	var fins := MeshKit.new()
 	for z: float in [5.4, 4.6, 3.9, 3.0, 2.2, 1.5, 0.7, 0.0]:
 		var top := _top_of(sm, z)
 		fins.spike(Vector3(0, top - 0.1, z), Vector3(0, top + 0.35, z + 0.15), Vector3(0, top + 0.55, z + 0.5), Vector2(0.06, 0.3), 6, Vector3.BACK)
 	fins.attach(_body, fin_mat)
 
-	# Hals aus Gelenken; jedes Glied zeigt entlang -z
+	# Neck made of joints; each segment points along -z
 	var parent: Node3D = _body
 	var at := Vector3(0, -0.2, -1.2)
 	for i in JOINTS:
@@ -403,7 +403,7 @@ func _build() -> void:
 		parent = joint
 		at = Vector3(0, 0, -SEG)
 
-	# Kopf
+	# Head
 	_head = Node3D.new()
 	_head.position = Vector3(0, 0, -SEG)
 	parent.add_child(_head)
@@ -447,7 +447,7 @@ func _build() -> void:
 			teeth.spike(Vector3(x, -0.17, z), Vector3(x, -0.17 - tooth * 0.5, z), Vector3(x * 0.96, -0.17 - tooth, z + 0.02), Vector2(0.03, 0.03), 5, Vector3.BACK)
 			if i < 6:
 				jaw_teeth.spike(Vector3(x * 0.85, 0.0, z + 0.08), Vector3(x * 0.85, 0.06, z + 0.08), Vector3(x * 0.85, 0.12, z + 0.07), Vector2(0.025, 0.025), 5, Vector3.BACK)
-		# Flossenohren und kleine Hoerner
+		# Fin ears and small horns
 		horns.spike(Vector3(0.3 * s, 0.2, 0.0), Vector3(0.6 * s, 0.35, 0.25), Vector3(0.85 * s, 0.3, 0.7), Vector2(0.05, 0.22), 6)
 		horns.spike(Vector3(0.16 * s, 0.33, -0.15), Vector3(0.22 * s, 0.6, 0.05), Vector3(0.24 * s, 0.78, 0.35), Vector2(0.06, 0.06), 6)
 	var eye_mat := Mat.glow(Color(1.0, 0.85, 0.1), 2.2)
@@ -461,7 +461,7 @@ func _build() -> void:
 	_mouth.position = Vector3(0, -0.12, -1.8)
 	_head.add_child(_mouth)
 
-	# Wellenringe auf dem Wasser
+	# Ripple rings on the water
 	var ring := MeshKit.new()
 	ring.torus(Vector3.ZERO, Basis.IDENTITY, 1.0, Vector2(0.09, 0.02), 32, 4)
 	var ring_mesh := ring.commit()

@@ -1,20 +1,20 @@
 class_name WorldBase
 extends Node3D
-## Gemeinsame Basis aller Welten: Gelaendehoehe, Hindernisse, Bauteile fuer die Strecke.
-## Eine neue Welt erbt hiervon und ueberschreibt build(), height_at(), make_gate(), make_treat().
+## Common base of all worlds: terrain height, obstacles, building blocks for the track.
+## A new world inherits from this and overrides build(), height_at(), make_gate(), make_treat().
 
 const CELL := 120.0
 
 var path: TrackPath
 var def: TrackDefinition
-## Mindestabstand der Drachen zum Boden und groesste Flughoehe.
+## Minimum distance of the dragons to the ground and maximum flight altitude.
 var floor_margin := 7.0
 var ceiling := 520.0
-## Farbe des Gegenwinds in dieser Welt.
+## Color of the headwind in this world.
 var wind_color := Color(0.85, 0.93, 1.0)
 var rng := RandomNumberGenerator.new()
-## Hervorhebung des naechsten Rings, passend zur Welt: zwei Farben und ein Stil
-## (0 Pulsieren, 1 Flammen, 2 Regenbogen, 3 Funkeln, 4 Lauflicht).
+## Highlight of the next ring, matching the world: two colors and a style
+## (0 pulse, 1 flames, 2 rainbow, 3 sparkle, 4 running light).
 var highlight_a := Color(1.0, 0.85, 0.3)
 var highlight_b := Color(1.0, 0.45, 0.1)
 var highlight_style := 0
@@ -29,7 +29,7 @@ func build() -> void:
 
 
 func _exit_tree() -> void:
-	# Vorlagen haengen nicht im Szenenbaum und muessen von Hand freigegeben werden.
+	# Prototypes are not in the scene tree and must be freed by hand.
 	if _gate_proto != null:
 		_gate_proto.free()
 	if _treat_proto != null:
@@ -40,7 +40,7 @@ func height_at(_x: float, _z: float) -> float:
 	return 0.0
 
 
-## Tor mit Ring in der lokalen XY-Ebene (Durchflug entlang -Z).
+## Gate with its ring in the local XY plane (flown through along -Z).
 func make_gate(_radius: float, _is_start: bool) -> Node3D:
 	return Node3D.new()
 
@@ -49,9 +49,9 @@ func make_treat() -> Node3D:
 	return Node3D.new()
 
 
-## Leuchtring, der den naechsten Ring eines Spielers hervorhebt: ein Lichtschlauch um den
-## Rahmen und ein zarter Schleier im Ring, dessen Wellen zur Mitte laufen. Liegt wie das
-## Tor in der lokalen XY-Ebene.
+## Glowing ring that highlights a player's next ring: a tube of light around the
+## frame and a faint veil inside the ring whose waves run towards the center. Lies, like the
+## gate, in the local XY plane.
 func make_highlight(radius: float) -> Node3D:
 	var basis_xy := Basis(Vector3.RIGHT, Vector3.BACK, Vector3.UP)
 	var node := Node3D.new()
@@ -71,14 +71,14 @@ func make_highlight(radius: float) -> Node3D:
 	return node
 
 
-## Schmuck entlang der Strecke (Laternen, Lichtbahnen ...).
+## Decoration along the track (lanterns, light trails ...).
 func decorate_track() -> void:
 	pass
 
 
-# ---------------------------------------------------------------- Hindernisse
+# ---------------------------------------------------------------- Obstacles
 
-## Quaderfoermiges Hindernis (achsenparallel) von bottom bis top.
+## Box-shaped obstacle (axis-aligned) from bottom to top.
 func add_obstacle(center: Vector2, half: Vector2, bottom: float, top: float) -> void:
 	var box := [center.x - half.x, center.x + half.x, center.y - half.y, center.y + half.y, bottom, top]
 	for cx in range(int(floor(box[0] / CELL)), int(floor(box[1] / CELL)) + 1):
@@ -89,7 +89,7 @@ func add_obstacle(center: Vector2, half: Vector2, bottom: float, top: float) -> 
 			_obstacles[key].append(box)
 
 
-## Schiebt eine Kugel aus allen Hindernissen heraus und gibt die neue Position zurueck.
+## Pushes a sphere out of all obstacles and returns the new position.
 func push_out(pos: Vector3, radius: float) -> Vector3:
 	var key := Vector2i(int(floor(pos.x / CELL)), int(floor(pos.z / CELL)))
 	if not _obstacles.has(key):
@@ -118,9 +118,9 @@ func push_out(pos: Vector3, radius: float) -> Vector3:
 	return pos
 
 
-# ---------------------------------------------------------------- Bausteine
+# ---------------------------------------------------------------- Building blocks
 
-## Gelaende als Gitter aus height_at(). Normalen werden aus den Hoehen berechnet.
+## Terrain as a grid built from height_at(). Normals are computed from the heights.
 func build_terrain(size: float, cells: int, material: Material) -> MeshInstance3D:
 	var n := cells + 1
 	var step := size / cells
@@ -175,7 +175,7 @@ func build_terrain(size: float, cells: int, material: Material) -> MeshInstance3
 	return mi
 
 
-## Viele Kopien eines Meshes (Baeume, Hochhaeuser, Laternen) als ein Zeichenaufruf.
+## Many copies of one mesh (trees, high-rises, lanterns) as a single draw call.
 func scatter(mesh: Mesh, transforms: Array[Transform3D], colors: Array[Color] = [], shadows: bool = true) -> MultiMeshInstance3D:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -194,7 +194,7 @@ func scatter(mesh: Mesh, transforms: Array[Transform3D], colors: Array[Color] = 
 	return mmi
 
 
-## Leuchtpunkte links und rechts der Strecke.
+## Glowing dots to the left and right of the track.
 func edge_lights(color: Color, energy: float, spacing: float, size: float, drop: float) -> void:
 	var k := MeshKit.new()
 	k.sphere(Vector3.ZERO, Vector3.ONE * size, 5, 8)
@@ -208,7 +208,7 @@ func edge_lights(color: Color, energy: float, spacing: float, size: float, drop:
 	scatter(mesh, list, [], false)
 
 
-## Wasserfall / Lichtsaeule: senkrechter Schlauch mit laufendem Muster.
+## Waterfall / pillar of light: vertical tube with a moving pattern.
 func add_beam(top: Vector3, bottom: Vector3, radius: float, color: Color, strength: float) -> void:
 	var k := MeshKit.new()
 	k.loft(PackedVector3Array([top, bottom]), PackedVector2Array([Vector2(radius, radius), Vector2(radius * 1.6, radius * 1.6)]), 10, Vector3.BACK, false)
@@ -216,19 +216,19 @@ func add_beam(top: Vector3, bottom: Vector3, radius: float, color: Color, streng
 	k.attach(self, mat, false)
 
 
-## Baut ein Tor/Leckerli nur einmal und kopiert es danach (die Meshes werden geteilt).
+## Builds a gate/treat only once and copies it afterwards (the meshes are shared).
 func _clone(proto: Node3D) -> Node3D:
 	return proto.duplicate()
 
 
-## Ebene Bodenflaeche um den Ursprung.
+## Flat ground surface around the origin.
 func flat_ground(half: float, material: Material, y: float = 0.0) -> void:
 	var k := MeshKit.new()
 	k.face(Vector3(0, y, 0), Vector3(half, 0, 0), Vector3(0, 0, -half))
 	k.attach(self, material, false)
 
 
-## Flaches Band entlang einer Punktfolge (Fluss, Strasse, Lavastrom).
+## Flat ribbon along a sequence of points (river, road, lava flow).
 func ribbon(points: Array[Vector3], width: float, material: Material) -> void:
 	var k := MeshKit.new()
 	var left := PackedVector3Array()
@@ -246,7 +246,7 @@ func ribbon(points: Array[Vector3], width: float, material: Material) -> void:
 	k.attach(self, material, false)
 
 
-## Nadelbaum fuer MultiMesh (Stamm + drei Kegel).
+## Conifer for MultiMesh (trunk + three cones).
 func pine_mesh(dark: Color = Color(0.07, 0.2, 0.08), light: Color = Color(0.16, 0.3, 0.1)) -> ArrayMesh:
 	var trunk := MeshKit.new()
 	trunk.cylinder(Vector3(0, -1.0, 0), Vector3(0, 3.4, 0), 0.5, 0.32, 6, false)
@@ -258,7 +258,7 @@ func pine_mesh(dark: Color = Color(0.07, 0.2, 0.08), light: Color = Color(0.16, 
 	return mesh
 
 
-## Laubbaum fuer MultiMesh (Stamm + runde Krone), etwa 9 m hoch.
+## Deciduous tree for MultiMesh (trunk + round crown), about 9 m tall.
 func round_tree_mesh(dark: Color = Color(0.1, 0.26, 0.07), light: Color = Color(0.25, 0.4, 0.12)) -> ArrayMesh:
 	var trunk := MeshKit.new()
 	trunk.cylinder(Vector3(0, -1.0, 0), Vector3(0, 4.5, 0), 0.55, 0.38, 6, false)
@@ -271,7 +271,7 @@ func round_tree_mesh(dark: Color = Color(0.1, 0.26, 0.07), light: Color = Color(
 	return mesh
 
 
-## Schwebende Insel: oben flach und gruen, unten ein Felszapfen. Wird auch zum Hindernis.
+## Floating island: flat and green on top, a rock spike underneath. Also becomes an obstacle.
 func add_island(center: Vector3, size: float, top_kit: MeshKit, rock_kit: MeshKit) -> void:
 	top_kit.sphere(center, Vector3(size, size * 0.15, size), 6, 20)
 	var pts := PackedVector3Array()
@@ -287,8 +287,8 @@ func add_island(center: Vector3, size: float, top_kit: MeshKit, rock_kit: MeshKi
 	add_obstacle(Vector2(center.x, center.z), Vector2(size * 0.72, size * 0.72), center.y - size * 0.8, center.y + size * 0.16)
 
 
-## Ring-Tor aus drei Schichten: Rahmen, Leuchtstuecke, optional ein Schriftzug am Start.
-## Liefert den Knoten; das Tor liegt in der lokalen XY-Ebene.
+## Ring gate made of three layers: frame, light pieces, optionally lettering at the start.
+## Returns the node; the gate lies in the local XY plane.
 func ring_gate(radius: float, frame: Material, light: Material, tube: Vector2 = Vector2(1.3, 1.5), lights: int = 12) -> Node3D:
 	var basis_xy := Basis(Vector3.RIGHT, Vector3.BACK, Vector3.UP)
 	var node := Node3D.new()
@@ -305,7 +305,7 @@ func ring_gate(radius: float, frame: Material, light: Material, tube: Vector2 = 
 	return node
 
 
-## Schriftzug ueber dem Starttor (von beiden Seiten lesbar).
+## Lettering above the start gate (readable from both sides).
 func start_label(gate: Node3D, radius: float, color: Color) -> void:
 	for z: float in [-0.5, 0.5]:
 		var label := Label3D.new()

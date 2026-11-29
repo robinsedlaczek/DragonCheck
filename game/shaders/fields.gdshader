@@ -1,6 +1,6 @@
 shader_type spatial;
-// Felderlandschaft im Winter: ein Flickenteppich aus Aeckern, Wintersaat und Raureif.
-// Jedes Feld hat eine eigene Farbe und Furchenrichtung.
+// Field landscape in winter: a patchwork of plowed fields, winter crops and hoarfrost.
+// Each field has its own color and furrow direction.
 
 #include "noise.gdshaderinc"
 
@@ -19,20 +19,20 @@ void fragment() {
 	vec3 cell = voronoi(p / field_size + vec2(fbm(p * 0.002), fbm(p * 0.002 + 9.0)) * 0.6);
 	float id = cell.z;
 	float border = smoothstep(0.0, 0.035, cell.y - cell.x);
-	// Feldart nach Zufallswert: Acker, Wintersaat, Stoppelfeld, Wiese
+	// Field type by random value: plowed field, winter crop, stubble field, meadow
 	vec3 earth = vec3(0.2, 0.15, 0.11);
 	vec3 crop = vec3(0.14, 0.3, 0.12);
 	vec3 stubble = vec3(0.42, 0.36, 0.2);
 	vec3 meadow = vec3(0.17, 0.27, 0.1);
 	vec3 col = id < 0.3 ? earth : (id < 0.55 ? crop : (id < 0.75 ? stubble : meadow));
-	// Furchen in zufaelliger Richtung
+	// Furrows in a random direction
 	float ang = id * 6.2831;
 	float furrow = sin(dot(p, vec2(cos(ang), sin(ang))) * 1.4);
 	float far_fade = clamp(1.0 - fwidth(p.x) * 0.25, 0.0, 1.0);
 	col *= 1.0 + 0.16 * furrow * far_fade * step(id, 0.75);
-	// Hecken und Feldwege an den Grenzen
+	// Hedges and field paths at the borders
 	col = mix(vec3(0.07, 0.11, 0.06), col, border);
-	// Raureif und Schneereste
+	// Hoarfrost and patches of snow
 	float rime = smoothstep(0.5, 0.75, fbm(p * 0.02 + id * 17.0) + frost * 0.5 - 0.25);
 	col = mix(col, vec3(0.78, 0.84, 0.92), rime * 0.7);
 	ALBEDO = col * brightness * (0.85 + 0.3 * fbm(p * 0.4));

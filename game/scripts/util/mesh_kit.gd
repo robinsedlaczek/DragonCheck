@@ -1,15 +1,15 @@
 class_name MeshKit
 extends RefCounted
-## Baukasten fuer prozedurale Meshes. Sammelt Dreiecke und liefert am Ende ein ArrayMesh.
-## Konvention: Dreiecke, die von aussen im Uhrzeigersinn gesehen werden, sind Vorderseiten.
+## Construction kit for procedural meshes. Collects triangles and delivers an ArrayMesh at the end.
+## Convention: triangles that are seen clockwise from outside are front faces.
 
 var st: SurfaceTool
-## Wird auf jeden Punkt angewendet (zum Platzieren von Bauteilen).
+## Applied to every point (for placing components).
 var xf := Transform3D.IDENTITY
-## Vertexfarbe; Bedeutung haengt vom Shader ab.
+## Vertex color; its meaning depends on the shader.
 var color := Color(0, 0, 0, 1)
 var smooth := true
-## Ist sway_to > sway_from, wird color.r aus der z-Position berechnet (Schwanzbewegung).
+## If sway_to > sway_from, color.r is computed from the z position (tail movement).
 var sway_from := 0.0
 var sway_to := 0.0
 var empty := true
@@ -41,7 +41,7 @@ func tri(a: Vector3, b: Vector3, c: Vector3, ua := Vector2.ZERO, ub := Vector2.Z
 	_v(c, uc, g)
 
 
-## Dreieck mit eigener Farbe je Ecke (fuer Flughaeute). UV wird aus x/z abgeleitet.
+## Triangle with its own color per corner (for wing membranes). UV is derived from x/z.
 func ctri(a: Vector3, b: Vector3, c: Vector3, ca: Color, cb: Color, cc: Color, uv_scale: float = 0.33) -> void:
 	empty = false
 	var keep := color
@@ -54,15 +54,15 @@ func ctri(a: Vector3, b: Vector3, c: Vector3, ca: Color, cb: Color, cc: Color, u
 	color = keep
 
 
-## Viereck a-b-c-d (im Uhrzeigersinn von aussen gesehen).
+## Quad a-b-c-d (clockwise as seen from outside).
 func quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3,
 		ua := Vector2(0, 0), ub := Vector2(0, 1), uc := Vector2(1, 1), ud := Vector2(1, 0), group: int = -2) -> void:
 	tri(a, b, c, ua, ub, uc, group)
 	tri(a, c, d, ua, uc, ud, group)
 
 
-## Viereck, dessen Vorderseite in Richtung "outward" zeigt (Reihenfolge wird passend gedreht).
-## group: -1 = harte Kanten, 0 = weich (gemeinsame Normalen mit den Nachbarn).
+## Quad whose front face points towards "outward" (the order is flipped to match).
+## group: -1 = hard edges, 0 = smooth (shared normals with the neighbors).
 func quad_out(a: Vector3, b: Vector3, c: Vector3, d: Vector3, outward: Vector3, uv_scale: float = 1.0, group: int = -1) -> void:
 	var n := (c - a).cross(b - a)
 	var w := a.distance_to(d) * uv_scale
@@ -81,7 +81,7 @@ func tri_out(a: Vector3, b: Vector3, c: Vector3, outward: Vector3) -> void:
 		tri(a, c, b, Vector2(0, 0), Vector2(1, 0), Vector2(0.5, 1), -1)
 
 
-## Rechteck um c mit den Halbachsen u und v. Vorderseite zeigt nach u x v.
+## Rectangle around c with the half-axes u and v. Front face points towards u x v.
 func face(c: Vector3, u: Vector3, v: Vector3, uv_scale: float = 1.0) -> void:
 	var w := u.length() * 2.0 * uv_scale
 	var h := v.length() * 2.0 * uv_scale
@@ -101,7 +101,7 @@ func box(center: Vector3, size: Vector3, basis: Basis = Basis.IDENTITY, uv_scale
 	face(center - z, -x, y, uv_scale)
 
 
-## Satteldach: Grundflaeche size.x * size.z, Firsthoehe size.y, First entlang basis.z.
+## Gable roof: footprint size.x * size.z, ridge height size.y, ridge along basis.z.
 func gable(base_center: Vector3, size: Vector3, basis: Basis = Basis.IDENTITY, overhang: float = 0.0) -> void:
 	var x := basis.x * (size.x * 0.5 + overhang)
 	var z := basis.z * (size.z * 0.5 + overhang)
@@ -119,8 +119,8 @@ func gable(base_center: Vector3, size: Vector3, basis: Basis = Basis.IDENTITY, o
 	quad_out(a, b, c, d, -basis.y)
 
 
-## Schlauch entlang einer Punktfolge mit elliptischen Querschnitten (radii: x = seitlich, y = hoch).
-## Die Unterseite liegt bei u = 0.75, die Oberseite bei u = 0.25.
+## Tube along a sequence of points with elliptical cross-sections (radii: x = sideways, y = up).
+## The underside is at u = 0.75, the top side at u = 0.25.
 func loft(pts: PackedVector3Array, radii: PackedVector2Array, segs: int = 12,
 		up_hint: Vector3 = Vector3.UP, caps: bool = true, closed: bool = false, hard_caps: bool = false) -> void:
 	var n := pts.size()
@@ -168,13 +168,13 @@ func loft(pts: PackedVector3Array, radii: PackedVector2Array, segs: int = 12,
 			tri(pts[n - 1], rings[n - 1][j + 1], rings[n - 1][j], Vector2(0.5, acc), Vector2(1, acc), Vector2(0, acc), cg)
 
 
-## Gerader Kegelstumpf/Zylinder von a nach b.
+## Straight truncated cone/cylinder from a to b.
 func cylinder(a: Vector3, b: Vector3, ra: float, rb: float, segs: int = 12, caps: bool = true) -> void:
 	var hint := Vector3.UP if absf((b - a).normalized().y) < 0.9 else Vector3.BACK
 	loft(PackedVector3Array([a, b]), PackedVector2Array([Vector2(ra, ra), Vector2(rb, rb)]), segs, hint, caps, false, true)
 
 
-## Gebogener, spitz zulaufender Dorn (Horn, Kralle, Zacken) durch drei Punkte.
+## Curved, tapering thorn (horn, claw, spike) through three points.
 func spike(base: Vector3, mid: Vector3, tip: Vector3, radius: Vector2, segs: int = 8, up_hint: Vector3 = Vector3.UP) -> void:
 	var sm := smooth_path(PackedVector3Array([base, mid, tip]),
 			PackedVector2Array([radius, radius * 0.62, radius * 0.06]), 4)
@@ -193,7 +193,7 @@ func sphere(center: Vector3, radii: Vector3, rings: int = 8, segs: int = 12) -> 
 	loft(pts, rr, segs, Vector3.BACK, false)
 
 
-## Ring (Torus) um center, Achse = basis.y.
+## Ring (torus) around center, axis = basis.y.
 func torus(center: Vector3, basis: Basis, ring_radius: float, tube: Vector2, ring_segs: int = 48, tube_segs: int = 10) -> void:
 	var pts := PackedVector3Array()
 	var rr := PackedVector2Array()
@@ -204,7 +204,7 @@ func torus(center: Vector3, basis: Basis, ring_radius: float, tube: Vector2, rin
 	loft(pts, rr, tube_segs, basis.y, false, true)
 
 
-## Glaettet eine Punktfolge (Catmull-Rom). Liefert [Punkte, Radien].
+## Smooths a sequence of points (Catmull-Rom). Returns [points, radii].
 static func smooth_path(pts: PackedVector3Array, radii: PackedVector2Array, sub: int) -> Array:
 	var op := PackedVector3Array()
 	var orr := PackedVector2Array()
@@ -237,7 +237,7 @@ func commit(material: Material = null) -> ArrayMesh:
 	return mesh
 
 
-## Fuegt die Dreiecke als weitere Oberflaeche an ein bestehendes Mesh an (z. B. Stamm + Krone).
+## Appends the triangles as a further surface to an existing mesh (e.g. trunk + crown).
 func commit_into(mesh: ArrayMesh, material: Material) -> ArrayMesh:
 	st.generate_normals()
 	st.index()
@@ -246,7 +246,7 @@ func commit_into(mesh: ArrayMesh, material: Material) -> ArrayMesh:
 	return mesh
 
 
-## Haengt das Mesh als MeshInstance3D an parent. Gibt null zurueck, wenn nichts gebaut wurde.
+## Attaches the mesh to parent as a MeshInstance3D. Returns null if nothing was built.
 func attach(parent: Node3D, material: Material, shadows: bool = true) -> MeshInstance3D:
 	if empty:
 		return null

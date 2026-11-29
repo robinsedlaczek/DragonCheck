@@ -1,7 +1,7 @@
 class_name UiKit
 extends RefCounted
-## Gemeinsames Aussehen aller Menues und Anzeigen: eine Schrift, wenige Farben,
-## abgerundete halbtransparente Flaechen. Alles Weitere baut darauf auf.
+## Shared look of all menus and HUDs: one font, few colors,
+## rounded semi-transparent panels. Everything else builds on this.
 
 const GOLD := Color(1.0, 0.8, 0.26)
 const CYAN := Color(0.42, 0.9, 1.0)
@@ -15,7 +15,7 @@ const PANEL_LIGHT := Color(0.12, 0.17, 0.26, 0.6)
 static var _fonts: Dictionary = {}
 
 
-## Schrift: schmale, moderne Systemschrift; faellt auf die Standardschrift zurueck, wenn es sie nicht gibt.
+## Font: narrow, modern system font; falls back to the default font if it is not available.
 static func font(bold: bool = false) -> Font:
 	var key := "bold" if bold else "regular"
 	if not _fonts.has(key):
@@ -35,7 +35,7 @@ static func label(text: String, size: int, color: Color = TEXT, bold: bool = fal
 	return l
 
 
-## Gibt einer Beschriftung Schrift, Farbe, feinen Rand und Schatten (lesbar auf jedem Hintergrund).
+## Gives a label font, color, fine outline and shadow (readable on any background).
 static func style(l: Label, size: int, color: Color = TEXT, bold: bool = false) -> void:
 	l.add_theme_font_override("font", font(bold))
 	l.add_theme_font_size_override("font_size", size)
@@ -49,7 +49,7 @@ static func style(l: Label, size: int, color: Color = TEXT, bold: bool = false) 
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
-## Kleine Ueberschrift in Grossbuchstaben mit Sperrung, z. B. "RUNDE" oder "EINSTELLUNGEN".
+## Small heading in capital letters with letter spacing, e.g. "RUNDE" or "EINSTELLUNGEN".
 static func caption(text: String, size: int = 20, color: Color = CYAN) -> Label:
 	var l := label(text.to_upper(), size, color, true)
 	var fv := FontVariation.new()
@@ -59,7 +59,7 @@ static func caption(text: String, size: int = 20, color: Color = CYAN) -> Label:
 	return l
 
 
-## Abgerundete, halbtransparente Flaeche.
+## Rounded, semi-transparent panel.
 static func box(bg: Color = PANEL, radius: int = 18, border: Color = Color(1, 1, 1, 0.1), border_width: int = 1, margin: int = 18) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = bg
@@ -73,7 +73,7 @@ static func box(bg: Color = PANEL, radius: int = 18, border: Color = Color(1, 1,
 	return sb
 
 
-## Karte: Flaeche mit Inhalt.
+## Card: panel with content.
 static func card(bg: Color = PANEL, radius: int = 18, margin: int = 18) -> PanelContainer:
 	var p := PanelContainer.new()
 	p.add_theme_stylebox_override("panel", box(bg, radius, Color(1, 1, 1, 0.1), 1, margin))
@@ -81,7 +81,7 @@ static func card(bg: Color = PANEL, radius: int = 18, margin: int = 18) -> Panel
 	return p
 
 
-## Verankert ein Element an einem Punkt seines Elternteils (ax/ay 0..1) mit Versatz in Pixeln.
+## Anchors an element at a point of its parent (ax/ay 0..1) with an offset in pixels.
 static func pin(c: Control, ax: float, ay: float, offset: Vector2 = Vector2.ZERO) -> void:
 	c.anchor_left = ax
 	c.anchor_right = ax

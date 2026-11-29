@@ -1,10 +1,10 @@
 class_name DragonBuilder
 extends RefCounted
-## Erzeugt das Drachenmodell aus einer DragonDefinition.
+## Builds the dragon model from a DragonDefinition.
 ##
-## Koordinaten des Modells: Blickrichtung -Z, oben +Y, rechts +X. Massstab: Meter.
-## Alle Drachen sind Wyvern: zwei Hinterbeine, die Fluegel sind die Vorderbeine und
-## tragen am Handgelenk Krallen, auf denen der Drache am Boden steht.
+## Model coordinates: facing -Z, up +Y, right +X. Scale: meters.
+## All dragons are wyverns: two hind legs, the wings are the front legs and
+## carry claws at the wrist, on which the dragon stands on the ground.
 
 const SEGS := 20
 
@@ -22,7 +22,7 @@ var tooth_mat: StandardMaterial3D
 var leather: StandardMaterial3D
 var leather_dark: StandardMaterial3D
 var brass: StandardMaterial3D
-# Geglaettete Pfade von Rumpf, Schaedel und Unterkiefer: daran wird das Lederzeug angelegt.
+# Smoothed paths of torso, skull and lower jaw: the leather gear is fitted to them.
 var _body_sm: Array = []
 var _head_sm: Array = []
 var _jaw_sm: Array = []
@@ -83,7 +83,7 @@ func _node(parent: Node3D, pos: Vector3, node_name: String) -> Node3D:
 	return n
 
 
-## Schlauch aus einer flachen Liste [x, y, z, rx, ry, ...]. s spiegelt die x-Werte.
+## Tube from a flat list [x, y, z, rx, ry, ...]. s mirrors the x values.
 func _loft(k: MeshKit, flat: Array, sub: int = 4, segs: int = 12, up: Vector3 = Vector3.UP, s: float = 1.0, offset: Vector3 = Vector3.ZERO) -> Array:
 	var p := PackedVector3Array()
 	var r := PackedVector2Array()
@@ -95,7 +95,7 @@ func _loft(k: MeshKit, flat: Array, sub: int = 4, segs: int = 12, up: Vector3 = 
 	return sm
 
 
-# ---------------------------------------------------------------- Rumpf und Schwanz
+# ---------------------------------------------------------------- Torso and tail
 
 func _body() -> void:
 	var body := _node(rig, Vector3.ZERO, "Body")
@@ -120,7 +120,7 @@ func _body() -> void:
 	_body_sm = sm
 	k.attach(body, skin)
 
-	# Rueckenzacken vom Nacken bis zur Schwanzspitze
+	# Back spikes from the nape to the tip of the tail
 	var ks := MeshKit.new()
 	ks.sway_from = 1.3
 	ks.sway_to = 4.9
@@ -130,7 +130,7 @@ func _body() -> void:
 		var along := clampf((z + 0.85) / 5.2, 0.0, 1.0)
 		var size := def.spike_size * lerpf(0.34, 0.1, along) * (1.0 + 0.25 * sin(float(n) * 2.4))
 		var top := _top_at(sm, z)
-		# Wo der Sattel liegt, wachsen keine Rueckenzacken.
+		# No back spikes grow where the saddle sits.
 		if not (z > saddle_zone().x and z < saddle_zone().y):
 			ks.spike(Vector3(0, top - 0.05, z), Vector3(0, top + size * 0.6, z + size * 0.3),
 					Vector3(0, top + size, z + size * 0.95), Vector2(size * 0.15, size * 0.42), 6, Vector3.BACK)
@@ -140,7 +140,7 @@ func _body() -> void:
 	ks.attach(body, spike_mat)
 
 
-## Hoehe der Rueckenlinie bei z (aus dem geglaetteten Rumpfpfad).
+## Height of the back line at z (from the smoothed torso path).
 func _top_at(sm: Array, z: float) -> float:
 	var p: PackedVector3Array = sm[0]
 	var r: PackedVector2Array = sm[1]
@@ -154,7 +154,7 @@ func _top_at(sm: Array, z: float) -> float:
 func _tail_tip(k: MeshKit) -> void:
 	match def.tail_tip:
 		DragonDefinition.TailTip.SPIKE:
-			# Pfeilfoermige Stachelspitze mit zwei Widerhaken und einem Zacken nach oben.
+			# Arrow-shaped spiked tip with two barbs and one spike pointing up.
 			_loft(k, [
 				0, 0.20, 4.5, 0.05, 0.05,
 				0, 0.20, 4.74, 0.44, 0.08,
@@ -167,7 +167,7 @@ func _tail_tip(k: MeshKit) -> void:
 						Vector2(0.06, 0.1), 6)
 			k.spike(Vector3(0, 0.24, 4.82), Vector3(0, 0.55, 5.0), Vector3(0, 0.78, 5.34), Vector2(0.07, 0.16), 6, Vector3.BACK)
 		DragonDefinition.TailTip.FIN:
-			# Senkrechte Schwanzflosse
+			# Vertical tail fin
 			_loft(k, [
 				0, 0.20, 4.45, 0.04, 0.04,
 				0, 0.22, 4.8, 0.03, 0.28,
@@ -177,7 +177,7 @@ func _tail_tip(k: MeshKit) -> void:
 			], 4, 10)
 
 
-# ---------------------------------------------------------------- Hals und Kopf
+# ---------------------------------------------------------------- Neck and head
 
 func _neck_and_head() -> void:
 	var n1 := _node(rig.body, Vector3(0, 0.24, -1.1), "Neck1")
@@ -216,7 +216,7 @@ func _neck_and_head() -> void:
 
 
 func _head(head: Node3D) -> void:
-	# Schaedel und Schnauze
+	# Skull and snout
 	var k := MeshKit.new()
 	k.color = Color(0, 1, 0)
 	_head_sm = _loft(k, [
@@ -230,17 +230,17 @@ func _head(head: Node3D) -> void:
 	], 4, 16)
 	k.color = Color(0, 0, 0)
 	for s: float in [1.0, -1.0]:
-		# Brauenwulst ueber dem Auge
+		# Brow ridge above the eye
 		_loft(k, [
 			0.13, 0.15, -0.6, 0.04, 0.04,
 			0.24, 0.22, -0.34, 0.07, 0.055,
 			0.24, 0.17, -0.06, 0.045, 0.04,
 		], 4, 8, Vector3.UP, s)
-		# Nasenhoecker
+		# Nose bump
 		k.sphere(Vector3(0.07 * s, 0.045, -1.1), Vector3(0.045, 0.035, 0.06), 5, 8)
 	k.attach(head, skin)
 
-	# Unterkiefer (beweglich)
+	# Lower jaw (movable)
 	var jaw := _node(head, Vector3(0, -0.1, -0.02), "Jaw")
 	rig.jaw = jaw
 	var kj := MeshKit.new()
@@ -263,7 +263,7 @@ func _head(head: Node3D) -> void:
 		ke.sphere(Vector3(0.205 * s, 0.1, -0.34), Vector3(0.07, 0.07, 0.075), 6, 10)
 		kp.sphere(Vector3(0.262 * s, 0.1, -0.35), Vector3(0.018, 0.055, 0.028), 5, 8)
 		kp.sphere(Vector3(0.075 * s, 0.07, -1.13), Vector3(0.022, 0.015, 0.03), 4, 6)
-		# Zaehne im Oberkiefer
+		# Teeth in the upper jaw
 		for i in 7:
 			var t := float(i) / 6.0
 			var zz := lerpf(-0.42, -1.1, t)
@@ -271,7 +271,7 @@ func _head(head: Node3D) -> void:
 			var yy := lerpf(-0.15, -0.13, t)
 			var tooth := 0.1 if i % 2 == 0 else 0.065
 			kt.spike(Vector3(xx, yy + 0.03, zz), Vector3(xx, yy - tooth * 0.5, zz + 0.01), Vector3(xx * 0.97, yy - tooth, zz + 0.02), Vector2(0.022, 0.022), 5, Vector3.BACK)
-		# Wangenstacheln
+		# Cheek spikes
 		ks.spike(Vector3(0.22 * s, -0.02, -0.02), Vector3(0.33 * s, -0.02, 0.16), Vector3(0.4 * s, 0.02, 0.4), Vector2(0.05, 0.05), 6)
 		ks.spike(Vector3(0.2 * s, -0.1, -0.05), Vector3(0.28 * s, -0.13, 0.1), Vector3(0.31 * s, -0.14, 0.27), Vector2(0.04, 0.04), 6)
 		_horns(kh, s)
@@ -281,7 +281,7 @@ func _head(head: Node3D) -> void:
 	ks.attach(head, spike_mat)
 	kh.attach(head, horn_mat)
 
-	# Zaehne im Unterkiefer
+	# Teeth in the lower jaw
 	var ktj := MeshKit.new()
 	for s: float in [1.0, -1.0]:
 		for i in 5:
@@ -295,7 +295,7 @@ func _head(head: Node3D) -> void:
 func _horns(k: MeshKit, s: float) -> void:
 	match def.horn_type:
 		DragonDefinition.HornType.CURVED:
-			# Zwei nach hinten geschwungene Hoerner je Seite
+			# Two horns per side, swept backwards
 			_loft(k, [
 				0.13, 0.17, -0.02, 0.085, 0.085,
 				0.2, 0.36, 0.34, 0.07, 0.07,
@@ -308,7 +308,7 @@ func _horns(k: MeshKit, s: float) -> void:
 				0.36, 0.2, 0.68, 0.012, 0.012,
 			], 5, 8, Vector3.UP, s)
 		DragonDefinition.HornType.ANTLERS:
-			# Hirschgeweih: Stange mit mehreren Sprossen
+			# Stag antlers: beam with several tines
 			var beam: Array[Vector3] = [
 				Vector3(0.12 * s, 0.18, -0.02), Vector3(0.24 * s, 0.5, 0.16), Vector3(0.4 * s, 0.84, 0.28),
 				Vector3(0.52 * s, 1.16, 0.22), Vector3(0.56 * s, 1.44, 0.04),
@@ -321,16 +321,16 @@ func _horns(k: MeshKit, s: float) -> void:
 				r.append(Vector2(radii[i], radii[i]))
 			var sm := MeshKit.smooth_path(p, r, 5)
 			k.loft(sm[0], sm[1], 10, Vector3.BACK)
-			# Augsprosse nach vorn, Mittelsprosse, zwei Kronensprossen
+			# Brow tine pointing forward, middle tine, two crown tines
 			_tine(k, beam[0].lerp(beam[1], 0.45), Vector3(0.1 * s, 0.26, -0.5), 0.04)
 			_tine(k, beam[1].lerp(beam[2], 0.6), Vector3(0.16 * s, 0.34, -0.44), 0.036)
 			_tine(k, beam[2].lerp(beam[3], 0.7), Vector3(0.22 * s, 0.3, 0.36), 0.03)
 			_tine(k, beam[3].lerp(beam[4], 0.35), Vector3(-0.12 * s, 0.36, -0.3), 0.028)
-			# Rosenstock (Verdickung am Ansatz)
+			# Pedicle (thickening at the base)
 			k.sphere(beam[0] + Vector3(0, 0.02, 0), Vector3(0.09, 0.05, 0.09), 5, 10)
 
 
-## Geweihsprosse: waechst erst seitlich/vorwaerts und biegt dann nach oben.
+## Antler tine: first grows sideways/forwards and then bends upwards.
 func _tine(k: MeshKit, base: Vector3, v: Vector3, radius: float) -> void:
 	var mid := base + Vector3(v.x * 0.62, v.y * 0.22, v.z * 0.62)
 	var tip := base + v
@@ -339,7 +339,7 @@ func _tine(k: MeshKit, base: Vector3, v: Vector3, radius: float) -> void:
 	k.loft(sm[0], sm[1], 8, Vector3.BACK)
 
 
-# ---------------------------------------------------------------- Fluegel
+# ---------------------------------------------------------------- Wings
 
 func _wing(i: int) -> void:
 	var s := 1.0 if i == 0 else -1.0
@@ -356,7 +356,7 @@ func _wing(i: int) -> void:
 		rig.shoulder_local = shoulder_pos
 		rig.wrist_local = wrist
 
-	# Armknochen: Oberarm und Unterarm
+	# Arm bones: upper arm and forearm
 	var kb := MeshKit.new()
 	var mid_arm := elbow * 0.5 + Vector3(0, 0.06, 0)
 	var sm := MeshKit.smooth_path(PackedVector3Array([Vector3.ZERO, mid_arm, elbow]),
@@ -369,7 +369,7 @@ func _wing(i: int) -> void:
 	kb.sphere(wrist, Vector3.ONE * br * 1.7, 6, 10)
 	kb.attach(sh, limb)
 
-	# Krallen am Handgelenk: darauf steht der Drache am Boden
+	# Claws at the wrist: the dragon stands on them on the ground
 	var kc := MeshKit.new()
 	for c: float in [-1.0, 0.0, 1.0]:
 		var cr := br * (1.25 if c == 0.0 else 1.0)
@@ -377,7 +377,7 @@ func _wing(i: int) -> void:
 				wrist + Vector3(0.16 * c, -0.34, -0.7), Vector2(cr, cr), 7)
 	kc.attach(sh, claw_mat)
 
-	# Innere Flughaut zwischen Arm und Koerper
+	# Inner wing membrane between arm and body
 	var bone := Color(0.0, 0.15, 0)
 	var edge := Color(1.0, 0.75, 0)
 	var rear := wrist + Vector3(0, -0.1175, 2.35 * chord)
@@ -391,7 +391,7 @@ func _wing(i: int) -> void:
 	km.ctri(elbow, root, Vector3.ZERO, bone, bone, bone)
 	km.attach(sh, membrane)
 
-	# Hand: vier lange Finger mit Flughaut, klappbar am Handgelenk
+	# Hand: four long fingers with wing membrane, foldable at the wrist
 	var wn := _node(sh, wrist, "Wrist%d" % i)
 	rig.wrists[i] = wn
 	var angles := [8.0, 36.0, 64.0, 90.0]
@@ -415,7 +415,7 @@ func _wing(i: int) -> void:
 	kh.attach(wn, membrane)
 
 
-## Flughaut-Faecher vom Handgelenk (Ursprung) zwischen den Punkten a und b.
+## Wing membrane fan from the wrist (origin) between the points a and b.
 func _fan(k: MeshKit, a: Vector3, b: Vector3, bright_a: float, bright_b: float) -> void:
 	var n := 5
 	for j in n:
@@ -430,7 +430,7 @@ func _fan(k: MeshKit, a: Vector3, b: Vector3, bright_a: float, bright_b: float) 
 			k.ctri(a * t0, b * t1, b * t0, c0a, c1b, c0b)
 
 
-# ---------------------------------------------------------------- Hinterbeine
+# ---------------------------------------------------------------- Hind legs
 
 func _leg(i: int) -> void:
 	var s := 1.0 if i == 0 else -1.0
@@ -468,9 +468,9 @@ func _leg(i: int) -> void:
 	kc.attach(hip, claw_mat)
 
 
-# ---------------------------------------------------------------- Sattel und Zaumzeug
+# ---------------------------------------------------------------- Saddle and bridle
 
-## Bereich auf dem Ruecken (z von, z bis), den der Sattel bedeckt. Ohne Sattel leer.
+## Area on the back (z from, z to) that the saddle covers. Empty without a saddle.
 func saddle_zone() -> Vector2:
 	match def.saddle_style:
 		DragonDefinition.SaddleStyle.RACING:
@@ -480,7 +480,7 @@ func saddle_zone() -> Vector2:
 	return Vector2.ZERO
 
 
-## Querschnitt eines geglaetteten Pfads bei z: [Mittelhoehe, Radius seitlich, Radius hoch].
+## Cross-section of a smoothed path at z: [center height, sideways radius, vertical radius].
 func _section(sm: Array, z: float) -> Array:
 	var p: PackedVector3Array = sm[0]
 	var r: PackedVector2Array = sm[1]
@@ -492,14 +492,14 @@ func _section(sm: Array, z: float) -> Array:
 	return [p[last].y, r[last].x, r[last].y] if z < p[last].z else [p[0].y, r[0].x, r[0].y]
 
 
-## Punkt auf der Koerperoberflaeche bei z. a = Winkel von oben (0 = Ruecken, +PI/2 = rechte
-## Seite, PI = Bauch); lift hebt den Punkt von der Haut ab.
+## Point on the body surface at z. a = angle from the top (0 = back, +PI/2 = right
+## side, PI = belly); lift raises the point off the skin.
 func _surf(sm: Array, z: float, a: float, lift: float) -> Vector3:
 	var sec := _section(sm, z)
 	return Vector3(sin(a) * (sec[1] + lift), sec[0] + cos(a) * (sec[2] + lift), z)
 
 
-## Lederstueck, das sich an den Koerper schmiegt: von z0 bis z1 und Winkel a0 bis a1.
+## Piece of leather that hugs the body: from z0 to z1 and angle a0 to a1.
 func _wrap(k: MeshKit, sm: Array, z0: float, z1: float, a0: float, a1: float, lift: float, nz: int = 5, na: int = 8) -> void:
 	for i in nz:
 		var za := lerpf(z0, z1, float(i) / nz)
@@ -510,7 +510,7 @@ func _wrap(k: MeshKit, sm: Array, z0: float, z1: float, a0: float, a1: float, li
 			var am := (aa + ab) * 0.5
 			k.quad_out(_surf(sm, za, aa, lift), _surf(sm, zb, aa, lift), _surf(sm, zb, ab, lift), _surf(sm, za, ab, lift),
 					Vector3(sin(am), cos(am), 0), 1.0, 0)
-	# Raender: schliessen das Leder zur Haut hin ab, damit es Dicke bekommt.
+	# Edges: close the leather off towards the skin so that it gets thickness.
 	var full := absf(a1 - a0) > TAU - 0.01
 	for j in na:
 		var aa := lerpf(a0, a1, float(j) / na)
@@ -528,7 +528,7 @@ func _wrap(k: MeshKit, sm: Array, z0: float, z1: float, a0: float, a1: float, li
 				k.quad_out(_surf(sm, za, a, lift), _surf(sm, zb, a, lift), _surf(sm, zb, a, -0.03), _surf(sm, za, a, -0.03), out)
 
 
-## Schmaler Riemen entlang der Oberflaeche durch Punkte [z, Winkel].
+## Narrow strap along the surface through points [z, angle].
 func _strap(k: MeshKit, sm: Array, pts: Array, lift: float, radius: Vector2 = Vector2(0.024, 0.012)) -> void:
 	var p := PackedVector3Array()
 	var r := PackedVector2Array()
@@ -548,42 +548,42 @@ func _saddle() -> void:
 	var trim := MeshKit.new()
 	var metal := MeshKit.new()
 	var trail := def.saddle_style == DragonDefinition.SaddleStyle.TRAIL
-	# Masse je Sattelart: Wandersattel breiter und laenger
+	# Dimensions per saddle type: trail saddle wider and longer
 	var front := -0.5 if trail else -0.46
 	var back := 0.56 if trail else 0.48
 	var half := 0.66 if trail else 0.5
 	var flap := 1.5 if trail else 1.34
 
-	# Unterlage: Satteldecke (Wandersattel) bzw. duenne Lederunterlage (Rennsattel)
+	# Underlay: saddle blanket (trail saddle) or thin leather pad (racing saddle)
 	if trail:
 		var blanket := MeshKit.new()
 		_wrap(blanket, sm, front - 0.1, back + 0.34, -1.22, 1.22, 0.022, 7, 12)
-		# Filzdecke in Naturgrau - bewusst nicht bunt
+		# Felt blanket in natural gray - deliberately not colorful
 		blanket.attach(node, Mat.std(Color(0.36, 0.32, 0.27), 0.95))
 	else:
 		_wrap(trim, sm, front - 0.06, back + 0.08, -0.82, 0.82, 0.02, 6, 10)
 
-	# Sitz und Sattelblaetter
+	# Seat and saddle flaps
 	_wrap(seat, sm, front, back, -half, half, 0.075, 7, 10)
 	for s: float in [1.0, -1.0]:
 		_wrap(seat, sm, front + 0.14, back - 0.2, half * s, flap * s, 0.048, 4, 6)
-	# Vorderzwiesel und Hinterzwiesel (die Erhoehungen vorn und hinten)
+	# Pommel and cantle (the raised parts at the front and back)
 	var top_f: Vector3 = _surf(sm, front + 0.05, 0.0, 0.07)
 	var top_b: Vector3 = _surf(sm, back - 0.04, 0.0, 0.07)
 	seat.sphere(top_f + Vector3(0, 0.05, 0), Vector3(0.2 if trail else 0.15, 0.11, 0.1), 6, 10)
 	seat.sphere(top_b + Vector3(0, 0.07 if trail else 0.09, 0), Vector3(0.33 if trail else 0.25, 0.17 if trail else 0.15, 0.09), 6, 12)
 
-	# Gurte um den Bauch
+	# Girths around the belly
 	var girths := [-0.1, 0.3] if trail else [0.02]
 	for gz: float in girths:
 		_wrap(trim, sm, gz - 0.05, gz + 0.05, -PI, PI, 0.016, 1, 22)
 		for s: float in [1.0, -1.0]:
-			# Schnalle an der Seite
+			# Buckle on the side
 			var bp: Vector3 = _surf(sm, gz, 1.7 * s, 0.03)
 			metal.torus(bp, Basis(Vector3.BACK, PI * 0.5 + 0.15 * s), 0.045, Vector2(0.012, 0.012), 10, 5)
 
 	if trail:
-		# Sattelhorn, Deckenrolle hinter dem Sitz und Packtaschen
+		# Saddle horn, blanket roll behind the seat and saddlebags
 		seat.cylinder(top_f + Vector3(0, 0.1, 0), top_f + Vector3(0, 0.26, -0.03), 0.045, 0.035, 8)
 		seat.sphere(top_f + Vector3(0, 0.28, -0.035), Vector3(0.07, 0.035, 0.07), 5, 8)
 		var roll: Vector3 = _surf(sm, back + 0.2, 0.0, 0.13)
@@ -596,13 +596,13 @@ func _saddle() -> void:
 			trim.box(bag + Vector3(0.05 * s, 0.09, 0), Vector3(0.15, 0.1, 0.31), Basis(Vector3.BACK, -0.55 * s))
 			metal.sphere(bag + Vector3(0.1 * s, 0.02, 0), Vector3.ONE * 0.022, 4, 6)
 	else:
-		# Steigbuegel an kurzen Riemen
+		# Stirrups on short straps
 		for s: float in [1.0, -1.0]:
 			var top: Vector3 = _surf(sm, 0.04, flap * s, 0.05)
 			var low: Vector3 = top + Vector3(0.05 * s, -0.3, 0.0)
 			trim.box((top + low) * 0.5, Vector3(0.02, top.distance_to(low), 0.05), Basis(Vector3.BACK, 0.16 * s))
 			metal.torus(low + Vector3(0, -0.07, 0), Basis(Vector3.RIGHT, PI * 0.5), 0.075, Vector2(0.014, 0.014), 12, 5)
-		# Nieten entlang der Sitzkante
+		# Rivets along the edge of the seat
 		for i in 5:
 			var z := lerpf(front + 0.1, back - 0.12, i / 4.0)
 			for s: float in [1.0, -1.0]:
@@ -622,19 +622,19 @@ func _bridle() -> void:
 	var hs := _head_sm
 	var nose_z := -0.74
 	var crown_z := 0.13
-	# Genickstueck hinter den Hoernern und Nasenriemen ueber der Schnauze (nur oben, damit
-	# das Maul aufgehen kann; der Kinnriemen sitzt am Unterkiefer)
+	# Crownpiece behind the horns and noseband over the snout (top only, so that
+	# the mouth can open; the chin strap sits on the lower jaw)
 	_wrap(k, hs, crown_z - 0.028, crown_z + 0.028, -1.9, 1.9, 0.014, 1, 14)
 	_wrap(k, hs, nose_z - 0.026, nose_z + 0.026, -1.75, 1.75, 0.012, 1, 12)
 	for s: float in [1.0, -1.0]:
-		# Backenriemen unter dem Auge entlang
+		# Cheek strap running along below the eye
 		_strap(k, hs, [[crown_z, 1.8 * s], [-0.16, 1.72 * s], [-0.45, 1.68 * s], [nose_z, 1.66 * s]], 0.016)
-		# Stirnriemen vor den Hoernern
+		# Browband in front of the horns
 		_strap(k, hs, [[crown_z, 1.25 * s], [-0.1, 0.8 * s], [-0.16, 0.0]], 0.014, Vector2(0.02, 0.011))
-		# Ring am Ende des Nasenriemens
+		# Ring at the end of the noseband
 		var ring: Vector3 = _surf(hs, nose_z, 1.72 * s, 0.03)
 		metal.torus(ring, Basis(Vector3.BACK, PI * 0.5), 0.034, Vector2(0.009, 0.009), 10, 5)
-	# Kurze Zuegel: von den Ringen nach hinten und im Nacken zusammengefuehrt
+	# Short reins: from the rings backwards and joined at the nape
 	var rein := PackedVector3Array()
 	var rr := PackedVector2Array()
 	var right: Array[Vector3] = [
@@ -652,7 +652,7 @@ func _bridle() -> void:
 	k.loft(path[0], path[1], 6, Vector3.UP, true)
 	k.attach(node, leather_dark)
 	metal.attach(node, brass, false)
-	# Kinnriemen am beweglichen Unterkiefer
+	# Chin strap on the movable lower jaw
 	var chin := _node(rig.jaw, Vector3.ZERO, "ChinStrap")
 	var kc := MeshKit.new()
 	_wrap(kc, _jaw_sm, nose_z + 0.02 - 0.026, nose_z + 0.02 + 0.026, PI - 1.45, PI + 1.45, 0.012, 1, 10)

@@ -1,7 +1,7 @@
 class_name RaceScene
 extends Node3D
-## Ein komplettes Rennen: baut Welt und Strecke, startet die Drachen, zaehlt Runden,
-## ermittelt die Platzierung und zeigt das Ergebnis.
+## A complete race: builds world and track, starts the dragons, counts laps,
+## determines the ranking and shows the result.
 
 enum State { COUNTDOWN, RACING, FINISHED, RESULTS }
 
@@ -13,10 +13,10 @@ var treats: Array[Treat] = []
 var winds: Array[WindZone] = []
 var huds: Array[Hud] = []
 var gate_offsets := PackedFloat32Array()
-## Lichter Radius jedes Rings (in "Schwer" abwechselnd gross und klein).
+## Clear radius of each ring (in "Schwer" alternating large and small).
 var gate_radii := PackedFloat32Array()
 var gates: Array[Node3D] = []
-## Leuchtringe, die je beobachtetem Drachen den naechsten Ring hervorheben.
+## Glow rings that highlight the next ring for each watched dragon.
 var highlights: Array[Node3D] = []
 var highlight_gate: Array[int] = []
 var watched: Array[Racer] = []
@@ -49,7 +49,7 @@ func _ready() -> void:
 	_setup_highlights()
 	if Game.opts.has("timescale"):
 		Engine.time_scale = float(Game.opts["timescale"])
-	print("Strecke '%s': %d m je Runde, %d Runden" % [def.display_name, int(path.length), def.laps])
+	print("Track '%s': %d m per lap, %d laps" % [def.display_name, int(path.length), def.laps])
 
 
 func _exit_tree() -> void:
@@ -82,13 +82,13 @@ func _build_course() -> void:
 		winds.append(zone)
 
 
-## Lage eines Rings; das Tor-Modell ist fuer die normale Groesse gebaut und wird skaliert.
+## Placement of a ring; the gate model is built for the normal size and gets scaled.
 func _gate_transform(i: int) -> Transform3D:
 	var s := gate_offsets[i]
 	return Transform3D(path.frame_at(s).scaled(Vector3.ONE * (gate_radii[i] / def.gate_radius)), path.pos_at(s))
 
 
-## Nummer des naechsten Rings, der ab Streckenmeter s vor einem liegt.
+## Number of the next ring that lies ahead from track meter s.
 func next_gate(s: float) -> int:
 	var count := gate_offsets.size()
 	var spacing := path.length / count
@@ -102,7 +102,7 @@ func gate_radius_at(i: int) -> float:
 func _spawn_racers() -> void:
 	_autopilot = Game.opts.has("autopilot")
 	var humans := 0 if _autopilot else Game.player_count()
-	# Im Training fliegt der Spieler allein.
+	# In training the player flies alone.
 	var count := 1 if Game.mode == Game.Mode.TRAINING and not _autopilot else 2
 	for i in count:
 		var r := Racer.new()
@@ -123,7 +123,7 @@ func _spawn_racers() -> void:
 		racers.append(r)
 
 
-# ---------------------------------------------------------------- Ansichten
+# ---------------------------------------------------------------- Views
 
 func human_count() -> int:
 	var n := 0
@@ -133,7 +133,7 @@ func human_count() -> int:
 	return n
 
 
-## Fortschritt des fuehrenden menschlichen Spielers (fuer das Gummiband der Computergegner).
+## Progress of the leading human player (for the rubber banding of the AI opponents).
 func human_progress() -> float:
 	var best := -1e9
 	for r in racers:
@@ -154,7 +154,7 @@ func _setup_views() -> void:
 			watched.append(racers[0])
 
 	if Game.opts.has("cam"):
-		# Testhilfe: feste Kamera, --cam=x,y,z,zielx,ziely,zielz
+		# Test helper: fixed camera, --cam=x,y,z,targetx,targety,targetz
 		var v: PackedFloat64Array = String(Game.opts["cam"]).split_floats(",")
 		var fixed := Camera3D.new()
 		fixed.far = 6000.0
@@ -177,7 +177,7 @@ func _setup_views() -> void:
 		_add_hud(watched[0], 0.0, 1.0)
 		return
 
-	# Geteilter Bildschirm: je Spieler ein eigenes Bild derselben 3D-Welt.
+	# Split screen: each player gets their own view of the same 3D world.
 	get_tree().root.disable_3d = true
 	var back := CanvasLayer.new()
 	back.layer = -1
@@ -194,7 +194,7 @@ func _setup_views() -> void:
 		_views.append(svp)
 		var cam := ChaseCamera.new()
 		cam.target = watched[i]
-		# Jede Kamera zeigt nur die Ring-Hervorhebung des eigenen Spielers (Ebene 2 bzw. 3).
+		# Each camera shows only the ring highlight of its own player (layer 2 or 3).
 		cam.cull_mask = 0xFFFFF & ~(1 << (2 - i))
 		svp.add_child(cam)
 		cam.make_current()
@@ -235,13 +235,13 @@ func _add_hud(r: Racer, left: float, right: float) -> void:
 	huds.append(hud)
 
 
-# ---------------------------------------------------------------- Naechster Ring
+# ---------------------------------------------------------------- Next ring
 
-## Je beobachtetem Drachen ein Leuchtring, der immer am naechsten Ring sitzt.
+## One glow ring per watched dragon that always sits at the next ring.
 func _setup_highlights() -> void:
 	for i in watched.size():
 		var glow := world.make_highlight(def.gate_radius)
-		# Im geteilten Bildschirm liegt jede Hervorhebung auf einer eigenen Ebene.
+		# In split screen each highlight lies on its own layer.
 		if watched.size() > 1:
 			for mesh in glow.get_children():
 				if mesh is VisualInstance3D:
@@ -255,7 +255,7 @@ func _setup_highlights() -> void:
 func _update_highlights() -> void:
 	for i in highlights.size():
 		var r := watched[i]
-		# Der Ring bleibt noch markiert, bis der Drache 3 m hindurch ist.
+		# The ring stays marked until the dragon is 3 m through it.
 		var idx := next_gate(r.offset - 3.0)
 		highlights[i].visible = not r.is_finished()
 		if idx != highlight_gate[i]:
@@ -263,7 +263,7 @@ func _update_highlights() -> void:
 			highlights[i].transform = _gate_transform(idx)
 
 
-# ---------------------------------------------------------------- Ablauf
+# ---------------------------------------------------------------- Flow
 
 func _process(delta: float) -> void:
 	match state:
@@ -308,7 +308,7 @@ func _update_race() -> void:
 				r.eat_treat()
 		if r.player >= 0 and state != State.RESULTS:
 			Sfx.set_wind(r.player, clampf((r.speed - 15.0) / 65.0, 0.05, 1.0) + (0.3 if r.in_wind else 0.0))
-	# Platzierung: wer im Ziel ist, steht nach Zielzeit vorn, sonst zaehlt der Fortschritt.
+	# Ranking: whoever has finished comes first by finish time, otherwise progress counts.
 	var order := racers.duplicate()
 	order.sort_custom(func(a: Racer, b: Racer) -> bool:
 		if a.is_finished() != b.is_finished():
@@ -334,20 +334,20 @@ func _on_lap(r: Racer, lap_time: float) -> void:
 
 
 func _on_finished(r: Racer) -> void:
-	print("Im Ziel: %s  %s  (abgeprallt: %d, Strafen: %d)" % [r.display_name(), Save.format_time(r.finish_time), r.bounces, r.penalties])
+	print("Finished: %s  %s  (bounced off: %d, penalties: %d)" % [r.display_name(), Save.format_time(r.finish_time), r.bounces, r.penalties])
 	if r.player >= 0:
 		Sfx.play("finish")
 		for h in huds:
 			if h.racer == r:
 				h.big("ZIEL!", 3.0, Color(1.0, 0.85, 0.25))
-		# Nach dem Zieleinlauf fliegt der Drache von selbst weiter.
+		# After crossing the finish line the dragon keeps flying on its own.
 		r.pilot = AiPilot.new(r, self, 0.5)
 	var waiting := false
 	for other in racers:
 		if not other.is_finished() and (other.player >= 0 or _autopilot):
 			waiting = true
 	if waiting:
-		# Der zweite Spieler bekommt noch Zeit, das Rennen zu beenden.
+		# The second player still gets time to finish the race.
 		if _timeout <= 0.0 and r.player >= 0:
 			_timeout = 45.0
 	else:
@@ -382,7 +382,7 @@ func _show_results() -> void:
 		panel.add_row("%d.   %s" % [r.place, r.display_name()], right_text, r.def.body_color.lightened(0.5), r.place == 1)
 		if Game.ring_rules() and r.player >= 0:
 			panel.add_line("Am Ring abgeprallt: %d   ·   Ringe verpasst: %d" % [r.bounces, r.penalties], 22, UiKit.MUTED)
-		print("Ergebnis: ", line)
+		print("Result: ", line)
 		Game.last_results.append({"place": r.place, "dragon": r.def.id, "time": r.finish_time})
 		if r.player >= 0 and r.is_finished() and Save.submit_time(def.id, r.finish_time):
 			new_best = true

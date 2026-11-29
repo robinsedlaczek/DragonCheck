@@ -1,7 +1,7 @@
 shader_type spatial;
-// Prozedurale Baustoffe ohne Texturen. Muster werden aus der Objektposition berechnet
-// (Projektion entlang der staerksten Normalenachse), daher sind keine sauberen UVs noetig.
-// mode: 0 Rauschen, 1 Mauerwerk, 2 Holzbretter, 3 Dachschindeln, 4 Fels, 5 Fachwerk/Putz, 6 Stroh
+// Procedural building materials without textures. Patterns are computed from the object position
+// (projection along the strongest normal axis), so no clean UVs are needed.
+// mode: 0 noise, 1 masonry, 2 wooden planks, 3 roof shingles, 4 rock, 5 half-timbering/plaster, 6 straw
 
 #include "noise.gdshaderinc"
 
@@ -36,7 +36,7 @@ void fragment() {
 	float grain = fbm(p * 6.0);
 
 	if (mode == 1) {
-		// Mauerwerk: versetzte Quader mit Fugen
+		// Masonry: staggered blocks with joints
 		vec2 q = p * vec2(0.7, 1.4);
 		float row = floor(q.y);
 		q.x += mod(row, 2.0) * 0.5;
@@ -49,7 +49,7 @@ void fragment() {
 		col *= mix(0.4, 1.0, joint) * (0.85 + 0.3 * fbm(p * 2.5));
 		height = joint * (0.8 + 0.2 * tone) + grain * 0.15;
 	} else if (mode == 2) {
-		// Holzbretter mit Maserung
+		// Wooden planks with grain
 		float board = floor(p.x * 2.2);
 		float f = fract(p.x * 2.2);
 		float gap = smoothstep(0.0, 0.06, f) * smoothstep(1.0, 0.94, f);
@@ -58,7 +58,7 @@ void fragment() {
 		col *= mix(0.35, 1.0, gap);
 		height = gap * 0.7 + rings * 0.2;
 	} else if (mode == 3) {
-		// Dachschindeln: ueberlappende Reihen
+		// Roof shingles: overlapping rows
 		vec2 q = p * vec2(1.6, 2.2);
 		float row = floor(q.y);
 		q.x += mod(row, 2.0) * 0.5;
@@ -69,14 +69,14 @@ void fragment() {
 		col = mix(color_a, color_b, tone) * mix(0.45, 1.0, lip * side) * (0.85 + 0.3 * grain);
 		height = lip * side;
 	} else if (mode == 4) {
-		// Fels: Schichtung und Risse
+		// Rock: layering and cracks
 		float strata = fbm(vec2(p.x * 0.3, p.y * 2.5));
 		vec3 cell = voronoi(p * 0.6 + grain);
 		float crack = smoothstep(0.0, 0.08, cell.y - cell.x);
 		col = mix(color_a, color_b, strata) * (0.7 + 0.5 * grain) * mix(0.5, 1.0, crack);
 		height = crack * 0.6 + strata * 0.5 + grain * 0.3;
 	} else if (mode == 5) {
-		// Putz mit dunklen Fachwerkbalken
+		// Plaster with dark half-timbering beams
 		vec2 f = fract(p * vec2(0.35, 0.33));
 		float beam = min(smoothstep(0.0, 0.09, f.x) * smoothstep(1.0, 0.91, f.x),
 				smoothstep(0.0, 0.1, f.y) * smoothstep(1.0, 0.9, f.y));
@@ -86,7 +86,7 @@ void fragment() {
 		height = beam * 0.3 + grain * 0.1;
 		rough = mix(0.7, roughness, beam);
 	} else if (mode == 6) {
-		// Stroh / Heu: lange Fasern
+		// Straw / hay: long fibers
 		float fibre = fbm(vec2(p.x * 30.0, p.y * 2.0));
 		float clump = fbm(p * 1.5);
 		col = mix(color_b, color_a, fibre) * (0.7 + 0.5 * clump);

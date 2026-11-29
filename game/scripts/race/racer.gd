@@ -1,6 +1,6 @@
 class_name Racer
 extends Node3D
-## Ein Drache im Rennen: Flugphysik, Turbo, Gegenwind, Streckenfortschritt und Runden.
+## A dragon in the race: flight physics, boost, headwind, track progress and laps.
 
 signal lap_done(racer: Racer, lap_time: float)
 signal finished(racer: Racer)
@@ -16,11 +16,11 @@ var pilot: Pilot
 var path: TrackPath
 var world: WorldBase
 var index := 0
-## Spielerindex bei Menschen, -1 beim Computergegner.
+## Player index for humans, -1 for the AI opponent.
 var player := -1
 var laps := 3
-## Ab Schwierigkeit "Normal" gelten die Ringregeln (hard). Streckenmeter aller Ringe und
-## der lichte Radius jedes Rings (in "Schwer" abwechselnd gross und klein).
+## From difficulty "Normal" upwards the ring rules apply (hard). Track meters of all rings and
+## the clear radius of each ring (in "Schwer" alternating large and small).
 var hard := false
 var gates := PackedFloat32Array()
 var gate_radii := PackedFloat32Array()
@@ -30,7 +30,7 @@ var pitch := 0.0
 var roll := 0.0
 var speed := 0.0
 var boost := 0.0
-## Wird vom Rennen jedes Bild gesetzt: Schub der Windzone an der aktuellen Position.
+## Set by the race every frame: push of the wind zone at the current position.
 var wind_target := Vector3.ZERO
 var wind := Vector3.ZERO
 var in_wind := false
@@ -45,10 +45,10 @@ var finish_time := -1.0
 var place := 1
 var active := false
 var off_track := 0.0
-## Zaehler fuer die Schwierigkeit "Normal".
+## Counters for difficulty "Normal".
 var bounces := 0
 var penalties := 0
-## Wie viele Leckerlis der Drache gefressen hat.
+## How many treats the dragon has eaten.
 var treats_eaten := 0
 
 var _safe_progress := 0.0
@@ -109,8 +109,8 @@ func _process(delta: float) -> void:
 		visual.flap_amp = 0.85
 		_apply_transform()
 		return
-	# Die Flugphysik laeuft in kleinen festen Teilschritten. So bleibt sie auch bei
-	# Rucklern oder im Zeitraffer (Testlaeufe) stabil.
+	# The flight physics runs in small fixed substeps. This keeps it stable even with
+	# stutters or in fast-forward (test runs).
 	var remaining := minf(delta, 1.0)
 	while remaining > 0.0001:
 		var dt := minf(remaining, 0.035)
@@ -132,13 +132,13 @@ func _step(dt: float) -> void:
 	_throttle = pilot.throttle()
 	var brake := pilot.brake()
 
-	# Lenken: Gieren direkt, Nicken federt in die Waagerechte zurueck, Rollen folgt der Kurve.
+	# Steering: yaw directly, pitch springs back to level, roll follows the turn.
 	var agility := def.turn_rate * (0.8 if boost > 0.0 else 1.0)
 	yaw -= _steer.x * agility * dt
 	pitch += (_steer.y * MAX_PITCH - pitch) * minf(dt * 3.4, 1.0)
 	roll = lerpf(roll, -_steer.x * deg_to_rad(54.0), minf(dt * 4.5, 1.0))
 
-	# Tempo
+	# Speed
 	var target := def.cruise_speed + _throttle * (def.max_speed - def.cruise_speed) - brake * def.cruise_speed * 0.55
 	target -= sin(pitch) * 9.0
 	var accel := def.acceleration
@@ -150,7 +150,7 @@ func _step(dt: float) -> void:
 		accel = 20.0
 	speed = move_toward(speed, target, accel * dt)
 
-	# Gegenwind drueckt den Drachen zurueck
+	# Headwind pushes the dragon back
 	var was_in_wind := in_wind
 	in_wind = wind_target.length() > 8.0
 	wind = wind.lerp(wind_target, minf(dt * 5.0, 1.0))
@@ -162,7 +162,7 @@ func _step(dt: float) -> void:
 	var fwd := -Basis.from_euler(Vector3(pitch, yaw, 0.0)).z
 	position += (fwd * speed + wind) * dt
 
-	# Boden, Decke und Hindernisse
+	# Ground, ceiling and obstacles
 	var ground := world.height_at(position.x, position.z) + world.floor_margin
 	if position.y < ground:
 		position.y = lerpf(position.y, ground, minf(dt * 10.0, 1.0))
@@ -213,9 +213,9 @@ func _track(dt: float, fwd: Vector3) -> void:
 			finished.emit(self)
 
 
-## Schwierigkeit "Normal": prueft jeden Ring, dessen Ebene in diesem Schritt ueberquert wurde.
-## Am Rahmen prallt der Drache ab und verliert Tempo; ein ausgelassener Ring kostet 100 m.
-## Gibt true zurueck, wenn der Drache versetzt wurde.
+## Difficulty "Normal": checks every ring whose plane was crossed in this step.
+## At the frame the dragon bounces off and loses speed; a skipped ring costs 100 m.
+## Returns true if the dragon was moved.
 func _check_gates(before: float, now: float) -> bool:
 	for i in gates.size():
 		var g := gates[i]
@@ -234,7 +234,7 @@ func _check_gates(before: float, now: float) -> bool:
 		boost = 0.0
 		wind = Vector3.ZERO
 		if d <= gate_radius + 4.6:
-			# Am Rahmen abgeprallt: ein Stueck zurueck und zur Ringmitte hin.
+			# Bounced off the frame: a bit back and towards the ring center.
 			position = centre - tangent * 9.0 + lateral.normalized() * (gate_radius - 6.5)
 			yaw = atan2(-tangent.x, -tangent.z)
 			pitch = asin(clampf(tangent.y, -1.0, 1.0))
@@ -244,20 +244,20 @@ func _check_gates(before: float, now: float) -> bool:
 			offset = s2
 			bounces += 1
 			if Game.opts.has("race-log"):
-				print("Abgeprallt: ", def.display_name, " bei ", int(g), " m, Abstand ", snappedf(d, 0.1))
+				print("Bounced off: ", def.display_name, " at ", int(g), " m, distance ", snappedf(d, 0.1))
 			if player >= 0:
 				Sfx.play("wind_hit", 2.0, 1.5)
 				Players.rumble(player, 0.8, 0.8, 0.35)
 				message.emit("Autsch! Am Ring abgeprallt", 1.4, Color(1.0, 0.6, 0.3))
 		else:
-			# Ring ausgelassen: 100 m Strafe.
+			# Ring skipped: 100 m penalty.
 			progress = progress - past - 100.0
 			_safe_progress = minf(_safe_progress, progress)
 			_place_on_track(progress, Vector2.ZERO)
 			speed = def.cruise_speed * 0.6
 			penalties += 1
 			if Game.opts.has("race-log"):
-				print("Ring verpasst: ", def.display_name, " bei ", int(g), " m, Abstand ", snappedf(d, 0.1), " -> zurueck auf ", int(progress), " m")
+				print("Ring missed: ", def.display_name, " at ", int(g), " m, distance ", snappedf(d, 0.1), " -> back to ", int(progress), " m")
 			if player >= 0:
 				Sfx.play("wind_hit", 0.0, 0.7)
 				Players.rumble(player, 0.4, 1.0, 0.5)
@@ -267,7 +267,7 @@ func _check_gates(before: float, now: float) -> bool:
 	return false
 
 
-## Setzt den Drachen an den letzten sicheren Punkt der Strecke zurueck.
+## Resets the dragon to the last safe point of the track.
 func respawn() -> void:
 	progress = _safe_progress
 	off_track = 0.0

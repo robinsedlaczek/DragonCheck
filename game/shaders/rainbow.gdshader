@@ -1,11 +1,11 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled, depth_draw_never;
-// Regenbogen: UV.x laeuft quer ueber das Band (0 = innen, 1 = aussen), UV.y entlang des Bogens (0..1).
+// Rainbow: UV.x runs across the band (0 = inside, 1 = outside), UV.y along the arc (0..1).
 
 uniform float strength = 0.75;
 
 vec3 hue(float t) {
-	// von Violett (innen) ueber Blau, Gruen, Gelb, Orange nach Rot (aussen)
+	// from violet (inside) via blue, green, yellow, orange to red (outside)
 	vec3 c = clamp(abs(mod((1.0 - t) * 4.6 + vec3(0.0, 4.0, 2.0), 6.0) - 3.0) - 1.0, 0.0, 1.0);
 	return c;
 }

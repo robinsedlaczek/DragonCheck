@@ -1,5 +1,5 @@
 extends Node
-## Ton. Alle Klaenge werden beim Start berechnet, es gibt keine Audiodateien.
+## Sound. All sounds are computed at startup, there are no audio files.
 
 const RATE := 22050
 
@@ -59,7 +59,7 @@ func play(sound: String, volume_db: float = 0.0, pitch: float = 1.0) -> void:
 	p.play()
 
 
-## Fahrtwind eines Spielers; intensity 0..1 steuert Lautstaerke und Tonhoehe.
+## Airstream of a player; intensity 0..1 controls volume and pitch.
 func set_wind(player: int, intensity: float) -> void:
 	if not enabled or player >= _wind.size():
 		return
@@ -95,7 +95,7 @@ func _make(seconds: float, fn: Callable) -> AudioStreamWAV:
 	return _wav(bytes, false, n)
 
 
-## Gefiltertes Rauschen. smoothing: kleiner = dumpfer. Optional mit Sinus-Sweep.
+## Filtered noise. smoothing: smaller = duller. Optionally with a sine sweep.
 func _noise(seconds: float, smoothing: float, env: Callable, f0: float, f1: float, loop: bool = false) -> AudioStreamWAV:
 	var n := int(seconds * RATE)
 	var samples := PackedFloat32Array()
@@ -113,7 +113,7 @@ func _noise(seconds: float, smoothing: float, env: Callable, f0: float, f1: floa
 			v = v * 0.7 + sin(phase) * 0.25
 		samples[i] = v * float(env.call(k))
 	if loop:
-		# Ende in den Anfang ueberblenden, damit die Schleife nicht knackt.
+		# Crossfade the end into the beginning so the loop does not click.
 		var fade := 3000
 		for i in fade:
 			var a := float(i) / fade

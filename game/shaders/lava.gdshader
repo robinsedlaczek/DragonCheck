@@ -1,5 +1,5 @@
 shader_type spatial;
-// Lava: gluehende, langsam fliessende Masse mit dunklen, erkalteten Schollen.
+// Lava: glowing, slowly flowing mass with dark, cooled slabs.
 
 #include "noise.gdshaderinc"
 

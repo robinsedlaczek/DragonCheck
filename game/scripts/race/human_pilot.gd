@@ -1,6 +1,6 @@
 class_name HumanPilot
 extends Pilot
-## Steuerung durch einen Spieler (Controller oder Tastatur, siehe Autoload "Players").
+## Control by a player (controller or keyboard, see autoload "Players").
 
 var player := 0
 

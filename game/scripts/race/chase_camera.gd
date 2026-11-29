@@ -1,6 +1,6 @@
 class_name ChaseCamera
 extends Camera3D
-## Verfolgerkamera hinter einem Drachen. Federt nach und weitet das Sichtfeld beim Turbo.
+## Chase camera behind a dragon. Follows with a spring and widens the field of view during boost.
 
 var target: Racer
 

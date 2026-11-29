@@ -1,8 +1,8 @@
 class_name TrackRoulette
 extends Control
-## "Das Rennen geht gleich los": zeigt alle Strecken als kleine Karten und lost die
-## Rennstrecke aus. Die Markierung springt wie bei einem Gluecksrad von Karte zu Karte,
-## wird dabei langsamer und bleibt auf der ausgelosten Strecke stehen.
+## "Das Rennen geht gleich los": shows all tracks as small maps and draws the
+## race track at random. The marker jumps from map to map like on a wheel of fortune,
+## slows down while doing so and stops on the drawn track.
 
 signal finished(track_id: StringName)
 
@@ -82,7 +82,7 @@ func _init() -> void:
 	_result.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(_result)
 
-	# Die Strecke steht von Anfang an fest; das Rad dreht einige Runden und haelt dort an.
+	# The track is fixed from the start; the wheel turns a few rounds and stops there.
 	_target = randi() % _tracks.size()
 	if Game.opts.has("roulette-track"):
 		_target = Tracks.index_of(StringName(Game.opts["roulette-track"]))
@@ -99,7 +99,7 @@ func _highlight() -> void:
 func _process(delta: float) -> void:
 	if _done >= 0.0:
 		_done += delta
-		# Die gewaehlte Karte pulsiert, dann geht es los.
+		# The chosen map pulses, then the race starts.
 		_cards[_target].scale = Vector2.ONE * (1.0 + 0.04 * sin(_done * 9.0))
 		if _done > 2.4:
 			set_process(false)
@@ -119,7 +119,7 @@ func _process(delta: float) -> void:
 	_steps_left -= 1
 	_highlight()
 	Sfx.play("click", -6.0, 1.0 + 0.5 * float(_steps_left) / 20.0)
-	# Zum Ende hin immer langsamer
+	# Slower and slower towards the end
 	if _steps_left < 9:
 		_interval *= 1.3
 	_timer = _interval

@@ -1,7 +1,7 @@
 class_name MeadowBall
 extends Node3D
-## Bunter Ball auf der Drachenwiese. Die Drachen stupsen ihn an; er rollt, huepft und prallt
-## an Teich, Stall, Nest und Baeumen ab. Spielen zwei Drachen, sind sie abwechselnd dran.
+## Colourful ball on the dragon meadow. The dragons nudge it; it rolls, bounces and rebounds
+## off pond, stable, nest and trees. When two dragons play, they take turns.
 
 const RADIUS := 1.3
 const CENTRE := Vector3(6.0, 0.0, 16.0)
@@ -9,7 +9,7 @@ const FIELD := 46.0
 
 var world: MeadowWorld
 var velocity := Vector3.ZERO
-## Drachen, die gerade mitspielen (hoechstens zwei), und wer als Naechster stupsen darf.
+## Dragons currently playing (at most two), and who may nudge next.
 var players: Array[MeadowDragon] = []
 var turn := 0
 
@@ -28,7 +28,7 @@ func is_resting() -> bool:
 	return velocity.length() < 1.2
 
 
-## Wer ist dran? Bei einem einzelnen Spieler immer er selbst.
+## Whose turn is it? With a single player always that player.
 func is_turn_of(dragon: MeadowDragon) -> bool:
 	if players.size() < 2:
 		return true
@@ -52,16 +52,16 @@ func _process(delta: float) -> void:
 			velocity.y = -velocity.y * 0.5
 		else:
 			velocity.y = 0.0
-		# Rollreibung
+		# Rolling friction
 		var flat := Vector3(velocity.x, 0, velocity.z)
 		flat = flat.move_toward(Vector3.ZERO, (2.0 + flat.length() * 0.5) * dt)
 		velocity.x = flat.x
 		velocity.z = flat.z
-	# An Hindernissen und am Rand des Spielfelds abprallen
+	# Bounce off obstacles and the edge of the playing field
 	for b in world.blocks():
 		_bounce(Vector2(b.x, b.z), b.y + RADIUS, false)
 	_bounce(Vector2(CENTRE.x, CENTRE.z), FIELD, true)
-	# Sichtbar rollen
+	# Roll visibly
 	var flat_speed := Vector3(velocity.x, 0, velocity.z)
 	if flat_speed.length() > 0.05:
 		var axis := Vector3.UP.cross(flat_speed.normalized())
@@ -79,7 +79,7 @@ func _bounce(centre: Vector2, radius: float, inside: bool) -> void:
 	position.z = target.y
 	var v := Vector2(velocity.x, velocity.z)
 	var along := v.dot(n)
-	# Nur umlenken, wenn der Ball in das Hindernis hinein bzw. aus dem Feld hinaus rollt.
+	# Only deflect when the ball rolls into the obstacle or out of the field.
 	if (inside and along > 0.0) or (not inside and along < 0.0):
 		v -= n * along * 1.6
 		velocity.x = v.x

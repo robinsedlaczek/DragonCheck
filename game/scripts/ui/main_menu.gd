@@ -1,13 +1,13 @@
 class_name MainMenu
 extends Control
-## Hauptmenue mit Seiten: Start, Rennen (1 oder 2 Spieler), Training, Einstellungen.
-## Komplett mit dem Controller bedienbar (A = bestaetigen, B = zurueck).
+## Main menu with pages: start, race (1 or 2 players), training, settings.
+## Fully operable with the controller (A = confirm, B = back).
 
-## Welcher Drache gerade im Menue betrachtet wird (-1 = keiner).
+## Which dragon is currently being looked at in the menu (-1 = none).
 signal focus_changed(dragon_index: int)
-## Rennen starten; die Strecke wird ausgelost.
+## Start a race; the track is drawn at random.
 signal race_requested
-## Training starten mit der gewaehlten Strecke.
+## Start training with the chosen track.
 signal training_requested
 
 const PAGE_TITLES := {
@@ -34,7 +34,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
-	# Linke Karte: Titel, Menue, Erklaerung
+	# Left card: title, menu, explanation
 	var panel := UiKit.card(UiKit.PANEL, 28, 34)
 	panel.anchor_bottom = 1.0
 	panel.offset_left = 36
@@ -78,7 +78,7 @@ func _ready() -> void:
 	info_col.add_child(_devices)
 	box.add_child(info_card)
 
-	# Rechts oben: Vorschau der gewaehlten Strecke (Training)
+	# Top right: preview of the chosen track (training)
 	_preview = UiKit.card(UiKit.PANEL, 22, 18)
 	var pv := VBoxContainer.new()
 	pv.add_theme_constant_override("separation", 4)
@@ -95,7 +95,7 @@ func _ready() -> void:
 	add_child(_preview)
 	UiKit.pin(_preview, 1.0, 0.0, Vector2(-36, 36))
 
-	# Rechts unten: Bedienhinweis
+	# Bottom right: control hint
 	var hint := UiKit.card(UiKit.PANEL, 16, 12)
 	hint.add_child(UiKit.label("Stick / Steuerkreuz  wählen      A  bestätigen      B  zurück", 21, UiKit.MUTED))
 	add_child(hint)
@@ -114,7 +114,7 @@ func _gap(height: int) -> Control:
 	return gap
 
 
-# ---------------------------------------------------------------- Seiten
+# ---------------------------------------------------------------- Pages
 
 func _show_page(page: String) -> void:
 	_page = page
@@ -156,7 +156,7 @@ func _show_page(page: String) -> void:
 			menu.add_item("quit", "Beenden")
 			if Game.vr_active:
 				menu.set_item_visible("race2", false)
-	# In den Einstellungen und im Spiel zu zweit beide Controller-Zuordnungen zeigen.
+	# In the settings and in the two-player game show both controller assignments.
 	Players.assign(2 if _page == "race2" or _page == "settings" else 1)
 	_refresh()
 
@@ -208,7 +208,7 @@ func _on_chosen(id: String) -> void:
 			Game.quit()
 
 
-# ---------------------------------------------------------------- Anzeige
+# ---------------------------------------------------------------- Display
 
 func _refresh() -> void:
 	var d1 := DragonRegistry.by_id(Game.dragon_ids[0])

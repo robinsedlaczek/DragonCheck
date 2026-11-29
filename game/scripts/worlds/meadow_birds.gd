@@ -1,7 +1,7 @@
 class_name MeadowBirds
 extends Node3D
-## Vogelschwarm, der in weitem Bogen ueber die Drachenwiese zieht. Fliegende Drachen
-## koennen sich hinter den Schwarm setzen und ein Stueck mitfliegen.
+## Flock of birds that travels in a wide arc over the dragon meadow. Flying dragons
+## can fall in behind the flock and fly along for a while.
 
 const SPEED := 11.0
 
@@ -14,7 +14,7 @@ var _birds: Array[Node3D] = []
 func setup(seed_angle: float) -> void:
 	_angle = seed_angle
 	var k := MeshKit.new()
-	# Koerper (hell), Fluegel mit dunklen Spitzen; Blick nach -z
+	# Body (light), wings with dark tips; facing -z
 	k.color = Color(0.95, 0.95, 0.93)
 	k.sphere(Vector3.ZERO, Vector3(0.16, 0.14, 0.5), 5, 8)
 	k.sphere(Vector3(0, 0.05, -0.55), Vector3(0.1, 0.1, 0.16), 4, 6)
@@ -24,7 +24,7 @@ func setup(seed_angle: float) -> void:
 		k.ctri(Vector3(0, 0, -0.25), Vector3(s * 0.9, 0, -0.1), Vector3(0, 0, 0.3), white, white, white)
 		k.ctri(Vector3(s * 0.9, 0, -0.1), Vector3(s * 1.7, 0, 0.15), Vector3(0, 0, 0.3), white, dark, white)
 	var mesh := k.commit()
-	# Keilformation
+	# V formation
 	for i in 7:
 		var bird := MeshInstance3D.new()
 		bird.mesh = mesh
@@ -55,7 +55,7 @@ func _step(dt: float) -> void:
 	basis = Basis.looking_at(heading, Vector3.UP)
 
 
-## Platz hinter dem Schwarm fuer einen mitfliegenden Drachen.
+## Spot behind the flock for a dragon flying along.
 func follow_point(slot: int) -> Vector3:
 	var side := basis.x * ((slot % 2) * 2.0 - 1.0) * 7.0
 	return position - heading * 15.0 + Vector3(0, 1.5, 0) + side

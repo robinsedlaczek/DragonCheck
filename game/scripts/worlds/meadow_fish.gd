@@ -1,8 +1,8 @@
 class_name MeadowFish
 extends Node3D
-## Ein Fisch im Teich der Drachenwiese. Er zieht Kreise dicht unter der Wasseroberflaeche
-## (der Ruecken schaut heraus) und springt ab und zu. Wird er von einem Drachen geschnappt,
-## taucht er ab und kommt spaeter wieder.
+## A fish in the pond of the dragon meadow. It swims in circles just below the water surface
+## (its back sticks out) and jumps now and then. When a dragon snaps it,
+## it dives and comes back later.
 
 const WATER_Y := -0.55
 
@@ -23,7 +23,7 @@ func setup(pond: Vector3, r: float, color: Color, rng: RandomNumberGenerator) ->
 	speed = rng.randf_range(0.35, 0.7) * (1.0 if rng.randf() < 0.5 else -1.0)
 	_next_jump = rng.randf_range(2.0, 9.0)
 	var k := MeshKit.new()
-	# Koerper entlang -z (Schwimmrichtung), Schwanzflosse hinten
+	# Body along -z (swimming direction), tail fin at the back
 	k.sphere(Vector3.ZERO, Vector3(0.22, 0.3, 0.75), 6, 9)
 	var m := Mat.std(color, 0.3, 0.1)
 	m.emission_enabled = true
@@ -43,7 +43,7 @@ func is_catchable() -> bool:
 	return _hidden <= 0.0
 
 
-## Vom Drachen geschnappt: der Fisch verschwindet eine Weile.
+## Snapped by the dragon: the fish disappears for a while.
 func catch_fish() -> void:
 	_hidden = 14.0
 	visible = false
@@ -63,12 +63,12 @@ func _process(delta: float) -> void:
 		_jump = 1.0
 		_next_jump = randf_range(5.0, 12.0)
 	if _jump > 0.0:
-		# Sprung in einem Bogen aus dem Wasser
+		# Jump in an arc out of the water
 		_jump = maxf(_jump - delta * 1.1, 0.0)
 		var k := 1.0 - _jump
 		y += sin(k * PI) * 1.8
 		pitch = cos(k * PI) * 0.9
 	position = centre + Vector3(cos(angle) * radius, y, sin(angle) * radius)
-	# Blick in Schwimmrichtung (Tangente des Kreises)
+	# Facing the swimming direction (tangent of the circle)
 	var dir := Vector3(-sin(angle), 0, cos(angle)) * signf(speed)
 	basis = Basis.looking_at(dir, Vector3.UP) * Basis(Vector3.RIGHT, pitch)

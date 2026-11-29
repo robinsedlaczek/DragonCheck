@@ -1,6 +1,6 @@
 class_name MeadowScene
 extends Node3D
-## Startbildschirm: die Drachenwiese mit dem Hauptmenue davor.
+## Start screen: the dragon meadow with the main menu in front of it.
 
 var world: MeadowWorld
 var cam: Camera3D
@@ -30,7 +30,7 @@ func _ready() -> void:
 		cam.make_current()
 	_ui = Game.ui_layer(self)
 	if Game.opts.has("no-menu"):
-		# Testhilfe: Wiese ohne Menue (fuer Bildschirmfotos)
+		# Test helper: meadow without menu (for screenshots)
 		_ui.visible = false
 	_menu = MainMenu.new()
 	_menu.focus_changed.connect(_on_focus)
@@ -40,7 +40,7 @@ func _ready() -> void:
 	_move_camera(1.0)
 
 
-## Rennen: erst das Gluecksrad zeigen, das die Strecke auslost, dann starten.
+## Race: first show the wheel of fortune that draws the track, then start.
 func _on_race_requested() -> void:
 	_menu.visible = false
 	_focus = -1
@@ -63,12 +63,12 @@ func _process(delta: float) -> void:
 	_move_camera(minf(delta * 1.6, 1.0))
 
 
-## Die Kamera pendelt langsam. Wird im Menue ein Drache gewaehlt, faehrt sie zu ihm hin.
+## The camera sways slowly. When a dragon is selected in the menu, it moves towards it.
 func _move_camera(blend: float) -> void:
 	if cam == null:
 		return
 	if Game.opts.has("cam"):
-		# Testhilfe: feste Kamera, --cam=x,y,z,zielx,ziely,zielz
+		# Test helper: fixed camera, --cam=x,y,z,targetx,targety,targetz
 		var v: PackedFloat64Array = String(Game.opts["cam"]).split_floats(",")
 		cam.look_at_from_position(Vector3(v[0], v[1], v[2]), Vector3(v[3], v[4], v[5]))
 		return
@@ -82,22 +82,22 @@ func _move_camera(blend: float) -> void:
 		want_dist = 17.0
 		want_height = 4.5
 		if d.global_position.y > 10.0 and not d.is_flying():
-			# Sitzt der Drache auf dem Stalldach, schaut die Kamera von weiter oben und weiter weg.
+			# If the dragon sits on the stable roof, the camera looks from higher up and further away.
 			want_dist = 30.0
 			want_height = d.global_position.y + 4.0
-		# Immer von der offenen Wiese aus auf den Drachen schauen, damit weder Stall noch
-		# Baeume zwischen Kamera und Drache stehen - auch wenn er laeuft oder fliegt.
+		# Always look at the dragon from the open meadow so that neither the stable nor
+		# trees stand between camera and dragon - even when it walks or flies.
 		var dir := Vector3(6.0, 0.0, 34.0) - d.global_position
 		dir.y = 0.0
 		if dir.length() < 4.0:
 			dir = Vector3(0, 0, 1)
 		want_centre = atan2(dir.x, dir.z)
 	elif not world.dragons.is_empty():
-		# Uebersicht: beide Drachen im Bild behalten, wohin sie auch laufen oder fliegen.
+		# Overview: keep both dragons in view wherever they walk or fly.
 		var points: Array[Vector3] = []
 		for d in world.dragons:
 			points.append(d.global_position)
-		# Taucht das Ungeheuer auf, soll man es sehen.
+		# When the lake monster surfaces, it should be visible.
 		if world.monster != null and world.monster.is_out():
 			points.append(world.monster.global_position + Vector3(0, 3.0, 0))
 		var mid := Vector3.ZERO
@@ -114,7 +114,7 @@ func _move_camera(blend: float) -> void:
 		away.y = 0.0
 		if away.length() > 6.0:
 			want_centre = atan2(away.x, away.z) * 0.6
-	# Einem laufenden oder fliegenden Drachen zuegig folgen.
+	# Follow a walking or flying dragon swiftly.
 	_look = _look.lerp(want_look, minf(blend * (3.0 if _focus >= 0 else 1.0), 1.0))
 	_dist = lerpf(_dist, want_dist, blend)
 	_height = lerpf(_height, want_height, blend)
@@ -123,6 +123,6 @@ func _move_camera(blend: float) -> void:
 	var pos := _look + Vector3(sin(ang) * _dist, _height - _look.y, cos(ang) * _dist)
 	pos.y = maxf(pos.y, world.height_at(pos.x, pos.z) + 1.5)
 	cam.look_at_from_position(pos, _look)
-	# Leicht nach links schwenken: der Drache steht dann rechts neben dem Menue statt dahinter.
+	# Pan slightly to the left: the dragon then stands to the right of the menu instead of behind it.
 	_pan = lerpf(_pan, 0.2 if _focus >= 0 else 0.13, blend)
 	cam.rotate_object_local(Vector3.UP, _pan)

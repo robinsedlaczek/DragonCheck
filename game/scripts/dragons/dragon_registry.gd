@@ -1,6 +1,6 @@
 class_name DragonRegistry
 extends RefCounted
-## Liest alle Drachen-Definitionen aus res://data/dragons/.
+## Reads all dragon definitions from res://data/dragons/.
 
 const DIR := "res://data/dragons"
 
@@ -30,7 +30,7 @@ static func index_of(id: StringName) -> int:
 
 static func _load() -> void:
 	for file in DirAccess.get_files_at(DIR):
-		# Im exportierten Spiel heissen die Dateien "*.tres.remap".
+		# In the exported game the files are named "*.tres.remap".
 		var name := file.trim_suffix(".remap")
 		if not name.ends_with(".tres"):
 			continue

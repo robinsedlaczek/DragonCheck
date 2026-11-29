@@ -1,15 +1,15 @@
 class_name MeadowWorld
 extends WorldBase
-## Drachenwiese: Aufenthaltsort der Drachen zwischen den Rennen und Kulisse des Hauptmenues.
-## Stall, Futterplatz, Teich und Ruheplatz sind als Stationen angelegt (siehe Station).
+## Dragon meadow: where the dragons stay between races, and the backdrop of the main menu.
+## Stable, feeding place, pond and resting place are set up as stations (see Station).
 
 const POND := Vector3(-30.0, 0.0, 6.0)
-## Radius der Wasserflaeche des Sees und Hoehe des Wasserspiegels.
+## Radius of the lake's water surface and height of the water level.
 const POND_RADIUS := 21.0
 const WATER_Y := -0.55
-## So tief stehen schwimmende Drachen hoechstens im Wasser (der See ist in der Mitte tiefer).
+## Swimming dragons sink at most this deep into the water (the lake is deeper in the middle).
 const SWIM_FLOOR := -2.4
-## Das Dorf rund um die Wiese: Kirche und Dorfplatz.
+## The village around the meadow: church and village square.
 const CHURCH := Vector3(-86.0, 0.0, -112.0)
 const STABLE := Vector3(0.0, 0.0, -34.0)
 const TROUGH := Vector3(15.0, 0.0, 1.0)
@@ -20,7 +20,7 @@ const TREE_SPOTS: Array[Vector3] = [
 	Vector3(-12, 0, 52), Vector3(24, 0, -62), Vector3(-30, 0, -58),
 ]
 
-## Hoehe des Dachfirsts ueber dem Boden.
+## Height of the roof ridge above the ground.
 const ROOF_Y := 23.0
 
 var stations: Array[Station] = []
@@ -29,7 +29,7 @@ var ball: MeadowBall
 var birds: MeadowBirds
 var fish: Array[MeadowFish] = []
 var monster: MeadowMonster
-## Gebaeude des Dorfs: x, z = Mitte, y = Radius (dort wachsen keine Baeume).
+## Buildings of the village: x, z = centre, y = radius (no trees grow there).
 var buildings: Array[Vector3] = []
 
 var _noise := FastNoiseLite.new()
@@ -38,7 +38,7 @@ var _wood_dark: ShaderMaterial
 var _stone: ShaderMaterial
 var _straw: ShaderMaterial
 var _roof: ShaderMaterial
-## Hindernisse fuer die Wegfindung: x, z = Mitte, y = Radius
+## Obstacles for pathfinding: x, z = centre, y = radius
 var _blocks: Array[Vector3] = []
 
 
@@ -97,7 +97,7 @@ func _spawn_dragons() -> void:
 	]
 	for t in TREE_SPOTS:
 		_blocks.append(Vector3(t.x, 3.5, t.z))
-	# Ball, Vogelschwarm und Fische
+	# Ball, flock of birds and fish
 	var chance := RandomNumberGenerator.new()
 	if Game.opts.has("meadow-seed"):
 		chance.seed = int(Game.opts["meadow-seed"])
@@ -121,7 +121,7 @@ func _spawn_dragons() -> void:
 	monster.setup(self, chance.randi())
 	_station(Station.Kind.ROOF, "Stalldach", roof_point(0.0), roof_point(0.0) + Vector3(0, 0, 10))
 
-	# Die Drachen beginnen jedes Mal an anderen Plaetzen mit einer zufaelligen Beschaeftigung.
+	# The dragons start at different places each time, with a random activity.
 	var defs := DragonRegistry.all()
 	for i in defs.size():
 		var d := MeadowDragon.new()
@@ -132,22 +132,22 @@ func _spawn_dragons() -> void:
 		d.start_free(random_spot(chance))
 
 
-## Radius der Wasserflaeche.
+## Radius of the water surface.
 func pond_radius() -> float:
 	return POND_RADIUS
 
 
-## Hindernisse fuer Wegfindung und Ball: x, z = Mitte, y = Radius.
+## Obstacles for pathfinding and ball: x, z = centre, y = radius.
 func blocks() -> Array[Vector3]:
 	return _blocks
 
 
-## Punkt auf dem First des Stalldachs; along = Versatz entlang des Firsts.
+## Point on the ridge of the stable roof; along = offset along the ridge.
 func roof_point(along: float) -> Vector3:
 	return STABLE + Vector3(along, ROOF_Y, 0)
 
 
-## Naechster Fisch, der sich gerade fangen laesst (oder null).
+## Nearest fish that can currently be caught (or null).
 func nearest_fish(pos: Vector3) -> MeadowFish:
 	var best: MeadowFish = null
 	var best_d := 1e9
@@ -167,22 +167,22 @@ func station_of(kind: int) -> Station:
 	return null
 
 
-## Punkt vor dem Stalltor.
+## Point in front of the stable gate.
 func stable_door() -> Vector3:
 	return STABLE + Vector3(0, 0, STABLE_SIZE.z * 0.5 + 5.0)
 
 
-## Hoehe, auf der ein Drache an dieser Stelle steht (Gelaende, Stallboden, Heunest).
+## Height at which a dragon stands at this spot (terrain, stable floor, hay nest).
 func ground_at(x: float, z: float) -> float:
 	if absf(x - STABLE.x) < STABLE_SIZE.x * 0.5 - 0.5 and absf(z - STABLE.z) < STABLE_SIZE.z * 0.5:
 		return 0.3
 	if Vector2(x - NEST.x, z - NEST.z).length() < 5.0:
 		return 0.3
-	# Im See schwimmt der Drache: er sinkt nicht bis auf den tiefen Grund.
+	# In the lake the dragon swims: it does not sink down to the deep bottom.
 	return maxf(height_at(x, z), SWIM_FLOOR)
 
 
-## Zufaelliger freier Platz auf der Wiese vor dem Stall.
+## Random free spot on the meadow in front of the stable.
 func random_spot(r: RandomNumberGenerator) -> Vector3:
 	for attempt in 30:
 		var p := Vector3(r.randf_range(-42.0, 46.0), 0.0, r.randf_range(-10.0, 42.0))
@@ -198,14 +198,14 @@ func random_spot(r: RandomNumberGenerator) -> Vector3:
 	return Vector3(8.0, 0.0, 22.0)
 
 
-## Weg von from nach to als Folge von Wegpunkten. Liegt ein Hindernis (Teich, Trog, Nest,
-## Stall, Baum) auf der Geraden, wird ein Ausweichpunkt daneben eingefuegt.
+## Path from from to to as a sequence of waypoints. If an obstacle (pond, trough, nest,
+## stable, tree) lies on the straight line, a detour point is inserted next to it.
 func route(from: Vector3, to: Vector3) -> Array[Vector3]:
 	var a := Vector2(from.x, from.z)
 	var b := Vector2(to.x, to.z)
 	var result: Array[Vector3] = []
-	# Wer direkt an einem Hindernis steht (z. B. an der Traenke am Teich) und auf die andere
-	# Seite will, tritt erst vom Hindernis zurueck. Sonst ginge es quer hindurch.
+	# A dragon standing right at an obstacle (e.g. at the drinking trough by the pond) that wants
+	# to reach the other side first steps back from the obstacle. Otherwise it would go straight through.
 	for blk in _blocks:
 		var c := Vector2(blk.x, blk.z)
 		if a.distance_to(c) < blk.y and b.distance_to(c) >= blk.y and (b - a).dot(c - a) > 0.0:
@@ -219,7 +219,7 @@ func route(from: Vector3, to: Vector3) -> Array[Vector3]:
 		for blk in _blocks:
 			var c := Vector2(blk.x, blk.z)
 			var radius := blk.y
-			# Start oder Ziel am Hindernis selbst (z. B. Trinkplatz am Teich): nicht ausweichen.
+			# Start or destination at the obstacle itself (e.g. drinking spot at the pond): no detour.
 			if a.distance_to(c) < radius or b.distance_to(c) < radius:
 				continue
 			var t := clampf((c - a).dot(ab) / ab.length_squared(), 0.0, 1.0)
@@ -241,10 +241,10 @@ func _station(kind: Station.Kind, title: String, stand: Vector3, look: Vector3) 
 	stations.append(st)
 
 
-# ---------------------------------------------------------------- Stationen
+# ---------------------------------------------------------------- Stations
 
 func _trough() -> void:
-	# Futtertrog aus Holz, gefuellt mit Bratenstuecken
+	# Wooden feeding trough, filled with pieces of roast meat
 	var k := MeshKit.new()
 	var c := TROUGH
 	var b := Basis(Vector3.UP, 0.35)
@@ -280,7 +280,7 @@ func _pond() -> void:
 				POND + Vector3(cos(a1), 0, sin(a1)) * POND_RADIUS + surface)
 	k.attach(self, Mat.shader("water", {"wave_scale": 0.9, "wave_strength": 0.12,
 			"deep_color": Color(0.03, 0.14, 0.2), "shallow_color": Color(0.1, 0.36, 0.4)}), false)
-	# Steine am Ufer
+	# Stones on the shore
 	var kr := MeshKit.new()
 	for i in 40:
 		var a := rng.randf() * TAU
@@ -292,12 +292,12 @@ func _pond() -> void:
 	kr.attach(self, Mat.surface(4, Color(0.5, 0.48, 0.45), Color(0.33, 0.32, 0.3), 0.8))
 	var dir := Vector3(0.83, 0, -0.56)
 	_station(Station.Kind.DRINK, "Tränke", POND + dir * (POND_RADIUS + 2.4), POND + dir * (POND_RADIUS - 3.0) + Vector3(0, -0.5, 0))
-	# Schilf am Ufer
+	# Reeds on the shore
 	var reed := MeshKit.new()
 	var heads := MeshKit.new()
 	for i in 70:
 		var a := rng.randf() * TAU
-		# An der Traenke bleibt das Ufer frei.
+		# At the drinking trough the shore stays clear.
 		if absf(wrapf(a - atan2(dir.z, dir.x), -PI, PI)) < 0.45:
 			continue
 		var d := rng.randf_range(POND_RADIUS - 1.6, POND_RADIUS + 0.6)
@@ -314,7 +314,7 @@ func _pond() -> void:
 
 func _nest() -> void:
 	var k := MeshKit.new()
-	# Flaches Heunest unter dem grossen Baum
+	# Flat hay nest under the big tree
 	k.torus(NEST + Vector3(0, 0.15, 0), Basis.IDENTITY, 6.2, Vector2(1.5, 0.45), 28, 8)
 	k.sphere(NEST + Vector3(0, 0.0, 0), Vector3(6.0, 0.3, 6.0), 5, 18)
 	k.attach(self, _straw)
@@ -331,9 +331,9 @@ func _stable() -> void:
 	var ks := MeshKit.new()
 	var kr := MeshKit.new()
 	var kh := MeshKit.new()
-	# Steinsockel und Holzwaende (vorn offen fuer die Drachen)
-	# Der Sockel laeuft nur unter den Waenden entlang; der Boden ist ebenerdig, damit die
-	# Drachen durch das Tor hineinlaufen koennen.
+	# Stone base and wooden walls (open at the front for the dragons)
+	# The base only runs along under the walls; the floor is at ground level so that the
+	# dragons can walk in through the gate.
 	ks.box(c + Vector3(0, 0.4, -d * 0.5), Vector3(w + 1.2, 1.6, 1.4), Basis.IDENTITY, 1.0)
 	for sx: float in [-1.0, 1.0]:
 		ks.box(c + Vector3(sx * w * 0.5, 0.4, 0), Vector3(1.4, 1.6, d + 1.2), Basis.IDENTITY, 1.0)
@@ -343,11 +343,11 @@ func _stable() -> void:
 		kw.box(c + Vector3(sx * w * 0.5, h * 0.5 + 1.0, 0), Vector3(0.5, h, d), Basis.IDENTITY, 1.0)
 		kw.box(c + Vector3(sx * (w * 0.5 - 3.5), h * 0.5 + 1.0, d * 0.5), Vector3(7.0, h, 0.5), Basis.IDENTITY, 1.0)
 	kw.box(c + Vector3(0, h + 0.2, d * 0.5), Vector3(w, 1.8, 0.5), Basis.IDENTITY, 1.0)
-	# Giebelwaende an den Schmalseiten
+	# Gable walls on the narrow sides
 	for sx: float in [-1.0, 1.0]:
 		kw.tri_out(c + Vector3(sx * w * 0.5, h + 1.0, -d * 0.5), c + Vector3(sx * w * 0.5, ROOF_Y, 0),
 				c + Vector3(sx * w * 0.5, h + 1.0, d * 0.5), Vector3(sx, 0, 0))
-	# Fachwerk: dunkle Balken
+	# Half-timbering: dark beams
 	for i in 7:
 		var x := -w * 0.5 + i * w / 6.0
 		kd.box(c + Vector3(x, h * 0.5 + 1.0, -d * 0.5 - 0.3), Vector3(0.7, h, 0.5))
@@ -358,10 +358,10 @@ func _stable() -> void:
 		for sx: float in [-1.0, 1.0]:
 			kd.box(c + Vector3(sx * (w * 0.5 + 0.3), h * 0.5 + 1.0, z), Vector3(0.5, h, 0.7))
 	kd.box(c + Vector3(0, h + 1.0, d * 0.5 + 0.3), Vector3(w + 1.0, 0.9, 0.7))
-	# Dach
-	# First quer zur Blickrichtung (entlang x): darauf koennen die Drachen landen.
+	# Roof
+	# Ridge across the viewing direction (along x): the dragons can land on it.
 	kr.gable(c + Vector3(0, h + 1.0, 0), Vector3(d, ROOF_Y - h - 1.0, w), Basis(Vector3.UP, PI * 0.5), 2.2)
-	# Heu: Boden, Ballen und ein Haufen
+	# Hay: floor, bales and a heap
 	kh.box(c + Vector3(0, 0.15, 0), Vector3(w - 1.4, 0.3, d - 1.0), Basis.IDENTITY, 1.0)
 	for i in 6:
 		var p := c + Vector3(-13.0 + (i % 3) * 2.7, 1.45 + (i / 3) * 2.3, -8.5)
@@ -372,7 +372,7 @@ func _stable() -> void:
 	kd.attach(self, _wood_dark)
 	kr.attach(self, _roof)
 	kh.attach(self, _straw)
-	# Laternen am Tor
+	# Lanterns at the gate
 	var kl := MeshKit.new()
 	for sx: float in [-1.0, 1.0]:
 		kl.sphere(c + Vector3(sx * 9.6, h - 1.0, d * 0.5 + 1.0), Vector3.ONE * 0.45, 6, 8)
@@ -387,7 +387,7 @@ func _stable() -> void:
 	_stable_sign(c + Vector3(0, h - 0.1, d * 0.5 + 0.85))
 
 
-## Stallschild: altertuemliche Buchstaben aus Eisen mit Rost auf einem Holzbrett mit Eisenbaendern.
+## Stable sign: old-fashioned iron letters with rust on a wooden board with iron bands.
 func _stable_sign(centre: Vector3) -> void:
 	var width := 16.5
 	var height := 3.3
@@ -396,7 +396,7 @@ func _stable_sign(centre: Vector3) -> void:
 	board.attach(self, Mat.surface(2, Color(0.62, 0.5, 0.34), Color(0.45, 0.34, 0.22), 0.5))
 	var rust := Mat.shader("rust")
 	var iron := MeshKit.new()
-	# Eisenrahmen, Baender und Nieten
+	# Iron frame, bands and rivets
 	for sy: float in [-1.0, 1.0]:
 		iron.box(centre + Vector3(0, sy * (height * 0.5 - 0.12), 0.17), Vector3(width + 0.2, 0.24, 0.1))
 	for sx: float in [-1.0, 1.0]:
@@ -404,12 +404,12 @@ func _stable_sign(centre: Vector3) -> void:
 		iron.box(centre + Vector3(sx * (width * 0.5 - 1.0), 0, 0.17), Vector3(0.3, height - 0.3, 0.08))
 		for sy: float in [-1.0, 0.0, 1.0]:
 			iron.sphere(centre + Vector3(sx * (width * 0.5 - 1.0), sy * 1.1, 0.24), Vector3.ONE * 0.13, 4, 8)
-		# Ketten zum Torbalken
+		# Chains to the gate beam
 		for link in 2:
 			iron.torus(centre + Vector3(sx * (width * 0.5 - 2.2), height * 0.5 + 0.2 + link * 0.34, 0.0),
 					Basis(Vector3.UP, PI * 0.5 * (link % 2)) * Basis(Vector3.RIGHT, PI * 0.5), 0.2, Vector2(0.05, 0.05), 10, 5)
 	iron.attach(self, rust)
-	# Schriftzug als echte 3D-Buchstaben
+	# Lettering as real 3D letters
 	var text := TextMesh.new()
 	text.text = "Drachenstall"
 	text.font = old_font()
@@ -425,7 +425,7 @@ func _stable_sign(centre: Vector3) -> void:
 	add_child(letters)
 
 
-## Altertuemliche Schrift (Fraktur); gibt es sie auf dem Rechner nicht, eine andere alte Schrift.
+## Old-fashioned font (blackletter); if it is not available on the computer, another old font.
 static func old_font() -> Font:
 	var f := SystemFont.new()
 	f.font_names = PackedStringArray(["Old English Text MT", "Blackadder ITC", "Algerian", "Castellar",
@@ -455,7 +455,7 @@ func _fence() -> void:
 
 
 func _trees() -> void:
-	# Grosse Laubbaeume auf der Wiese
+	# Large deciduous trees on the meadow
 	var kt := MeshKit.new()
 	var kc := MeshKit.new()
 	for sp: Vector3 in TREE_SPOTS:
@@ -473,7 +473,7 @@ func _trees() -> void:
 			kc.sphere(top + off, Vector3(r, r * 0.8, r), 6, 10)
 	kt.attach(self, Mat.surface(4, Color(0.3, 0.2, 0.12), Color(0.18, 0.12, 0.07), 0.9))
 	kc.attach(self, Mat.surface(0, Color(0.12, 0.3, 0.07), Color(0.28, 0.44, 0.12), 0.7, 0.9))
-	# Nadelwald auf den Huegeln ringsum
+	# Conifer forest on the surrounding hills
 	var trunk := MeshKit.new()
 	trunk.cylinder(Vector3(0, -1.0, 0), Vector3(0, 3.4, 0), 0.5, 0.32, 6, false)
 	var mesh := trunk.commit(Mat.std(Color(0.2, 0.13, 0.08), 0.9))
@@ -499,7 +499,7 @@ func _trees() -> void:
 
 func _grass() -> void:
 	var mobile := RenderingServer.get_current_rendering_method() != "forward_plus"
-	# Halm: schmales, nach oben zulaufendes Band
+	# Blade: narrow ribbon tapering towards the top
 	var k := MeshKit.new()
 	k.color = Color.WHITE
 	var segs := 3
@@ -528,7 +528,7 @@ func _grass() -> void:
 		var tone := rng.randf_range(0.75, 1.15)
 		cols.append(Color(tone, tone * rng.randf_range(0.95, 1.1), tone * 0.9))
 	scatter(mesh, xfs, cols, false)
-	# Blumen
+	# Flowers
 	var stalk := MeshKit.new()
 	stalk.color = Color.WHITE
 	stalk.sphere(Vector3(0, 0.42, 0), Vector3(0.13, 0.07, 0.13), 4, 7)
@@ -552,9 +552,9 @@ func _grass() -> void:
 	scatter(fmesh, fx, fc, false)
 
 
-# ---------------------------------------------------------------- Dorf
+# ---------------------------------------------------------------- Village
 
-## Liegt der Punkt in einem Gebaeude des Dorfs (mit Abstand margin)?
+## Does the point lie inside a building of the village (with distance margin)?
 func in_village(x: float, z: float, margin: float) -> bool:
 	for b in buildings:
 		if Vector2(x - b.x, z - b.z).length() < b.y + margin:
@@ -562,8 +562,8 @@ func in_village(x: float, z: float, margin: float) -> bool:
 	return false
 
 
-## Das Dorf rund um die Drachenwiese: Fachwerkhaeuser in zwei Reihen, Kirche, Brunnen, Weg.
-## Vorn, wo im Menue die Kamera steht, bleibt der Blick frei.
+## The village around the dragon meadow: half-timbered houses in two rows, church, well, road.
+## At the front, where the camera stands in the menu, the view stays clear.
 func _village() -> void:
 	var plaster: Array[MeshKit] = [MeshKit.new(), MeshKit.new(), MeshKit.new()]
 	var roofs: Array[MeshKit] = [MeshKit.new(), MeshKit.new()]
@@ -587,7 +587,7 @@ func _village() -> void:
 			var d := rng.randf_range(10.0, 15.0)
 			var wall_h := 4.4 if rng.randf() < 0.45 else 7.4
 			var pos := Vector3(x, height_at(x, z) - 0.5, z)
-			# Die Tuer zeigt zur Wiese.
+			# The door faces the meadow.
 			var b := Basis(Vector3.UP, PI - a + rng.randf_range(-0.12, 0.12))
 			_house(pos, b, w, d, wall_h, plaster[rng.randi() % 3], roofs[rng.randi() % 2], stone, wood, glass)
 			buildings.append(Vector3(x, maxf(w, d) * 0.72, z))
@@ -600,7 +600,7 @@ func _village() -> void:
 	wood.attach(self, _wood_dark)
 	glass.attach(self, Mat.std(Color(0.1, 0.14, 0.2), 0.12, 0.35))
 
-	# Dorfweg im Bogen hinter der Wiese und Stichweg zur Kirche
+	# Village road in an arc behind the meadow and spur road to the church
 	var gravel := Mat.surface(0, Color(0.6, 0.53, 0.4), Color(0.48, 0.42, 0.32), 0.5)
 	var road: Array[Vector3] = []
 	var a := deg_to_rad(18.0)
@@ -611,7 +611,7 @@ func _village() -> void:
 		a -= deg_to_rad(2.0)
 	ribbon(road, 5.5, gravel)
 
-	# Dorfbrunnen auf dem Platz vor der Kirche
+	# Village well on the square in front of the church
 	var well := CHURCH + Vector3(26.0, 0.0, 30.0)
 	well.y = height_at(well.x, well.z)
 	var ws := MeshKit.new()
@@ -627,7 +627,7 @@ func _village() -> void:
 	wr.attach(self, _roof)
 	buildings.append(Vector3(well.x, 3.5, well.z))
 
-	# Laubbaeume zwischen den Haeusern
+	# Deciduous trees between the houses
 	var trees: Array[Transform3D] = []
 	for i in 60:
 		var ang := rng.randf() * TAU
@@ -642,8 +642,8 @@ func _village() -> void:
 	scatter(round_tree_mesh(), trees)
 
 
-## Fachwerkhaus: Steinsockel, verputzte Waende, Satteldach, Schornstein, Tuer und Fenster.
-## Die Tuer liegt an der lokalen +x-Seite, der First laeuft entlang der lokalen z-Achse.
+## Half-timbered house: stone base, plastered walls, gable roof, chimney, door and windows.
+## The door is on the local +x side, the ridge runs along the local z axis.
 func _house(pos: Vector3, b: Basis, w: float, d: float, wall_h: float, plaster: MeshKit, roof: MeshKit,
 		stone: MeshKit, wood: MeshKit, glass: MeshKit) -> void:
 	var up := Vector3.UP
@@ -653,7 +653,7 @@ func _house(pos: Vector3, b: Basis, w: float, d: float, wall_h: float, plaster: 
 	var roof_h := w * 0.62
 	roof.gable(eave, Vector3(w, roof_h, d), b, 0.8)
 	for s: float in [-1.0, 1.0]:
-		# Giebelwand in Putz, knapp vor dem Dachgiebel
+		# Plastered gable wall, just in front of the roof gable
 		var end := eave + b.z * s * (d * 0.5 + 0.82)
 		plaster.tri_out(end - b.x * w * 0.5, end + up * roof_h * 0.94, end + b.x * w * 0.5, b.z * s)
 	stone.box(eave + up * (roof_h * 0.72) + b.z * (d * 0.24) + b.x * (w * 0.16), Vector3(1.1, roof_h * 0.9, 1.1), b, 1.0)
@@ -669,7 +669,7 @@ func _house(pos: Vector3, b: Basis, w: float, d: float, wall_h: float, plaster: 
 				wood.box(pos + up * (y - 0.75) + b.x * (sx * (w * 0.5 + 0.08)) + b.z * (off * d), Vector3(0.2, 0.14, 1.4), b)
 
 
-## Dorfkirche: Langhaus von West nach Ost, Turm mit spitzem Helm im Westen, Chor im Osten.
+## Village church: nave from west to east, tower with a pointed spire in the west, choir in the east.
 func _church(stone: MeshKit, wood: MeshKit, glass: MeshKit) -> void:
 	var c := Vector3(CHURCH.x, height_at(CHURCH.x, CHURCH.z) - 0.5, CHURCH.z)
 	var white := MeshKit.new()
@@ -677,29 +677,29 @@ func _church(stone: MeshKit, wood: MeshKit, glass: MeshKit) -> void:
 	var gold := MeshKit.new()
 	var face := MeshKit.new()
 	var along := Basis(Vector3.UP, PI * 0.5)
-	# Sockel, Langhaus, Dach
+	# Base, nave, roof
 	stone.box(c + Vector3(4, 0.4, 0), Vector3(31, 1.8, 14), Basis.IDENTITY, 1.0)
 	white.box(c + Vector3(4, 7.6, 0), Vector3(30, 13, 13), Basis.IDENTITY, 1.0)
 	slate.gable(c + Vector3(4, 14.1, 0), Vector3(13, 9, 30), along, 0.7)
 	for sx: float in [-1.0, 1.0]:
 		white.tri_out(c + Vector3(4 + sx * 15.72, 14.1, -6.5), c + Vector3(4 + sx * 15.72, 22.6, 0),
 				c + Vector3(4 + sx * 15.72, 14.1, 6.5), Vector3(sx, 0, 0))
-	# Chor: halbrunder Anbau im Osten mit Kegeldach
+	# Choir: semicircular extension in the east with a conical roof
 	white.cylinder(c + Vector3(19, 1.0, 0), c + Vector3(19, 11.0, 0), 5.6, 5.6, 14)
 	slate.cylinder(c + Vector3(19, 11.0, 0), c + Vector3(19, 17.0, 0), 6.1, 0.1, 14)
-	# Turm
+	# Tower
 	var t := c + Vector3(-15.0, 0, 0)
 	stone.box(t + Vector3(0, 0.4, 0), Vector3(10.6, 1.8, 10.6), Basis.IDENTITY, 1.0)
 	white.box(t + Vector3(0, 16.0, 0), Vector3(9.6, 30, 9.6), Basis.IDENTITY, 1.0)
 	stone.box(t + Vector3(0, 31.2, 0), Vector3(10.4, 0.8, 10.4), Basis.IDENTITY, 1.0)
-	# Spitzer Helm: vierseitige Pyramide, an den Turmkanten ausgerichtet
+	# Pointed spire: four-sided pyramid, aligned with the tower edges
 	slate.xf = Transform3D(Basis(Vector3.UP, PI * 0.25), t + Vector3(0, 31.6, 0))
 	slate.cylinder(Vector3.ZERO, Vector3(0, 19.0, 0), 7.3, 0.08, 4)
 	slate.xf = Transform3D.IDENTITY
 	gold.sphere(t + Vector3(0, 50.8, 0), Vector3.ONE * 0.6, 6, 10)
 	gold.box(t + Vector3(0, 52.6, 0), Vector3(0.22, 3.0, 0.22))
 	gold.box(t + Vector3(0, 53.0, 0), Vector3(0.22, 0.22, 1.7))
-	# Schallfenster, Uhren und Portal
+	# Belfry openings, clocks and portal
 	for side: Vector3 in [Vector3(1, 0, 0), Vector3(-1, 0, 0), Vector3(0, 0, 1), Vector3(0, 0, -1)]:
 		var cross := Vector3(side.z, 0, -side.x)
 		for off: float in [-1.5, 1.5]:
@@ -708,14 +708,14 @@ func _church(stone: MeshKit, wood: MeshKit, glass: MeshKit) -> void:
 		gold.box(t + Vector3(0, 20.1, 0) + side * 5.0, Vector3(0.16, 1.4, 0.16) + cross.abs() * 0.0)
 		gold.box(t + Vector3(0, 19.5, 0) + side * 5.0 + cross * 0.5, Vector3(0.14, 0.14, 0.14) + cross.abs() * 1.0)
 	wood.box(t + Vector3(-4.86, 2.9, 0), Vector3(0.2, 4.4, 2.8))
-	# Hohe Fenster am Langhaus
+	# Tall windows on the nave
 	for sz: float in [-1.0, 1.0]:
 		for i in 5:
 			var x := -6.0 + i * 5.2
 			glass.box(c + Vector3(x, 7.6, sz * 6.55), Vector3(1.5, 5.6, 0.14))
 			glass.cylinder(c + Vector3(x, 10.4, sz * 6.5), c + Vector3(x, 10.4, sz * 6.62), 0.75, 0.75, 10)
 			stone.box(c + Vector3(x, 4.6, sz * 6.6), Vector3(2.0, 0.3, 0.3))
-	# Kirchhofmauer und Grabsteine
+	# Churchyard wall and gravestones
 	for sz: float in [-1.0, 1.0]:
 		stone.box(c + Vector3(3, 0.9, sz * 19.0), Vector3(56, 1.6, 0.8), Basis.IDENTITY, 1.0)
 	for sx: float in [-1.0, 1.0]:

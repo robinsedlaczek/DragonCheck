@@ -1,8 +1,8 @@
 shader_type spatial;
 render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled;
-// Hervorhebung des naechsten Rings: leuchtender Schlauch um den Rahmen und ein zarter
-// Schleier im Ring. Der Stil passt zur Welt:
-// 0 Pulsieren, 1 Flammen, 2 Regenbogen, 3 Funkeln, 4 Lauflicht.
+// Highlight of the next ring: glowing tube around the frame and a delicate
+// veil inside the ring. The style matches the world:
+// 0 pulsing, 1 flames, 2 rainbow, 3 sparkle, 4 running light.
 
 #include "noise.gdshaderinc"
 
@@ -30,7 +30,7 @@ void fragment() {
 	vec3 col = color_a;
 	float a = 1.0;
 	if (style == 1) {
-		// Flammen, die am Ring entlang zuengeln
+		// Flames licking along the ring
 		float n = fbm(vec2(turn * 26.0, TIME * 2.2 - d * 4.0));
 		col = mix(color_b, color_a, smoothstep(0.25, 0.75, n));
 		a = 0.45 + 0.9 * n;
@@ -38,13 +38,13 @@ void fragment() {
 		col = hue(turn + TIME * 0.2);
 		a = 0.8 + 0.2 * sin(TIME * 3.0);
 	} else if (style == 3) {
-		// Funkeln wie eine Wunderkerze
+		// Sparkle like a sparkler
 		vec2 cell = vec2(floor(turn * 90.0), floor(TIME * 12.0));
 		float spark = step(0.8, hash12(cell));
 		col = mix(color_a, color_b, hash12(cell + 7.0));
 		a = 0.4 + 1.6 * spark;
 	} else if (style == 4) {
-		// Lauflicht: Abschnitte wandern um den Ring
+		// Running light: segments travel around the ring
 		float seg = fract(turn * 12.0 - TIME * 1.2);
 		col = mix(color_a, color_b, step(0.5, fract(turn * 6.0)));
 		a = 0.3 + 0.9 * smoothstep(0.0, 0.15, seg) * smoothstep(0.6, 0.45, seg);
@@ -53,11 +53,11 @@ void fragment() {
 		a = 0.65 + 0.35 * sin(TIME * 4.5);
 	}
 	if (film) {
-		// Schleier: in der Mitte durchsichtig, die Wellen laufen nach innen.
+		// Veil: transparent in the middle, the waves run inwards.
 		float ripple = 0.5 + 0.5 * sin(d * 20.0 + TIME * 6.0);
 		a *= pow(d, 2.6) * (0.08 + 0.22 * ripple);
 	} else {
-		// Der Schlauch leuchtet an den Raendern weicher.
+		// The tube glows more softly at the edges.
 		a *= 0.35 + 0.65 * pow(clamp(dot(NORMAL, VIEW), 0.0, 1.0), 0.6);
 	}
 	ALBEDO = col * energy * a;

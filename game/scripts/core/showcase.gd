@@ -1,6 +1,6 @@
 class_name Showcase
 extends Node3D
-## Schaukasten fuer die Entwicklung: zeigt alle Drachen im Flug und im Stand.
+## Showcase for development: shows all dragons in flight and standing.
 ## Start: godot --path game -- --showcase [--view=front|side|top|back]
 
 
@@ -54,7 +54,7 @@ func _ready() -> void:
 		_:
 			cam.look_at_from_position(Vector3(-6, 6, -24), Vector3(0, 4, 0))
 	if Game.opts.has("cam"):
-		# Freie Kamera: --cam=x,y,z,zielx,ziely,zielz
+		# Free camera: --cam=x,y,z,targetx,targety,targetz
 		var v: PackedFloat64Array = String(Game.opts["cam"]).split_floats(",")
 		cam.look_at_from_position(Vector3(v[0], v[1], v[2]), Vector3(v[3], v[4], v[5]))
 	cam.make_current()

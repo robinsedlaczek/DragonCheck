@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode cull_disabled;
-// Vogel: die Fluegel (alles abseits der Koerpermitte) schlagen auf und ab.
-// Die Farbe kommt aus der Vertexfarbe.
+// Bird: the wings (everything away from the body center) flap up and down.
+// The color comes from the vertex color.
 
 uniform float phase = 0.0;
 uniform float flap_speed = 9.0;

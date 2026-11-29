@@ -1,5 +1,5 @@
 shader_type spatial;
-// Gelaende: Gras, Fels, Sand und Schnee werden aus Hoehe und Hangneigung gemischt.
+// Terrain: grass, rock, sand and snow are mixed from height and slope.
 
 #include "noise.gdshaderinc"
 
@@ -12,7 +12,7 @@ uniform vec3 snow : source_color = vec3(0.92, 0.94, 0.97);
 uniform float snow_height = 250.0;
 uniform float water_level = 0.0;
 uniform float rock_bias = 0.0;
-// Oberhalb dieser Hoehe ist der Boden immer Fels (z. B. Vulkanhang).
+// Above this height the ground is always rock (e.g. volcano slope).
 uniform float rock_height = 100000.0;
 
 varying vec3 wpos;
@@ -30,7 +30,7 @@ void fragment() {
 	float fine = fbm(wpos.xz * 0.6);
 
 	vec3 grass = mix(grass_a, grass_b, big) * (0.75 + 0.5 * mid) * (0.85 + 0.3 * fine);
-	// Felder und Wiesen: leicht gelbliche Flecken
+	// Fields and meadows: slightly yellowish patches
 	grass = mix(grass, grass * vec3(1.35, 1.2, 0.7), smoothstep(0.55, 0.7, fbm(wpos.xz * 0.012 + 40.0)) * 0.6);
 	vec3 rock = mix(rock_a, rock_b, fbm(vec2(wpos.x * 0.03 + wpos.z * 0.02, wpos.y * 0.12))) * (0.7 + 0.6 * fine);
 

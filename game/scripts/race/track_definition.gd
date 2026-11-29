@@ -1,27 +1,27 @@
 class_name TrackDefinition
 extends RefCounted
-## Daten einer Rennstrecke. Eine neue Strecke ist eine neue Definition in tracks.gd
-## plus ein Welt-Skript, das die Kulisse baut.
+## Data of a race track. A new track is a new definition in tracks.gd
+## plus a world script that builds the scenery.
 
 var id: StringName
 var display_name := ""
 var description := ""
-## Kurze Einordnung fuer Menue und Streckenkarten, z. B. "Mittelalter".
+## Short classification for menu and track maps, e.g. "Mittelalter".
 var theme := ""
-## Farbe der Strecke in Karten und Menues.
+## Color of the track in maps and menus.
 var color := Color(1.0, 0.8, 0.3)
 var laps := 3
 var world_script: GDScript
 var control_points := PackedVector3Array()
 var gate_spacing := 80.0
 var gate_radius := 19.0
-## Leckerlis: [Anteil der Runde 0..1, seitlich rechts in m, nach oben in m]
+## Treats: [fraction of the lap 0..1, sideways to the right in m, upwards in m]
 var treats: Array = []
-## Gegenwinde: [Anteil der Runde 0..1, seitlich rechts in m, nach oben in m, Radius in m, Laenge in m]
+## Headwinds: [fraction of the lap 0..1, sideways to the right in m, upwards in m, radius in m, length in m]
 var winds: Array = []
 
 
-## Hilfsfunktion: Rundkurs aus [Winkel in Grad, Abstand zur Mitte, Hoehe].
+## Helper function: circuit from [angle in degrees, distance to the center, height].
 func ring(points: Array, radius_scale: float = 1.0) -> void:
 	control_points.clear()
 	for p in points:
@@ -30,14 +30,14 @@ func ring(points: Array, radius_scale: float = 1.0) -> void:
 		control_points.append(Vector3(cos(a) * r, p[2], -sin(a) * r))
 
 
-## Freier Kurs aus [x, Hoehe, z]; scale streckt nur die Flaeche, nicht die Hoehe.
+## Free course from [x, height, z]; scale stretches only the area, not the height.
 func points(list: Array, scale: float = 1.0) -> void:
 	control_points.clear()
 	for p in list:
 		control_points.append(Vector3(p[0] * scale, p[1], p[2] * scale))
 
 
-## Liegende Acht. Die beiden Aeste kreuzen sich in der Mitte in verschiedenen Hoehen.
+## Lying figure eight. The two branches cross in the middle at different heights.
 func figure_eight(half_length: float, half_width: float, base_height: float, height_swing: float, count: int = 16) -> void:
 	control_points.clear()
 	for i in count:
@@ -45,7 +45,7 @@ func figure_eight(half_length: float, half_width: float, base_height: float, hei
 		control_points.append(Vector3(half_length * cos(t), base_height + height_swing * sin(t), half_width * sin(2.0 * t)))
 
 
-## Kleeblattknoten: drei Schleifen, die sich dreimal in verschiedenen Hoehen kreuzen.
+## Trefoil knot: three loops that cross three times at different heights.
 func trefoil(size: float, base_height: float, height_swing: float, count: int = 24) -> void:
 	control_points.clear()
 	for i in count:
@@ -56,7 +56,7 @@ func trefoil(size: float, base_height: float, height_swing: float, count: int = 
 				size * (cos(t) - 2.0 * cos(2.0 * t))))
 
 
-## Verlauf von oben gesehen (x, z) als geschlossene, geglaettete Linie - fuer Karten.
+## Course seen from above (x, z) as a closed, smoothed line - for maps.
 func outline(steps: int = 6) -> PackedVector2Array:
 	var result := PackedVector2Array()
 	var n := control_points.size()

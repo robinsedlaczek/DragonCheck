@@ -1,8 +1,8 @@
 class_name TestSuite
 extends Node
-## Basis aller Testdateien. Jede Methode, deren Name mit "test_" beginnt, ist ein Test.
-## Pruefhilfen: ok, eq, near, has. Szenen (Rennen, Wiese) werden im Test von Hand in festen
-## Zeitschritten weitergerechnet - das ist schnell und laeuft jedes Mal gleich ab.
+## Base of all test files. Every method whose name starts with "test_" is a test.
+## Check helpers: ok, eq, near, has. Scenes (race, meadow) are advanced by hand in fixed
+## time steps in the test - that is fast and runs the same way every time.
 
 const STEP := 1.0 / 30.0
 
@@ -19,22 +19,22 @@ func ok(condition: bool, what: String) -> bool:
 
 
 func eq(actual: Variant, expected: Variant, what: String) -> bool:
-	return ok(actual == expected, "%s (erwartet %s, ist %s)" % [what, str(expected), str(actual)])
+	return ok(actual == expected, "%s (expected %s, got %s)" % [what, str(expected), str(actual)])
 
 
 func near(actual: float, expected: float, tolerance: float, what: String) -> bool:
-	return ok(absf(actual - expected) <= tolerance, "%s (erwartet %s ± %s, ist %s)" % [what, str(expected), str(tolerance), str(actual)])
+	return ok(absf(actual - expected) <= tolerance, "%s (expected %s ± %s, got %s)" % [what, str(expected), str(tolerance), str(actual)])
 
 
 func between(actual: float, low: float, high: float, what: String) -> bool:
-	return ok(actual >= low and actual <= high, "%s (erwartet %s bis %s, ist %s)" % [what, str(low), str(high), str(actual)])
+	return ok(actual >= low and actual <= high, "%s (expected %s to %s, got %s)" % [what, str(low), str(high), str(actual)])
 
 
 func finite(v: Vector3, what: String) -> bool:
-	return ok(is_finite(v.x) and is_finite(v.y) and is_finite(v.z), "%s ist keine gueltige Position: %s" % [what, str(v)])
+	return ok(is_finite(v.x) and is_finite(v.y) and is_finite(v.z), "%s is not a valid position: %s" % [what, str(v)])
 
 
-## Wird vor und nach jedem Test aufgerufen.
+## Called before and after every test.
 func before_each() -> void:
 	pass
 
@@ -43,9 +43,9 @@ func after_each() -> void:
 	pass
 
 
-# ---------------------------------------------------------------- Hilfen fuer Szenen
+# ---------------------------------------------------------------- Helpers for scenes
 
-## Baut ein Rennen, das nicht von selbst laeuft. Weiterrechnen mit step_race().
+## Builds a race that does not run by itself. Advance it with step_race().
 func make_race(track: StringName, difficulty: int = 0, mode: int = Game.Mode.SINGLE, autopilot: bool = true) -> RaceScene:
 	Game.track_id = track
 	Game.difficulty = difficulty
@@ -61,7 +61,7 @@ func make_race(track: StringName, difficulty: int = 0, mode: int = Game.Mode.SIN
 	return scene
 
 
-## Rechnet ein Rennen um dt weiter (Ablauf, Drachen, Leckerlis, Anzeigen).
+## Advances a race by dt (race flow, dragons, treats, displays).
 func step_race(scene: RaceScene, dt: float = STEP) -> void:
 	scene._process(dt)
 	for r in scene.racers:
@@ -70,7 +70,7 @@ func step_race(scene: RaceScene, dt: float = STEP) -> void:
 		t._process(dt)
 
 
-## Rechnet weiter, bis das Rennen laeuft (Countdown vorbei).
+## Advances until the race is running (countdown over).
 func start_race(scene: RaceScene) -> void:
 	var guard := 0
 	while scene.state == RaceScene.State.COUNTDOWN and guard < 1000:
@@ -78,7 +78,7 @@ func start_race(scene: RaceScene) -> void:
 		guard += 1
 
 
-## Rechnet weiter, bis alle im Ziel sind oder die Zeit abgelaufen ist. Liefert die Rennzeit.
+## Advances until everyone has finished or the time has run out. Returns the race time.
 func run_race(scene: RaceScene, max_seconds: float = 240.0) -> float:
 	start_race(scene)
 	var t := 0.0
@@ -102,7 +102,7 @@ func free_scene(scene: Node) -> void:
 	get_tree().root.disable_3d = false
 
 
-## Eingabe wie vom Controller oder der Tastatur: eine Menue-Aktion ("ui_down", "ui_accept" ...).
+## Input as from the controller or the keyboard: a menu action ("ui_down", "ui_accept" ...).
 func action(name: String) -> InputEventAction:
 	var ev := InputEventAction.new()
 	ev.action = name

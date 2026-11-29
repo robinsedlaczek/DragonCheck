@@ -1,9 +1,9 @@
 extends WorldBase
-## Welt 1 - Mittelalter: Burg auf dem Berg, Dorf, Wald, See, Berge und schwebende Felsinseln.
-## Alles wird aus Rauschen und einfachen Bauteilen erzeugt.
+## World 1 - Middle Ages: castle on the mountain, village, forest, lake, mountains and floating rock islands.
+## Everything is generated from noise and simple building blocks.
 
 const CASTLE_Y := 58.0
-## Ring in der XY-Ebene (fuer Tore).
+## Ring in the XY plane (for gates).
 const RING := Basis(Vector3.RIGHT, Vector3.BACK, Vector3.UP)
 
 var _hills := FastNoiseLite.new()
@@ -23,7 +23,7 @@ var _mill: Node3D
 func build() -> void:
 	rng.seed = 1201
 	wind_color = Color(0.85, 0.94, 1.0)
-	# Naechster Ring: Fackelschein
+	# Next ring: torchlight
 	highlight_a = Color(1.0, 0.8, 0.3)
 	highlight_b = Color(1.0, 0.35, 0.05)
 	highlight_style = 1
@@ -69,13 +69,13 @@ func build() -> void:
 func height_at(x: float, z: float) -> float:
 	var r := sqrt(x * x + z * z)
 	var h := 14.0 + _hills.get_noise_2d(x, z) * 26.0
-	# Berge am Rand der Welt
+	# Mountains at the edge of the world
 	var m := smoothstep(520.0, 1300.0, r)
 	h += m * (110.0 + (1.0 - absf(_ridge.get_noise_2d(x, z))) * 340.0 * m)
-	# See im Suedosten
+	# Lake in the south-east
 	var lake := Vector2(x - 400.0, z - 340.0).length()
 	h -= 48.0 * smoothstep(310.0, 70.0, lake)
-	# Burgberg in der Mitte mit ebener Kuppe
+	# Castle hill in the middle with a flat top
 	h = lerpf(h, CASTLE_Y, smoothstep(155.0, 50.0, r))
 	return h
 
@@ -85,12 +85,12 @@ func _process(delta: float) -> void:
 		_mill.rotate_object_local(Vector3.BACK, delta * 0.7)
 
 
-# ---------------------------------------------------------------- Burg
+# ---------------------------------------------------------------- Castle
 
 func _tower(ks: MeshKit, kr: MeshKit, base: Vector3, r: float, h: float, roof_h: float) -> void:
 	var top := base + Vector3(0, h, 0)
 	ks.cylinder(base, top, r * 1.1, r, 18)
-	# auskragender Wehrgang
+	# projecting wall walk
 	ks.cylinder(top - Vector3(0, 3.0, 0), top + Vector3(0, 1.6, 0), r * 1.22, r * 1.22, 18)
 	for i in 8:
 		var a := TAU * i / 8.0
@@ -110,18 +110,18 @@ func _castle() -> void:
 		var b := Basis(Vector3.UP, side * PI * 0.5)
 		var c := b * Vector3(0, 0, half)
 		c.y = y0
-		# Ringmauer mit Zinnen
+		# Curtain wall with battlements
 		ks.box(c + Vector3(0, 4.0, 0), Vector3(half * 2.0, 18.0, 4.4), b, 1.0)
 		for m in 15:
 			var off := -half + 2.0 + m * 6.0
 			ks.box(c + Vector3(0, 14.1, 0) + b.x * off + b.z * 1.5, Vector3(3.2, 2.2, 1.3), b, 1.0)
 		var corner := b * Vector3(half, 0, half)
 		_tower(ks, kr, Vector3(corner.x, y0 - 6.0, corner.z), 7.5, 34.0, 13.0)
-	# Torhaus an der Suedmauer
+	# Gatehouse on the south wall
 	ks.box(Vector3(0, y0 + 9.0, half), Vector3(18, 24, 10))
 	kw.box(Vector3(0, y0 + 4.5, half + 5.05), Vector3(8, 11, 0.4))
 	kr.gable(Vector3(0, y0 + 21.0, half), Vector3(18, 8, 10), Basis(Vector3.UP, PI * 0.5), 1.2)
-	# Bergfried mit vier Ecktuermen und dem grossen Turm
+	# Keep with four corner towers and the big tower
 	ks.box(Vector3(0, y0 + 17.0, 0), Vector3(32, 38, 32), Basis.IDENTITY, 1.0)
 	for m in 6:
 		for side in 4:
@@ -131,7 +131,7 @@ func _castle() -> void:
 		for sz: float in [-1.0, 1.0]:
 			_tower(ks, kr, Vector3(16.0 * sx, y0, 16.0 * sz), 5.5, 52.0, 12.0)
 	_tower(ks, kb, Vector3(0, y0 + 30.0, 0), 8.5, 46.0, 24.0)
-	# Rittersaal und Kapelle im Hof
+	# Great hall and chapel in the courtyard
 	ks.box(Vector3(-26, y0 + 7.0, 20), Vector3(16, 16, 30), Basis.IDENTITY, 1.0)
 	kr.gable(Vector3(-26, y0 + 15.0, 20), Vector3(16, 9, 30), Basis.IDENTITY, 1.2)
 	ks.box(Vector3(27, y0 + 6.0, -22), Vector3(14, 14, 22), Basis.IDENTITY, 1.0)
@@ -146,7 +146,7 @@ func _castle() -> void:
 
 
 func _place_flags() -> void:
-	# Fahnenmast und wehende Fahne als ein Mesh, auf alle Turmspitzen verteilt.
+	# Flagpole and waving flag as one mesh, distributed across all tower tops.
 	var pole := MeshKit.new()
 	pole.cylinder(Vector3.ZERO, Vector3(0, 9, 0), 0.14, 0.1, 6)
 	var mesh := pole.commit(Mat.std(Color(0.25, 0.18, 0.1), 0.7))
@@ -161,7 +161,7 @@ func _place_flags() -> void:
 	scatter(mesh, _flags)
 
 
-# ---------------------------------------------------------------- Dorf
+# ---------------------------------------------------------------- Village
 
 func _village() -> void:
 	var kp := MeshKit.new()
@@ -183,7 +183,7 @@ func _village() -> void:
 		kp.box(Vector3(x, y + h * 0.5 - 1.5, z), Vector3(w, h + 3.0, d), b, 1.0)
 		kr.gable(Vector3(x, y + h, z), Vector3(w, w * 0.6, d), b, 0.9)
 		ks.box(Vector3(x, y + h + w * 0.45, z) + b.z * d * 0.25 + b.x * w * 0.2, Vector3(1.2, 3.4, 1.2), b, 1.0)
-	# Dorfkirche
+	# Village church
 	var ca := deg_to_rad(230.0)
 	var cp := Vector3(cos(ca) * 372.0, 0, -sin(ca) * 372.0)
 	cp.y = height_at(cp.x, cp.z)
@@ -191,7 +191,7 @@ func _village() -> void:
 	kr.gable(cp + Vector3(0, 14, 0), Vector3(13, 9, 26), Basis.IDENTITY, 0.8)
 	ks.box(cp + Vector3(0, 16, -16), Vector3(9, 36, 9), Basis.IDENTITY, 1.0)
 	kr.cylinder(cp + Vector3(0, 34, -16), cp + Vector3(0, 56, -16), 7.2, 0.1, 4)
-	# Windmuehle auf einem Huegel im Norden
+	# Windmill on a hill in the north
 	var ma := deg_to_rad(96.0)
 	var mp := Vector3(cos(ma) * 340.0, 0, -sin(ma) * 340.0)
 	mp.y = height_at(mp.x, mp.z)
@@ -210,10 +210,10 @@ func _village() -> void:
 	kw.attach(_mill, _wood)
 
 
-# ---------------------------------------------------------------- Schwebende Felsinseln
+# ---------------------------------------------------------------- Floating rock islands
 
 func _islands() -> void:
-	# [Winkel in Grad, Abstand zur Mitte, Hoehe, Groesse]
+	# [angle in degrees, distance to the center, height, size]
 	var spots := [
 		[20, 400, 150, 46], [75, 365, 122, 38], [128, 405, 138, 52], [165, 118, 182, 28],
 		[205, 372, 162, 44], [250, 400, 112, 36], [292, 116, 196, 27], [318, 374, 144, 48],
@@ -245,11 +245,11 @@ func _islands() -> void:
 			_trees.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s, s)),
 					c + Vector3(p.x, size * 0.12, p.y)))
 		if i % 3 == 0:
-			# Wasserfall von der Inselkante bis zum Boden
+			# Waterfall from the island's edge down to the ground
 			var edge := c + Vector3(size * 0.82, 0, size * 0.2)
 			add_beam(edge, Vector3(edge.x, maxf(height_at(edge.x, edge.z), 0.0), edge.z), 2.4, Color(0.8, 0.92, 1.0), 0.9)
 		if i % 3 == 1:
-			# Turmruine
+			# Ruined tower
 			var base := c + Vector3(-size * 0.25, size * 0.1, 0)
 			ks.cylinder(base, base + Vector3(0, size * 0.55, 0), size * 0.13, size * 0.11, 12)
 			for m in 5:
@@ -260,7 +260,7 @@ func _islands() -> void:
 	ks.attach(self, _stone)
 
 
-# ---------------------------------------------------------------- Wald
+# ---------------------------------------------------------------- Forest
 
 func _forest() -> void:
 	var trunk := MeshKit.new()
@@ -289,7 +289,7 @@ func _forest() -> void:
 	scatter(mesh, _trees)
 
 
-# ---------------------------------------------------------------- Strecke
+# ---------------------------------------------------------------- Track
 
 func decorate_track() -> void:
 	edge_lights(Color(1.0, 0.68, 0.3), 5.0, 27.0, 0.55, -3.0)
@@ -301,7 +301,7 @@ func make_gate(radius: float, is_start: bool) -> Node3D:
 		var ks := MeshKit.new()
 		ks.torus(Vector3.ZERO, RING, radius + 1.8, Vector2(1.5, 1.9), 44, 8)
 		ks.attach(_gate_proto, _stone)
-		# Leuchtende Runensteine rund um den Ring
+		# Glowing rune stones all around the ring
 		var kg := MeshKit.new()
 		for i in 12:
 			var a := TAU * i / 12.0 + 0.26
@@ -309,7 +309,7 @@ func make_gate(radius: float, is_start: bool) -> Node3D:
 			for z: float in [-1.75, 1.75]:
 				kg.box(p + Vector3(0, 0, z), Vector3(2.3, 0.9, 0.5), Basis(Vector3.BACK, a + PI * 0.5))
 		kg.attach(_gate_proto, Mat.glow(Color(0.3, 1.0, 0.75), 3.0), false)
-		# Feuerschalen links und rechts
+		# Fire bowls left and right
 		var kf := MeshKit.new()
 		var kw := MeshKit.new()
 		for sx: float in [-1.0, 1.0]:
@@ -318,7 +318,7 @@ func make_gate(radius: float, is_start: bool) -> Node3D:
 			kf.spike(p, p + Vector3(0.3 * sx, 1.6, 0), p + Vector3(0, 3.6, 0), Vector2(1.0, 1.0), 6)
 		kw.attach(_gate_proto, Mat.std(Color(0.12, 0.1, 0.09), 0.5, 0.6))
 		kf.attach(_gate_proto, Mat.glow(Color(1.0, 0.5, 0.1), 6.0, true), false)
-		# Zwei Banner unten am Ring
+		# Two banners at the bottom of the ring
 		var kb := MeshKit.new()
 		for sx: float in [-1.0, 1.0]:
 			var top := Vector3(sx * (radius + 1.8) * 0.72, -(radius + 1.8) * 0.72, 0)
@@ -332,7 +332,7 @@ func make_gate(radius: float, is_start: bool) -> Node3D:
 		kb.attach(_gate_proto, Mat.shader("flag", {"wave": 0.35}), false)
 	var gate: Node3D = _gate_proto.duplicate()
 	if is_start:
-		# Zielbanner im Schachbrettmuster quer ueber dem Tor
+		# Finish banner in a checkerboard pattern across the top of the gate
 		var kc := MeshKit.new()
 		var n := 10
 		var w := radius * 1.5
@@ -350,7 +350,7 @@ func make_gate(radius: float, is_start: bool) -> Node3D:
 
 func make_treat() -> Node3D:
 	if _treat_proto == null:
-		# Bratenkeule mit goldenem Schein
+		# Roast drumstick with a golden glow
 		_treat_proto = Node3D.new()
 		var tilt := Node3D.new()
 		tilt.rotation = Vector3(0, 0, 0.45)
