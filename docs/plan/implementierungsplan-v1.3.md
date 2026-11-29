@@ -8,7 +8,7 @@ Legende: ⬜ offen · 🔄 in Arbeit · ✅ fertig · ⚠️ fertig mit Einschr�
 
 | Nr. | Anforderung | Status | Bemerkung |
 |-----|-------------|--------|-----------|
-| 1 | Testgerüst und Tests für den Bestand (T-01 bis T-04) | ✅ | 122 Tests in 15 Dateien, rund 2500 Prüfungen, etwa 30 s; [Testabdeckung](../tests/testabdeckung.md) |
+| 1 | Testgerüst und Tests für den Bestand (T-01 bis T-04) | ✅ | 140 Tests in 16 Dateien, rund 2600 Prüfungen, etwa 40 s; [Testabdeckung](../tests/testabdeckung.md) |
 | 2 | Leckerlis erscheinen nach 42 ms wieder (R-10) | ✅ | nachfolgender Drache bekommt dasselbe Leckerli; derselbe nur einmal je Durchflug |
 | 3 | Nächsten Ring hervorheben (R-11 bis R-13) | ✅ | acht Stile, je Welt einer; im geteilten Bildschirm sieht jeder nur den eigenen |
 | 4 | Schwierigkeitsgrad „Schwer" (G-10 bis G-13) | ✅ | Ringe × 1,25 und × 0,75 im Wechsel; Computerrennen auf allen acht Strecken ohne Strafen |
@@ -20,6 +20,7 @@ Legende: ⬜ offen · 🔄 in Arbeit · ✅ fertig · ⚠️ fertig mit Einschr�
 | 10 | Strecke Todesstern (S-20 bis S-23) | ⚠️ | 4026 m, 1 Runde; der Computer braucht 1:08 – kürzer als die angestrebten 1,5 Minuten |
 | 11 | Strecke Taubenstadt (S-24, S-25) | ✅ | 2724 m, 2 Runden, Computer 1:31; über 1500 Tauben, über 40 Marktstände |
 | 12 | Dokumentation, EXE (D-20) | ✅ | README, Testabdeckung, EXE neu gebaut und mit simulierter A-Taste geprüft |
+| 13 | Nachtrag: schlanker Messlauf für die Bildrate (P-01 bis P-09) | ⚠️ | gebaut, 18 Tests, Probelauf auf einer Strecke bestanden; der vollständige Lauf über alle Szenen steht aus |
 
 ### Gefundene und behobene Fehler
 
@@ -38,8 +39,9 @@ Die neuen Tests haben im bisherigen Stand Fehler aufgedeckt (Einzelheiten in der
   im schmalen Graben des Todessterns.
 - **Bildrate:** Kein automatischer Test sichert die Bildrate ab. Die Eckpunkte des
   [Konzepts für Performance-Tests](../tests/performance-konzept.md) sind abgestimmt (Zielrechner,
-  60 Bilder/s, nur warnen, schlanker Messlauf zuerst); umgesetzt ist noch nichts. Für das Vollbild in 4K
-  gibt es bisher keine Messung.
+  60 Bilder/s, nur warnen, schlanker Messlauf zuerst). Der Messlauf ist gebaut (`run-benchmark.bat`);
+  der vollständige Lauf über alle Szenen steht noch aus. Stufe A (Lastgrenzen ohne Bild) und der
+  Vergleich mit früheren Ständen fehlen noch.
 - **Todesstern:** Das Rennen ist mit gut einer Minute das kürzeste. Eine zweite Schleife würde es verlängern.
 - **Tauben:** Sie fliegen feste Kreisbahnen und weichen den Drachen nicht aus.
 - **Ungeheuer:** Auf der Wiese fehlt noch ein eigener Ton (es nutzt vorhandene Geräusche).
@@ -137,6 +139,18 @@ Die neuen Tests haben im bisherigen Stand Fehler aufgedeckt (Einzelheiten in der
 
 - README, Anforderungen, Plan und Testabdeckung nachführen; EXE neu bauen.
 
+## 13. Schlanker Messlauf für die Bildrate (Nachtrag)
+
+- Start über `tools/run-benchmark.sh` (bzw. `run-benchmark.bat`): Godot mit Bild und `-- --bench`.
+- `Benchmark` (Skript `core/benchmark.gd`) spielt die Szenenliste nacheinander ab: Szene laden,
+  Ladezeit messen, auf den Rennstart warten, aufwärmen, die Dauer jedes Bildes mitschreiben.
+- `BenchStats` (Skript `util/bench_stats.gd`) rechnet aus den Bildzeiten Durchschnitt, schlechtestes 1 %,
+  längstes Bild und die Ampel und schreibt den Bericht. Diese Rechnung prüfen die automatischen Tests.
+- Zu zweit ohne Menschen: Testoption `--split` zeigt beide Computerpiloten im geteilten Bildschirm.
+- Halbe Auflösung: `Game.render_scale` verkleinert nur das 3D-Bild; Anzeigen und Menüs bleiben scharf.
+- Berichte landen in `docs/tests/messungen/` (lesbarer Bericht und JSON).
+- **Abnahme:** Tests für die Auswertung; ein kurzer Probelauf mit Bild liefert einen Bericht.
+
 ## Änderungsprotokoll
 
 | Datum | Änderung |
@@ -147,3 +161,5 @@ Die neuen Tests haben im bisherigen Stand Fehler aufgedeckt (Einzelheiten in der
 | 29.11.2026 | Abweichung: Vulkanstrecke am Krater und an der Kehre geglättet |
 | 29.11.2026 | Neu: Konzept für Performance-Tests als Entwurf (noch nicht umgesetzt) |
 | 29.11.2026 | Performance-Konzept durchgesprochen: Zielrechner, Zielbildrate, Strenge und Reihenfolge entschieden |
+| 29.11.2026 | Nachtrag Punkt 13: schlanker Messlauf gebaut (`--bench`, `--split`, `--render-scale`) |
+| 29.11.2026 | Korrektur: Der aktive Bildschirm hat 3840 × 1080, nicht 4K |

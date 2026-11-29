@@ -28,6 +28,7 @@ Tests: [Testabdeckung](docs/tests/testabdeckung.md) · Entwurf: [Konzept für Pe
 | VR starten (Quest 3 über Link / Air Link, SteamVR …) | Doppelklick auf `DragonCheck-VR.bat` |
 | Projekt im Editor öffnen | Doppelklick auf `Editor.bat` |
 | Automatische Tests ausführen | Doppelklick auf `run-tests.bat` |
+| Bildrate messen (etwa 25 Minuten, mit Bild) | Doppelklick auf `run-benchmark.bat` |
 
 Die Skripte suchen die mit `winget install GodotEngine.GodotEngine` installierte Engine.
 
@@ -158,7 +159,7 @@ Das Projekt ist vorbereitet (Mobile-Renderer und OpenXR sind für Android einges
 ## Automatische Tests
 
 ```sh
-tools/run-tests.sh           # alle 122 Tests, etwa 30 Sekunden
+tools/run-tests.sh           # alle 140 Tests, etwa 40 Sekunden
 tools/run-tests.sh meadow    # nur Testdateien, deren Name "meadow" enthält
 ```
 
@@ -166,6 +167,25 @@ Die Tests laufen ohne Bild in der Engine und rechnen Rennen und Wiese in festen 
 Sie benutzen eine eigene Spielstand-Datei; Bestzeiten und Einstellungen bleiben unberührt.
 Was geprüft wird und was nicht, steht in der [Testabdeckung](docs/tests/testabdeckung.md).
 Jede neue Funktion bekommt eigene Tests in `game/tests/`.
+
+### Bildrate messen
+
+```sh
+tools/run-benchmark.sh                     # alle Szenen, etwa 25 Minuten
+tools/run-benchmark.sh "" --bench-quick    # Kurzlauf: 10 statt 30 Sekunden je Szene, etwa 10 Minuten
+tools/run-benchmark.sh pigeons             # nur Szenen, deren Kennung "pigeons" enthält (auch: wiese, zweit, allein)
+```
+
+Der Messlauf spielt jede Strecke allein und zu zweit und die Drachenwiese ab – im Vollbild, einmal in
+voller Auflösung und einmal mit halb so großem 3D-Bild. Der Computerpilot fliegt, V-Sync ist aus.
+Der Bericht mit Ampel je Szene landet in `docs/tests/messungen/` (lesbar als `.md`, alle Zahlen als `.json`).
+
+Damit die Zahlen stimmen: Netzteil anschließen, das Spielfenster im Vordergrund lassen, den Bildschirm
+nicht sperren, Maus und Tastatur nicht benutzen. Esc bricht ab. Ziele und Hintergrund stehen im
+[Konzept für Performance-Tests](docs/tests/performance-konzept.md).
+
+Weitere Optionen: `--bench-seconds=<s>`, `--bench-warmup=<s>`, `--bench-scale=1,0.5` (Größe des 3D-Bilds
+je Durchgang), `--windowed`, `--screen=<Nummer>`, `--bench-out=<Ordner>`.
 
 ### Hilfen für Probeläufe und Bildschirmfotos
 
@@ -178,6 +198,8 @@ tools/godot.sh -- --page=race1 --menu=2 --press-a=2 --roulette-track=pigeons
 tools/godot.sh -- --no-menu --meadow-plan=drink --monster=fight --meadow-log
 # Bildschirmfotos (landen in game/_shots/); --cam=x,y,z,zielx,ziely,zielz setzt eine feste Kamera
 tools/godot.sh -- --race=pigeons --autopilot --cam=60,34,90,0,14,0 --shot=_shots/markt.png
+# Beide Computerpiloten im geteilten Bildschirm; 3D-Bild in halber Größe rechnen
+tools/godot.sh -- --race=medieval --players=2 --autopilot --split --render-scale=0.5
 # Drachen im Schaukasten von nah
 tools/godot.sh -- --showcase --cam=12.5,3.4,1.8,7.5,2.0,0.3 --shot=_shots/sattel.png
 ```

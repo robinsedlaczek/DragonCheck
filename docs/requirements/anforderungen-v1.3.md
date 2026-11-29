@@ -1,6 +1,6 @@
 # DragonCheck – Anforderungen Version 1.3
 
-Stand: 29.11.2026 · Status: umgesetzt (Einschränkungen siehe Implementierungsplan)
+Stand: 29.11.2026 · Status: umgesetzt (Einschränkungen siehe Implementierungsplan); Nachtrag Abschnitt 7 umgesetzt, vollständiger Messlauf steht aus
 
 Grundlage: [Version 1](anforderungen.md), [Version 1.1](anforderungen-v1.1.md) und [Version 1.2](anforderungen-v1.2.md).
 Umsetzung: [Implementierungsplan Version 1.3](../plan/implementierungsplan-v1.3.md).
@@ -65,7 +65,23 @@ Tests: [Testabdeckung](../tests/testabdeckung.md).
 | T-04 | Eine Übersicht zeigt, welche Anforderung von welchem Test geprüft wird und was sich nicht automatisch prüfen lässt. | Soll |
 | D-20 | Anforderungen, Pläne und README sind aktuell; es wird häufig committet. | Muss |
 
-## 7. Annahmen
+## 7. Nachtrag: Messlauf für die Bildrate
+
+Grundlage: [Konzept für Performance-Tests](../tests/performance-konzept.md), Abschnitt 8 („schlanker Messlauf").
+
+| ID | Anforderung | Priorität |
+|----|-------------|-----------|
+| P-01 | Ein Befehl misst die Bildrate mit Bild: jede Strecke allein und zu zweit (geteilter Bildschirm) und die Drachenwiese mit Menü. | Muss |
+| P-02 | Gemessen wird im Vollbild in voller Auflösung und zusätzlich mit halb so großem 3D-Bild (halbe Breite und halbe Höhe). | Muss |
+| P-03 | Je Szene: Aufwärmen, dann feste Messdauer; der Computerpilot fliegt, V-Sync ist aus. | Muss |
+| P-04 | Messwerte je Szene: Durchschnitt, schlechtestes 1 % der Bilder, längstes Einzelbild, Ladezeit. | Muss |
+| P-05 | Der Lauf hält fest: Grafikchip, Auflösung, Bildschirm-Hertz, Netz- oder Akkubetrieb, Engine-Version, Commit. | Muss |
+| P-06 | Ergebnis ist eine Tabelle mit Ampel je Szene (Ziel: 60 Bilder/s, schlechtestes 1 % nicht unter 45 bzw. zu zweit 40, kein Bild langsamer als 1/30 s) als lesbarer Bericht und als Datei mit allen Zahlen. | Muss |
+| P-07 | Ein Lauf, bei dem das Fenster nicht im Vordergrund war oder die Bildrate auffällig genau auf einer Grenze liegt, wird als gestört gekennzeichnet. | Muss |
+| P-08 | Ein verfehltes Ziel warnt nur; nichts wird blockiert. | Muss |
+| P-09 | Das 3D-Bild lässt sich intern kleiner rechnen (Grundlage für eine spätere Einstellung). | Soll |
+
+## 8. Annahmen
 
 Diese Punkte waren offen und sind so festgelegt:
 

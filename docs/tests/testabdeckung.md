@@ -1,6 +1,6 @@
 # DragonCheck – Testabdeckung
 
-Stand: 29.11.2026 · 122 Tests in 15 Dateien, rund 2500 Einzelprüfungen, Laufzeit etwa 30 Sekunden.
+Stand: 29.11.2026 · 140 Tests in 16 Dateien, rund 2600 Einzelprüfungen, Laufzeit etwa 40 Sekunden.
 
 ## Starten
 
@@ -45,6 +45,7 @@ Skriptfehler in der Ausgabe gelten ebenfalls als Fehlschlag.
 | `test_meadow` | 17 | Aufbau, Wegfindung, 15 bis 60 Spielminuten Wiesenleben, Ball, Fische, Vögel, Ungeheuer, Dorf, See, Stallschild |
 | `test_ui` | 13 | Menüliste, alle Menüseiten, Glücksrad, Einblendungen, Streckenkarte, Design |
 | `test_game` | 4 | Spielmodi, Szenenwechsel Wiese ↔ Rennen, Menü startet Rennen und Training |
+| `test_benchmark` | 18 | Messlauf für die Bildrate: Kennzahlen aus Bildzeiten, Ampel, Erkennen einer Begrenzung, Szenenliste, Bericht, geteilter Bildschirm mit Computerpiloten, verkleinertes 3D-Bild, Mini-Messlauf ohne Bild |
 
 `test_tracks` und `test_worlds` gelten automatisch für jede Strecke, die in `tracks.gd` dazukommt.
 
@@ -68,6 +69,13 @@ Skriptfehler in der Ausgabe gelten ebenfalls als Fehlschlag.
 | S-20 bis S-23 Todesstern | `test_new_tracks.test_deathstar_…` (fünf Tests), `test_worlds` |
 | S-24, S-25 Taubenstadt | `test_new_tracks.test_pigeon_city_…` (vier Tests), `test_worlds` |
 | T-01 bis T-04 Tests | dieses Dokument, `tools/run-tests.sh` |
+| P-01 Szenen des Messlaufs | `test_benchmark.test_scenarios_cover_every_track_alone_and_split`, `test_split_screen_with_computer_pilots` |
+| P-02, P-09 verkleinertes 3D-Bild | `test_benchmark.test_render_scale`, `test_mini_run_writes_report` |
+| P-03 Ablauf, Optionen | `test_benchmark.test_options`, `test_mini_run_writes_report` |
+| P-04 Kennzahlen | `test_benchmark.test_summary_…` (fünf Tests) |
+| P-05 Umgebung festhalten | `test_benchmark.test_mini_run_writes_report`, `test_power_text` |
+| P-06, P-08 Ampel und Bericht | `test_benchmark.test_rating`, `test_rating_is_milder_for_two_players`, `test_report_text`, `test_tally_and_labels` |
+| P-07 gestörte Läufe | `test_benchmark.test_cap_detection`, `test_report_notes` |
 
 ### Version 1.2
 
@@ -114,7 +122,7 @@ Skriptfehler in der Ausgabe gelten ebenfalls als Fehlschlag.
 | Aussehen (S-04, K-10, A-36, S-23 …) | Ob etwas schön, düster oder passend aussieht, kann nur ein Mensch beurteilen. | Bildschirmfotos über `--shot`, Probespiel |
 | Fluggefühl, Schwierigkeit für Kinder | Geschmacksfrage | Probespiel mit Controller |
 | Ton | Die Tests laufen ohne Tonausgabe. | Probespiel |
-| Bildrate (N-01, N-02) | Ohne Bild lässt sich keine Bildrate messen. | noch offen – siehe [Konzept Performance-Tests](performance-konzept.md) |
+| Bildrate (N-01, N-02) | Ohne Bild lässt sich keine Bildrate messen. Die Tests prüfen nur die Auswertung des Messlaufs. | Messlauf mit Bild: `run-benchmark.bat`, Berichte in [messungen/](messungen/); siehe [Konzept Performance-Tests](performance-konzept.md) |
 | Echte Controller | Es gibt kein Gerät im Testlauf; Menüeingaben werden als Aktionen eingespeist. | Probespiel; `--press-a` simuliert die A-Taste im echten Spiel |
 | VR / Quest 3 (P-02, M-04) | Kein Gerät, kein Android-Build | offen |
 | EXE (B-01, B-02) | Die Tests laufen aus dem Quelltext. | Schnelltest der EXE mit `--press-a` nach jedem Bau |

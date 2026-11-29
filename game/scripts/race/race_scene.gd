@@ -147,7 +147,11 @@ func _setup_views() -> void:
 		if r.player >= 0:
 			watched.append(r)
 	if watched.is_empty():
-		watched.append(racers[0])
+		if Game.opts.has("split"):
+			# Testhilfe: beide Computerpiloten im geteilten Bildschirm (--autopilot --split).
+			watched.assign(racers)
+		else:
+			watched.append(racers[0])
 
 	if Game.opts.has("cam"):
 		# Testhilfe: feste Kamera, --cam=x,y,z,zielx,ziely,zielz
@@ -185,6 +189,7 @@ func _setup_views() -> void:
 		svp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA
 		svp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 		svp.positional_shadow_atlas_size = 2048
+		svp.scaling_3d_scale = Game.render_scale
 		add_child(svp)
 		_views.append(svp)
 		var cam := ChaseCamera.new()

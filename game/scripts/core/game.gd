@@ -15,6 +15,8 @@ var vr_active := false
 ## 0 = Einfach, 1 = Normal (Abprallen an den Ringen, Ringe sind Pflicht),
 ## 2 = Schwer (wie Normal, dazu sind die Ringe abwechselnd kleiner und groesser).
 var difficulty := 0
+## Groesse des 3D-Bilds im Verhaeltnis zum Fenster (1 = volle Aufloesung). Anzeigen bleiben scharf.
+var render_scale := 1.0
 ## Kommandozeilen-Optionen (nach "--"), z. B. --race=medieval --players=2 --shot=bild.png
 var opts: Dictionary = {}
 var current: Node
@@ -65,10 +67,19 @@ func boot(host: Node) -> void:
 		dragon_ids[0] = StringName(opts["p1"])
 	if opts.has("p2"):
 		dragon_ids[1] = StringName(opts["p2"])
+	if opts.has("render-scale"):
+		set_render_scale(float(opts["render-scale"]))
 	if opts.has("test"):
 		# Automatische Tests (tools/run-tests.sh). Die Tests liegen nicht in der fertigen EXE.
 		var runner: Node = load("res://tests/test_runner.gd").new()
 		host.add_child(runner)
+		return
+	if opts.has("bench"):
+		# Messlauf fuer die Bildrate (tools/run-benchmark.sh).
+		var bench := Benchmark.new()
+		host.add_child(bench)
+		bench.configure(opts)
+		bench.run.call_deferred()
 		return
 	if opts.has("showcase"):
 		_swap(Showcase.new())
@@ -107,6 +118,12 @@ func ring_scale(gate_index: int) -> float:
 func set_difficulty(value: int) -> void:
 	difficulty = clampi(value, 0, DIFFICULTY_NAMES.size() - 1)
 	Save.set_setting("difficulty", difficulty)
+
+
+## Rechnet das 3D-Bild kleiner als das Fenster und vergroessert es beim Anzeigen (spart Grafikleistung).
+func set_render_scale(value: float) -> void:
+	render_scale = clampf(value, 0.25, 1.0)
+	get_tree().root.scaling_3d_scale = render_scale
 
 
 func show_meadow() -> void:

@@ -1,6 +1,6 @@
 # DragonCheck – Konzept für Performance-Tests
 
-Stand: 29.11.2026 · Status: **Eckpunkte abgestimmt (siehe Abschnitt 8) – noch nichts umgesetzt**
+Stand: 29.11.2026 · Status: **Eckpunkte abgestimmt (Abschnitt 8); der schlanke Messlauf ist gebaut, der Rest noch nicht**
 
 ## 1. Ausgangslage
 
@@ -30,13 +30,17 @@ bekommen, lässt sich heute weder bestätigen noch ausschließen. Messungen brau
 | Prozessor | Intel Core i9-13980HX (24 Kerne) |
 | Arbeitsspeicher | 64 GB |
 | Grafik | NVIDIA RTX 4000 Ada (Laptop) **und** Intel UHD – zwei Grafikchips |
-| Bildschirme | 3840 × 2160 und 3840 × 2400, je 60 Hz |
+| Bildschirm | am 29.11.2026 aktiv: ein breiter Bildschirm mit 3840 × 1080 bei 60 Hz (vom Messlauf gemeldet) |
 
 Zwei Dinge fallen dabei auf:
 
-- **Die bisherigen Zahlen gelten nicht für das echte Spiel.** Die EXE startet im Vollbild, also in 4K.
-  Die 104 bis 184 Bilder/s aus Version 1.2 stammen aus einem Fenster mit 1600 × 900 – etwa einem
-  Sechstel der Bildpunkte. Für das Vollbild gibt es noch keine Messung.
+- **Die bisherigen Zahlen gelten nicht für das echte Spiel.** Die EXE startet im Vollbild, also in der
+  Auflösung des Bildschirms. Die 104 bis 184 Bilder/s aus Version 1.2 stammen aus einem Fenster mit
+  1600 × 900 – das sind deutlich weniger Bildpunkte.
+- **Korrektur:** Zuerst stand hier „zwei Bildschirme mit 3840 × 2160 und 3840 × 2400". Das waren die
+  Angaben der Grafiktreiber, nicht die tatsächlich eingestellte Auflösung. Der Messlauf meldet
+  3840 × 1080 – rund halb so viele Bildpunkte wie 4K. Wird an einem anderen Bildschirm gespielt
+  (z. B. einem 4K-Fernseher), muss dort neu gemessen werden.
 - **Welcher Grafikchip zeichnet, wurde nie festgehalten.** Jeder Messlauf muss den Namen des Chips,
   die Auflösung und Netz- oder Akkubetrieb mitschreiben.
 
@@ -58,8 +62,8 @@ Zwei Dinge fallen dabei auf:
 ## 3. Ziele
 
 Die Bildraten-Ziele sind abgestimmt (60 als Ziel, nie unter 30). Gemessen wird auf dem Zielrechner im
-Vollbild in der echten Bildschirmauflösung (3840 × 2160), zusätzlich in 1920 × 1080 zum Vergleich.
-Hält 4K das Ziel nicht, darf das 3D-Bild intern kleiner gerechnet und hochskaliert werden.
+Vollbild in der echten Bildschirmauflösung, zusätzlich mit halb so großem 3D-Bild zum Vergleich.
+Hält die volle Auflösung das Ziel nicht, darf das 3D-Bild intern kleiner gerechnet und hochskaliert werden.
 Die „weiteren Grenzen" unten sind weiterhin Vorschläge.
 
 | Situation | Durchschnitt | Schlechtestes 1 % der Bilder | Nie unter |
@@ -102,7 +106,7 @@ Die eigentliche Bildraten-Messung. Läuft auf dem Zielrechner, mit Fenster im Vo
 
 **Feste Bedingungen**
 
-- Vollbild in 3840 × 2160 und zum Vergleich 1920 × 1080; V-Sync aus, Bildratenbegrenzung aus,
+- Vollbild in der Auflösung des Bildschirms und zum Vergleich mit halb so großem 3D-Bild; V-Sync aus, Bildratenbegrenzung aus,
   Fenster im Vordergrund, Netzbetrieb.
 - Jeder Lauf schreibt mit: Name des Grafikchips, Auflösung, Netz- oder Akkubetrieb, Godot-Version, Commit.
 - Jede Szene wird vom Computerpiloten mit festem Zufallsstartwert geflogen – immer derselbe Flug.
@@ -174,8 +178,8 @@ Am 29.11.2026 abgestimmt:
 
 | Frage | Entscheidung |
 |-------|--------------|
-| Zielrechner | Dieser Laptop am 4K-Bildschirm (Daten siehe Abschnitt 1). Kein zweiter, schwächerer Rechner. |
-| Zielbildrate | 60 Bilder/s als Ziel, schlechtestes 1 % nicht unter 45 (zu zweit 40), nie unter 30. Reicht 4K dafür nicht, darf das 3D-Bild intern kleiner gerechnet werden. |
+| Zielrechner | Dieser Laptop an seinem Bildschirm (Daten siehe Abschnitt 1; gefragt war nach „4K" – tatsächlich aktiv sind 3840 × 1080). Kein zweiter, schwächerer Rechner. |
+| Zielbildrate | 60 Bilder/s als Ziel, schlechtestes 1 % nicht unter 45 (zu zweit 40), nie unter 30. Reicht die volle Auflösung dafür nicht, darf das 3D-Bild intern kleiner gerechnet werden. |
 | Strenge | Ein verfehltes Ziel im Messlauf mit Bild warnt nur; die EXE wird trotzdem gebaut. |
 | Reihenfolge | Zuerst ein schlanker Messlauf mit Bild (siehe unten), danach Stufe A, dann der Rest von B und C. |
 
@@ -188,10 +192,10 @@ Noch nicht ausdrücklich entschieden – mein Vorschlag, solange niemand widersp
 
 ### Erster Schritt: schlanker Messlauf
 
-Er soll nur eine Frage beantworten: Gibt es im echten Spiel (Vollbild, 4K) überhaupt ein Problem?
+Er soll nur eine Frage beantworten: Gibt es im echten Spiel (Vollbild) überhaupt ein Problem?
 
 - Szenen: jede der acht Strecken allein und zu zweit, dazu die Drachenwiese mit Menü.
-- Auflösungen: 3840 × 2160 und 1920 × 1080, V-Sync aus.
+- Auflösungen: volle Bildschirmauflösung und halb so großes 3D-Bild, V-Sync aus.
 - Je Szene 5 Sekunden Aufwärmen, 30 Sekunden messen, Computerpilot mit festem Zufallsstartwert.
 - Messwerte: Durchschnitt, schlechtestes 1 %, längster Hänger, Ladezeit; dazu Grafikchip, Auflösung,
   Netz- oder Akkubetrieb.
@@ -199,4 +203,14 @@ Er soll nur eine Frage beantworten: Gibt es im echten Spiel (Vollbild, 4K) über
   Dauerläufe.
 - Ein Lauf zählt nur, wenn das Fenster im Vordergrund war und der Bildschirm nicht gesperrt.
 
-**Status: noch nicht umgesetzt.**
+**Status: gebaut (29.11.2026).** Start mit `run-benchmark.bat` oder `tools/run-benchmark.sh`; die Berichte
+landen in [`docs/tests/messungen/`](messungen/). Ein Probelauf auf einer Strecke (6 Sekunden je Szene)
+lief durch: Burg Drachenfels allein 149, zu zweit 120 Bilder/s bei 3840 × 1080. Der vollständige Lauf
+über alle Szenen steht noch aus.
+
+Zusätzlich zur Planung eingebaut:
+
+- Esc bricht ab und schreibt den Bericht mit den bis dahin gemessenen Szenen.
+- `--bench-quick` misst 10 statt 30 Sekunden je Szene (etwa 10 statt 25 Minuten).
+- Der Messlauf läuft auch mit der fertigen EXE: `DragonCheck.exe -- --bench` (Berichte dann im Ordner
+  `messungen` neben der EXE).
