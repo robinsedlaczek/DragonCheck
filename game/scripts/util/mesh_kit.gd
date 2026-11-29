@@ -62,14 +62,15 @@ func quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3,
 
 
 ## Viereck, dessen Vorderseite in Richtung "outward" zeigt (Reihenfolge wird passend gedreht).
-func quad_out(a: Vector3, b: Vector3, c: Vector3, d: Vector3, outward: Vector3, uv_scale: float = 1.0) -> void:
+## group: -1 = harte Kanten, 0 = weich (gemeinsame Normalen mit den Nachbarn).
+func quad_out(a: Vector3, b: Vector3, c: Vector3, d: Vector3, outward: Vector3, uv_scale: float = 1.0, group: int = -1) -> void:
 	var n := (c - a).cross(b - a)
 	var w := a.distance_to(d) * uv_scale
 	var h := a.distance_to(b) * uv_scale
 	if n.dot(outward) >= 0.0:
-		quad(a, b, c, d, Vector2(0, 0), Vector2(0, h), Vector2(w, h), Vector2(w, 0), -1)
+		quad(a, b, c, d, Vector2(0, 0), Vector2(0, h), Vector2(w, h), Vector2(w, 0), group)
 	else:
-		quad(a, d, c, b, Vector2(0, 0), Vector2(w, 0), Vector2(w, h), Vector2(0, h), -1)
+		quad(a, d, c, b, Vector2(0, 0), Vector2(w, 0), Vector2(w, h), Vector2(0, h), group)
 
 
 func tri_out(a: Vector3, b: Vector3, c: Vector3, outward: Vector3) -> void:

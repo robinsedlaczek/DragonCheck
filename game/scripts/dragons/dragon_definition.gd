@@ -5,6 +5,8 @@ extends Resource
 
 enum HornType { NONE, CURVED, ANTLERS }
 enum TailTip { PLAIN, SPIKE, FIN }
+## RACING: schmaler Rennsattel mit Steigbuegeln. TRAIL: breiter Wandersattel mit Decke und Rolle.
+enum SaddleStyle { NONE, RACING, TRAIL }
 
 @export var id: StringName
 @export var display_name := ""
@@ -31,6 +33,13 @@ enum TailTip { PLAIN, SPIKE, FIN }
 @export var tail_tip: TailTip = TailTip.PLAIN
 ## Groesse der Rueckenzacken.
 @export_range(0.0, 2.0) var spike_size := 1.0
+
+@export_group("Ausrüstung")
+## Sattel passend zur Drachenart. Sattel und Zaumzeug sind aus Leder, nicht bunt.
+@export var saddle_style: SaddleStyle = SaddleStyle.RACING
+@export var leather_color := Color(0.3, 0.18, 0.1)
+## Zaumzeug: schmale Lederriemen am Kopf mit kurzen Zuegeln.
+@export var bridle := true
 
 @export_group("Flugwerte")
 @export var cruise_speed := 40.0

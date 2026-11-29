@@ -53,4 +53,8 @@ func _ready() -> void:
 			cam.look_at_from_position(Vector3(10.5, 3.2, -8.5), Vector3(7.5, 2.4, -2.5))
 		_:
 			cam.look_at_from_position(Vector3(-6, 6, -24), Vector3(0, 4, 0))
+	if Game.opts.has("cam"):
+		# Freie Kamera: --cam=x,y,z,zielx,ziely,zielz
+		var v: PackedFloat64Array = String(Game.opts["cam"]).split_floats(",")
+		cam.look_at_from_position(Vector3(v[0], v[1], v[2]), Vector3(v[3], v[4], v[5]))
 	cam.make_current()

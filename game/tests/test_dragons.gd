@@ -116,3 +116,97 @@ func test_wing_claws_touch_ground_when_standing() -> void:
 			between(foot.y - v.global_position.y, -0.35, 0.35, "'%s': Fuss %d steht am Boden" % [d.id, i])
 		remove_child(v)
 		v.free()
+
+
+# ---------------------------------------------------------------- Sattel und Zaumzeug (K-10 bis K-12)
+
+func _is_leather(c: Color) -> bool:
+	# Lederfarben: braun (rot > gruen > blau), nicht bunt und nicht grell
+	return c.r > c.g and c.g > c.b and c.s < 0.8 and c.v < 0.7
+
+
+func _materials_of(node: Node) -> Array[Material]:
+	var list: Array[Material] = []
+	for c in node.get_children():
+		if c is MeshInstance3D:
+			list.append((c as MeshInstance3D).mesh.surface_get_material(0))
+	return list
+
+
+func test_every_dragon_has_saddle_and_bridle() -> void:
+	for d in DragonRegistry.all():
+		ok(d.saddle_style != DragonDefinition.SaddleStyle.NONE, "'%s' hat einen Sattel" % d.id)
+		ok(d.bridle, "'%s' hat Zaumzeug" % d.id)
+		ok(_is_leather(d.leather_color), "'%s': Sattel und Zaumzeug sind lederfarben (%s)" % [d.id, str(d.leather_color)])
+		var v := DragonVisual.new()
+		add_child(v)
+		v.setup(d)
+		var saddle := v.body.get_node_or_null("Saddle")
+		ok(saddle != null, "'%s': der Sattel sitzt auf dem Rumpf und bewegt sich mit ihm" % d.id)
+		var bridle := v.head.get_node_or_null("Bridle")
+		ok(bridle != null, "'%s': das Zaumzeug sitzt am Kopf" % d.id)
+		ok(v.jaw.get_node_or_null("ChinStrap") != null, "'%s': der Kinnriemen sitzt am Unterkiefer (das Maul geht auf)" % d.id)
+		if saddle != null:
+			ok(_count_meshes(saddle) >= 3, "'%s': Sattel aus Sitz, Gurt und Beschlaegen" % d.id)
+			# Der Sattel liegt auf dem Ruecken: ueber der Rumpfmitte, zwischen Schultern und Hueften.
+			var box := AABB()
+			var first := true
+			for c in saddle.get_children():
+				if c is MeshInstance3D:
+					var b: AABB = (c as MeshInstance3D).mesh.get_aabb()
+					box = b if first else box.merge(b)
+					first = false
+			between(box.get_center().z, -0.3, 0.6, "'%s': Sattel sitzt mitten auf dem Ruecken" % d.id)
+			ok(box.end.y > 0.75, "'%s': Sattel ragt ueber den Ruecken" % d.id)
+			ok(box.size.x < 1.9, "'%s': Sattel ist nicht breiter als der Rumpf mit Blaettern" % d.id)
+			# Alle farbigen Teile sind lederfarben, Filz oder Messing - nichts Buntes.
+			for m in _materials_of(saddle):
+				var col: Color = (m as StandardMaterial3D).albedo_color
+				ok(col.s < 0.8 and col.r >= col.b, "'%s': Sattelteil ist nicht bunt (%s)" % [d.id, str(col)])
+		if bridle != null:
+			for m in _materials_of(bridle):
+				var col: Color = (m as StandardMaterial3D).albedo_color
+				ok(col.r >= col.g and col.g >= col.b, "'%s': Zaumzeug ist aus Leder bzw. Messing (%s)" % [d.id, str(col)])
+			# Unauffaellig: die Riemen sind schmal.
+			var widest := 0.0
+			for c in bridle.get_children():
+				if c is MeshInstance3D:
+					widest = maxf(widest, (c as MeshInstance3D).mesh.get_aabb().size.x)
+			ok(widest < 0.7, "'%s': das Zaumzeug liegt eng am Kopf an" % d.id)
+		remove_child(v)
+		v.free()
+
+
+func test_saddle_matches_the_dragon_kind() -> void:
+	var glut := DragonRegistry.by_id(&"ember")
+	var azur := DragonRegistry.by_id(&"azur")
+	eq(glut.saddle_style, DragonDefinition.SaddleStyle.RACING, "Glut (schnell, schlank): Rennsattel")
+	eq(azur.saddle_style, DragonDefinition.SaddleStyle.TRAIL, "Azur (kraeftig): Wandersattel")
+	ok(glut.leather_color.v < azur.leather_color.v, "Glut: dunkles Leder, Azur: helles Leder")
+	var sizes: Array[float] = []
+	for d: DragonDefinition in [glut, azur]:
+		var v := DragonVisual.new()
+		add_child(v)
+		v.setup(d)
+		var length := 0.0
+		for c in v.body.get_node("Saddle").get_children():
+			if c is MeshInstance3D:
+				length = maxf(length, (c as MeshInstance3D).mesh.get_aabb().size.z)
+		sizes.append(length)
+		remove_child(v)
+		v.free()
+	ok(sizes[1] > sizes[0] + 0.2, "der Wandersattel ist laenger als der Rennsattel (%.2f / %.2f m)" % [sizes[1], sizes[0]])
+
+
+func test_dragon_without_equipment_still_builds() -> void:
+	var d: DragonDefinition = DragonRegistry.all()[0].duplicate()
+	d.saddle_style = DragonDefinition.SaddleStyle.NONE
+	d.bridle = false
+	var v := DragonVisual.new()
+	add_child(v)
+	v.setup(d)
+	eq(v.body.get_node_or_null("Saddle"), null, "ohne Sattel")
+	eq(v.head.get_node_or_null("Bridle"), null, "ohne Zaumzeug")
+	ok(_count_meshes(v) >= 14, "der Drache selbst ist vollstaendig")
+	remove_child(v)
+	v.free()
