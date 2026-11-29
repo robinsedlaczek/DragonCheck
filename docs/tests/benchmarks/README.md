@@ -1,0 +1,15 @@
+# Frame rate benchmark runs
+
+This is where `run-benchmark.bat` (or `tools/run-benchmark.sh`) stores its reports:
+
+- `benchmark-<date>-<time>.md` – readable report with a traffic-light rating per scene
+- `benchmark-<date>-<time>.json` – all numbers, including draw calls, triangles and memory
+
+Targets and background: [Performance testing concept](../performance-concept.md).
+
+A report only applies to the machine, the display and the resolution listed in its "Environment"
+table. Rows marked ⚪ (disturbed) do not count.
+
+| Report | What |
+|---------|-----|
+| [benchmark-2026-11-29-1600.md](benchmark-2026-11-29-1600.md) | Trial run while building the benchmark: only Burg Drachenfels, 6 seconds per scene |

@@ -148,7 +148,7 @@ func _setup_views() -> void:
 			watched.append(r)
 	if watched.is_empty():
 		if Game.opts.has("split"):
-			# Testhilfe: beide Computerpiloten im geteilten Bildschirm (--autopilot --split).
+			# Test helper: both AI pilots in split screen (--autopilot --split).
 			watched.assign(racers)
 		else:
 			watched.append(racers[0])

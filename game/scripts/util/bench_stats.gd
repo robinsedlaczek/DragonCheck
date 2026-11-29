@@ -1,25 +1,25 @@
 class_name BenchStats
 extends RefCounted
-## Auswertung der Messlaeufe fuer die Bildrate (siehe core/benchmark.gd).
-## Aus den Zeiten der einzelnen Bilder werden Kennzahlen, eine Ampel und ein lesbarer Bericht.
-## Reine Rechnung ohne Bild - die automatischen Tests pruefen sie.
+## Evaluation of the frame-rate benchmark runs (see core/benchmark.gd).
+## Turns the durations of the individual frames into key figures, a traffic-light rating and a
+## readable report. Pure calculation without rendering - covered by the automated tests.
 
-## Ziel im Durchschnitt (Bilder pro Sekunde).
+## Target for the average (frames per second).
 const TARGET_AVG := 60.0
-## "Nie unter 30": kein Bild soll laenger dauern als 1/30 Sekunde.
+## "Never below 30": no frame should take longer than 1/30 of a second.
 const FLOOR_FPS := 30.0
 const SLOW_MS := 1000.0 / FLOOR_FPS + 0.05
-## Ziel fuer das schlechteste 1 % der Bilder, je Art der Szene.
-const LOW1_TARGETS := {"allein": 45.0, "zu zweit": 40.0, "wiese": 45.0}
-## Wer ein Ziel um weniger als 10 % verfehlt, ist "knapp" (gelb) und nicht "verfehlt" (rot).
+## Target for the slowest 1 % of the frames, per kind of scene.
+const LOW1_TARGETS := {"single": 45.0, "split": 40.0, "meadow": 45.0}
+## Missing a target by less than 10 % counts as "close" (yellow) instead of "missed" (red).
 const NEAR := 0.9
 
-const VARIANT_SINGLE := "allein"
-const VARIANT_SPLIT := "zu zweit"
-const VARIANT_MEADOW := "wiese"
+const VARIANT_SINGLE := "single"
+const VARIANT_SPLIT := "split"
+const VARIANT_MEADOW := "meadow"
 
 
-## Kennzahlen aus den Zeiten der einzelnen Bilder (in Millisekunden).
+## Key figures from the durations of the individual frames (in milliseconds).
 static func summarize(frame_ms: PackedFloat64Array) -> Dictionary:
 	var n := frame_ms.size()
 	if n == 0:
@@ -46,7 +46,7 @@ static func summarize(frame_ms: PackedFloat64Array) -> Dictionary:
 	}
 
 
-## Bildrate der langsamsten Bilder (Anteil share, z. B. 0.01 = schlechtestes 1 %).
+## Frame rate of the slowest frames (share, e.g. 0.01 = slowest 1 %).
 static func _low(sorted: PackedFloat64Array, share: float) -> float:
 	var n := sorted.size()
 	var count := clampi(int(ceil(n * share)), 1, n)
@@ -60,22 +60,22 @@ static func low1_target(variant: String) -> float:
 	return LOW1_TARGETS.get(variant, 45.0)
 
 
-## Ampel: "gruen" = alle Ziele erreicht, "gelb" = knapp, "rot" = verfehlt.
+## Traffic light: "green" = all targets met, "yellow" = close, "red" = missed.
 static func rate(summary: Dictionary, variant: String) -> String:
 	if int(summary.get("frames", 0)) == 0:
-		return "rot"
+		return "red"
 	var avg: float = summary["avg_fps"]
 	var low: float = summary["low1_fps"]
 	var target := low1_target(variant)
 	if avg < TARGET_AVG * NEAR or low < target * NEAR:
-		return "rot"
+		return "red"
 	if avg < TARGET_AVG or low < target or int(summary["slow_frames"]) > 0:
-		return "gelb"
-	return "gruen"
+		return "yellow"
+	return "green"
 
 
-## Liegt die Bildrate auffaellig genau und gleichmaessig auf einer Grenze (30, 60, Bildschirm-Hertz)?
-## Dann begrenzt vermutlich etwas von aussen (V-Sync, Fernsitzung, Energiesparen) - nicht das Spiel.
+## Does the frame rate sit suspiciously exactly and evenly on a limit (30, 60, screen refresh rate)?
+## Then something external is probably capping it (V-Sync, remote session, power saving) - not the game.
 static func looks_capped(summary: Dictionary, screen_hz: float = 60.0) -> bool:
 	if int(summary.get("frames", 0)) == 0:
 		return false
@@ -87,21 +87,21 @@ static func looks_capped(summary: Dictionary, screen_hz: float = 60.0) -> bool:
 	return false
 
 
-## Die Szenenliste: jede Strecke allein und zu zweit, dazu die Drachenwiese mit Menue.
-## tracks: Liste aus [Kennung, Anzeigename].
+## The scene list: every track alone and in split screen, plus the dragon meadow with its menu.
+## tracks: list of [id, display name].
 static func scenarios(tracks: Array) -> Array[Dictionary]:
 	var list: Array[Dictionary] = []
 	for t: Array in tracks:
 		for variant: String in [VARIANT_SINGLE, VARIANT_SPLIT]:
 			list.append({
-				"id": "%s-%s" % [t[0], "allein" if variant == VARIANT_SINGLE else "zweit"],
+				"id": "%s-%s" % [t[0], variant],
 				"track": String(t[0]), "name": String(t[1]), "variant": variant,
 			})
-	list.append({"id": "wiese", "track": "", "name": "Drachenwiese", "variant": VARIANT_MEADOW})
+	list.append({"id": "meadow", "track": "", "name": "Drachenwiese", "variant": VARIANT_MEADOW})
 	return list
 
 
-## Nur Szenen, deren Kennung den Text enthaelt (leer = alle).
+## Only scenes whose id contains the text (empty = all).
 static func filter_scenarios(list: Array[Dictionary], text: String) -> Array[Dictionary]:
 	if text == "":
 		return list
@@ -112,51 +112,50 @@ static func filter_scenarios(list: Array[Dictionary], text: String) -> Array[Dic
 	return out
 
 
-## Zaehlt die Ampeln eines Durchgangs: {"gruen": n, "gelb": n, "rot": n, "gestoert": n}.
+## Counts the ratings of one pass: {"green": n, "yellow": n, "red": n, "disturbed": n}.
 static func tally(results: Array) -> Dictionary:
-	var count := {"gruen": 0, "gelb": 0, "rot": 0, "gestoert": 0}
+	var count := {"green": 0, "yellow": 0, "red": 0, "disturbed": 0}
 	for r: Dictionary in results:
 		if r.get("disturbed", false):
-			count["gestoert"] += 1
+			count["disturbed"] += 1
 		else:
-			count[r.get("rating", "rot")] += 1
+			count[r.get("rating", "red")] += 1
 	return count
 
 
 static func label(result: Dictionary) -> String:
 	if result.get("disturbed", false):
-		return "⚪ gestört"
-	var text := "🔴 verfehlt"
-	match result.get("rating", "rot"):
-		"gruen":
-			text = "🟢 Ziel erreicht"
-		"gelb":
-			text = "🟡 knapp"
+		return "⚪ disturbed"
+	var text := "🔴 missed"
+	match result.get("rating", "red"):
+		"green":
+			text = "🟢 target met"
+		"yellow":
+			text = "🟡 close"
 	if result.get("capped", false):
-		text += " · Begrenzung?"
+		text += " · capped?"
 	return text
 
 
-## Zahl mit Komma statt Punkt.
-static func de(value: float, digits: int = 1) -> String:
-	return ("%.*f" % [digits, value]).replace(".", ",")
+static func num(value: float, digits: int = 1) -> String:
+	return "%.*f" % [digits, value]
 
 
-## Hinweise, die man beim Lesen der Zahlen kennen muss.
+## Notes a reader needs to know to interpret the numbers.
 static func notes(report: Dictionary) -> PackedStringArray:
 	var env: Dictionary = report.get("env", {})
 	var out := PackedStringArray()
 	var gpu := String(env.get("gpu", ""))
 	if gpu.containsn("Intel") or gpu.containsn("UHD"):
-		out.append("Gezeichnet hat der sparsame Grafikchip (%s), nicht die eigene Grafikkarte. Die Zahlen gelten nur dafür." % gpu)
-	if String(env.get("power", "")).begins_with("Akku"):
-		out.append("Der Rechner lief auf Akku. Im Akkubetrieb drosseln Laptops die Grafik; bitte am Netz wiederholen.")
-	if String(env.get("vsync", "aus")) != "aus":
-		out.append("V-Sync ließ sich nicht abschalten; die Bildrate ist auf die Hertz-Zahl des Bildschirms begrenzt.")
+		out.append("The power-saving GPU (%s) rendered the game, not the dedicated graphics card. The numbers only apply to that chip." % gpu)
+	if String(env.get("power", "")).begins_with("battery"):
+		out.append("The machine ran on battery. Laptops throttle graphics on battery; please repeat on mains power.")
+	if String(env.get("vsync", "off")) != "off":
+		out.append("V-Sync could not be switched off; the frame rate is capped at the screen's refresh rate.")
 	if not env.get("fullscreen", true):
-		out.append("Gemessen wurde im Fenster, nicht im Vollbild.")
+		out.append("Measured in a window, not in fullscreen.")
 	if env.get("debug", false):
-		out.append("Gemessen wurde mit der Engine in der Entwicklungsversion. Die fertige EXE rechnet die Skripte etwas schneller; die Grafikkarte arbeitet gleich.")
+		out.append("Measured with the development build of the engine. The exported EXE runs the scripts somewhat faster; the graphics card works the same.")
 	var disturbed := 0
 	var capped := 0
 	for run: Dictionary in report.get("runs", []):
@@ -166,11 +165,11 @@ static func notes(report: Dictionary) -> PackedStringArray:
 			if r.get("capped", false):
 				capped += 1
 	if disturbed > 0:
-		out.append("%d Messung(en) sind gestört: Das Fenster war nicht durchgehend im Vordergrund. Diese Zeilen zählen nicht." % disturbed)
+		out.append("%d measurement(s) are disturbed: the window was not in the foreground the whole time. These rows do not count." % disturbed)
 	if capped > 0:
-		out.append("%d Messung(en) liegen auffällig genau auf einer runden Bildrate. Dann begrenzt vermutlich etwas von außen – der Wert zeigt nicht die Leistung des Spiels." % capped)
+		out.append("%d measurement(s) sit suspiciously exactly on a round frame rate. Something external is probably capping it - the value does not show what the game can do." % capped)
 	if report.get("aborted", false):
-		out.append("Der Lauf wurde abgebrochen; es fehlen Szenen.")
+		out.append("The run was aborted; scenes are missing.")
 	return out
 
 
@@ -178,35 +177,35 @@ static func run_title(run: Dictionary) -> String:
 	var render: Array = run.get("render", [0, 0])
 	var scale: float = run.get("scale", 1.0)
 	if scale >= 0.999:
-		return "3D-Bild in voller Größe: %d × %d" % [render[0], render[1]]
-	return "3D-Bild auf %d %% verkleinert: %d × %d" % [int(round(scale * 100.0)), render[0], render[1]]
+		return "3D image at full size: %d × %d" % [render[0], render[1]]
+	return "3D image scaled down to %d %%: %d × %d" % [int(round(scale * 100.0)), render[0], render[1]]
 
 
-## Der lesbare Bericht (Markdown).
+## The readable report (Markdown).
 static func markdown(report: Dictionary) -> String:
 	var env: Dictionary = report.get("env", {})
 	var out := PackedStringArray()
-	out.append("# Messlauf vom %s" % report.get("date", "?"))
+	out.append("# Benchmark run of %s" % report.get("date", "?"))
 	out.append("")
-	out.append("Ziel: im Durchschnitt %d Bilder/s, schlechtestes 1 %% nicht unter %d (zu zweit %d), kein Bild langsamer als 1/%d s." % [
+	out.append("Target: %d fps on average, 1%% low not below %d (split screen %d), no frame slower than 1/%d s." % [
 		int(TARGET_AVG), int(LOW1_TARGETS[VARIANT_SINGLE]), int(LOW1_TARGETS[VARIANT_SPLIT]), int(FLOOR_FPS)])
-	out.append("Je Szene %s s Aufwärmen und %s s Messen; der Computerpilot fliegt." % [
-		de(report.get("warmup", 0.0), 0), de(report.get("seconds", 0.0), 0)])
+	out.append("Per scene %s s warm-up and %s s measuring; the AI pilot flies." % [
+		num(report.get("warmup", 0.0), 0), num(report.get("seconds", 0.0), 0)])
 	out.append("")
-	out.append("| Umgebung | Wert |")
+	out.append("| Environment | Value |")
 	out.append("|---|---|")
-	out.append("| Grafikchip | %s |" % env.get("gpu", "?"))
-	out.append("| Prozessor | %s |" % env.get("cpu", "?"))
-	out.append("| Fenster | %s, %s |" % [env.get("window", "?"), "Vollbild" if env.get("fullscreen", true) else "Fenster"])
-	out.append("| Bildschirm | %s Hz |" % de(env.get("screen_hz", 0.0), 0))
+	out.append("| GPU | %s |" % env.get("gpu", "?"))
+	out.append("| CPU | %s |" % env.get("cpu", "?"))
+	out.append("| Window | %s, %s |" % [env.get("window", "?"), "fullscreen" if env.get("fullscreen", true) else "windowed"])
+	out.append("| Screen | %s Hz |" % num(env.get("screen_hz", 0.0), 0))
 	out.append("| V-Sync | %s |" % env.get("vsync", "?"))
-	out.append("| Strom | %s |" % env.get("power", "?"))
-	out.append("| Programm | %s, Godot %s |" % [env.get("program", "?"), env.get("engine", "?")])
-	out.append("| Stand | %s |" % env.get("commit", "?"))
+	out.append("| Power | %s |" % env.get("power", "?"))
+	out.append("| Program | %s, Godot %s |" % [env.get("program", "?"), env.get("engine", "?")])
+	out.append("| Commit | %s |" % env.get("commit", "?"))
 	var hints := notes(report)
 	if not hints.is_empty():
 		out.append("")
-		out.append("**Hinweise**")
+		out.append("**Notes**")
 		out.append("")
 		for h in hints:
 			out.append("- " + h)
@@ -216,34 +215,41 @@ static func markdown(report: Dictionary) -> String:
 		out.append("## %s" % run_title(run))
 		out.append("")
 		var count := tally(results)
-		out.append("%d von %d Szenen erreichen das Ziel, %d knapp, %d verfehlt, %d gestört." % [
-			count["gruen"], results.size(), count["gelb"], count["rot"], count["gestoert"]])
+		out.append("%d of %d scenes meet the target, %d close, %d missed, %d disturbed." % [
+			count["green"], results.size(), count["yellow"], count["red"], count["disturbed"]])
 		out.append("")
-		out.append("| Szene | Art | Ø Bilder/s | schlechtestes 1 % | längstes Bild | Bilder über 33 ms | Ladezeit | Ampel |")
+		out.append("| Scene | Mode | Avg fps | 1% low | Longest frame | Frames over 33 ms | Load time | Rating |")
 		out.append("|---|---|---:|---:|---:|---:|---:|---|")
 		for r: Dictionary in results:
 			out.append("| %s | %s | %s | %s | %s ms | %d | %s s | %s |" % [
-				r.get("name", "?"), _variant_text(r.get("variant", "")),
-				de(r.get("avg_fps", 0.0), 0), de(r.get("low1_fps", 0.0), 0), de(r.get("worst_ms", 0.0), 1),
-				int(r.get("slow_frames", 0)), de(r.get("load_s", 0.0), 1), label(r)])
+				r.get("name", "?"), variant_text(r.get("variant", "")),
+				num(r.get("avg_fps", 0.0), 0), num(r.get("low1_fps", 0.0), 0), num(r.get("worst_ms", 0.0), 1),
+				int(r.get("slow_frames", 0)), num(r.get("load_s", 0.0), 1), label(r)])
 	out.append("")
-	out.append("## Lesehilfe")
+	out.append("## How to read this")
 	out.append("")
-	out.append("- **Ø Bilder/s:** Durchschnitt über die Messdauer.")
-	out.append("- **Schlechtestes 1 %:** Bildrate der langsamsten Bilder – zeigt Ruckler, die der Durchschnitt versteckt.")
-	out.append("- **Längstes Bild:** der längste einzelne Hänger; 33 ms entsprechen 30 Bildern/s.")
-	out.append("- **Ladezeit:** vom Start der Szene bis zum ersten fertigen Bild.")
-	out.append("- **Ampel:** 🟢 alle Ziele erreicht · 🟡 ein Ziel um weniger als 10 % verfehlt oder einzelne Bilder über 33 ms · 🔴 verfehlt · ⚪ gestört, zählt nicht.")
+	out.append("- **Avg fps:** average over the measuring time.")
+	out.append("- **1% low:** frame rate of the slowest frames - shows stutter that the average hides.")
+	out.append("- **Longest frame:** the longest single hitch; 33 ms equal 30 fps.")
+	out.append("- **Load time:** from starting the scene to the first finished frame.")
+	out.append("- **Rating:** 🟢 all targets met · 🟡 one target missed by less than 10 % or single frames over 33 ms · 🔴 missed · ⚪ disturbed, does not count.")
 	return "\n".join(out) + "\n"
 
 
-static func _variant_text(variant: String) -> String:
-	return "mit Menü" if variant == VARIANT_MEADOW else variant
+static func variant_text(variant: String) -> String:
+	match variant:
+		VARIANT_SINGLE:
+			return "single player"
+		VARIANT_SPLIT:
+			return "split screen"
+		VARIANT_MEADOW:
+			return "with menu"
+	return variant
 
 
-## Eine Zeile fuer die Konsole (ohne Sonderzeichen).
+## One line for the console (ASCII only).
 static func console_line(r: Dictionary) -> String:
-	var state := "GESTOERT" if r.get("disturbed", false) else String(r.get("rating", "rot")).to_upper()
-	return "%-22s %-9s %6.1f Bilder/s   1%%: %6.1f   laengstes Bild %6.1f ms   Laden %4.1f s   %s%s" % [
+	var state := "DISTURBED" if r.get("disturbed", false) else String(r.get("rating", "red")).to_upper()
+	return "%-22s %-7s %6.1f fps   1%% low: %6.1f   longest frame %6.1f ms   load %4.1f s   %s%s" % [
 		r.get("name", "?"), r.get("variant", ""), r.get("avg_fps", 0.0), r.get("low1_fps", 0.0),
-		r.get("worst_ms", 0.0), r.get("load_s", 0.0), state, "  (Begrenzung?)" if r.get("capped", false) else ""]
+		r.get("worst_ms", 0.0), r.get("load_s", 0.0), state, "  (capped?)" if r.get("capped", false) else ""]

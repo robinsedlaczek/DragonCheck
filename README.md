@@ -1,205 +1,205 @@
-# DragonCheck – Drachenrennen am Himmel
+# DragonCheck – Dragon Racing in the Sky
 
-**Produziert von Berenike und Papi.**
+**Produced by Berenike and Papi.**
 
-Ein 3D-Rennspiel: Mit Drachen fliegt man ein Wettrennen durch Ringe am Himmel – alleine gegen den
-Computer, zu zweit am geteilten Bildschirm oder im Training. Gespielt wird mit Controllern.
+A 3D racing game: you fly dragons in a race through rings in the sky – alone against the
+computer, with two players in split screen, or in training. The game is played with controllers.
 
-- **Engine:** Godot 4.7 (GDScript), alles prozedural erzeugt – keine Textur- oder Modelldateien.
-- **Plattformen:** Windows (getestet), Meta Quest 3 als VR-Einzelspieler (vorbereitet, noch nicht am Gerät getestet).
+- **Engine:** Godot 4.7 (GDScript), everything generated procedurally – no texture or model files.
+- **Platforms:** Windows (tested), Meta Quest 3 as VR single-player (prepared, not yet tested on the device).
 
-## Dokumente
+## Documents
 
-| Version | Anforderungen | Implementierungsplan |
+| Version | Requirements | Implementation plan |
 |---------|---------------|----------------------|
-| 1.0 Grundspiel | [anforderungen.md](docs/requirements/anforderungen.md) | [implementierungsplan.md](docs/plan/implementierungsplan.md) |
-| 1.1 EXE, A-Taste, belebte Wiese | [anforderungen-v1.1.md](docs/requirements/anforderungen-v1.1.md) | [implementierungsplan-v1.1.md](docs/plan/implementierungsplan-v1.1.md) |
-| 1.2 Strecken, Training, Einstellungen, neue Oberfläche | [anforderungen-v1.2.md](docs/requirements/anforderungen-v1.2.md) | [implementierungsplan-v1.2.md](docs/plan/implementierungsplan-v1.2.md) |
-| 1.3 Dorf, Ungeheuer, Sättel, „Schwer", Todesstern, Taubenstadt, Tests | [anforderungen-v1.3.md](docs/requirements/anforderungen-v1.3.md) | [implementierungsplan-v1.3.md](docs/plan/implementierungsplan-v1.3.md) |
+| 1.0 Base game | [requirements.md](docs/requirements/requirements.md) | [implementation-plan.md](docs/plan/implementation-plan.md) |
+| 1.1 EXE, A button, lively meadow | [requirements-v1.1.md](docs/requirements/requirements-v1.1.md) | [implementation-plan-v1.1.md](docs/plan/implementation-plan-v1.1.md) |
+| 1.2 Tracks, training, settings, new user interface | [requirements-v1.2.md](docs/requirements/requirements-v1.2.md) | [implementation-plan-v1.2.md](docs/plan/implementation-plan-v1.2.md) |
+| 1.3 Village, lake monster, saddles, "Schwer", Todesstern, Taubenstadt, tests | [requirements-v1.3.md](docs/requirements/requirements-v1.3.md) | [implementation-plan-v1.3.md](docs/plan/implementation-plan-v1.3.md) |
 
-Tests: [Testabdeckung](docs/tests/testabdeckung.md) · Entwurf: [Konzept für Performance-Tests](docs/tests/performance-konzept.md)
+Tests: [Test coverage](docs/tests/test-coverage.md) · Draft: [Performance testing concept](docs/tests/performance-concept.md)
 
-## Starten
+## Getting started
 
-| Was | Wie |
+| What | How |
 |-----|-----|
-| Spiel starten (fertige EXE, Vollbild) | Doppelklick auf `build\windows\DragonCheck.exe` |
-| Spiel aus dem Quelltext starten (Vollbild) | Doppelklick auf `DragonCheck.bat` |
-| VR starten (Quest 3 über Link / Air Link, SteamVR …) | Doppelklick auf `DragonCheck-VR.bat` |
-| Projekt im Editor öffnen | Doppelklick auf `Editor.bat` |
-| Automatische Tests ausführen | Doppelklick auf `run-tests.bat` |
-| Bildrate messen (etwa 25 Minuten, mit Bild) | Doppelklick auf `run-benchmark.bat` |
+| Start the game (finished EXE, full screen) | Double-click `build\windows\DragonCheck.exe` |
+| Start the game from source (full screen) | Double-click `DragonCheck.bat` |
+| Start VR (Quest 3 via Link / Air Link, SteamVR …) | Double-click `DragonCheck-VR.bat` |
+| Open the project in the editor | Double-click `Editor.bat` |
+| Run the automated tests | Double-click `run-tests.bat` |
+| Measure the frame rate (about 25 minutes, rendered on screen) | Double-click `run-benchmark.bat` |
 
-Die Skripte suchen die mit `winget install GodotEngine.GodotEngine` installierte Engine.
+The scripts look for the engine installed with `winget install GodotEngine.GodotEngine`.
 
-## Steuerung
+## Controls
 
-| Aktion | Controller | Tastatur Spieler 1 | Tastatur Spieler 2 |
+| Action | Controller | Keyboard player 1 | Keyboard player 2 |
 |--------|-----------|--------------------|--------------------|
-| Lenken, Steigen, Sinken | Linker Stick | W A S D | Pfeiltasten |
-| Gas (kräftiger Flügelschlag) | RT oder A | Leertaste | Eingabe |
-| Bremsen | LT oder B / X | Umschalt | Rücktaste |
+| Steer, climb, descend | Left stick | W A S D | Arrow keys |
+| Throttle (powerful wing beat) | RT or A | Space | Enter |
+| Brake | LT or B / X | Shift | Backspace |
 | Pause | Start | Esc | Esc |
-| Menü | Stick / Steuerkreuz, A = bestätigen, B = zurück | Pfeile, Eingabe, Esc | |
-| Vollbild / Fenster | | F11 | |
+| Menu | Stick / D-pad, A = confirm, B = back | Arrow keys, Enter, Esc | |
+| Full screen / window | | F11 | |
 
-- Controller 1 gehört Spieler 1, Controller 2 Spieler 2. Fehlt ein Controller, nimmt der Spieler die Tastatur.
-- Der Drache fliegt von selbst vorwärts und richtet sich waagerecht aus, wenn man den Stick loslässt.
+- Controller 1 belongs to player 1, controller 2 to player 2. If a controller is missing, that player uses the keyboard.
+- The dragon flies forward on its own and levels out when you let go of the stick.
 
-## Menü
+## Menu
 
-- **Rennen · 1 Spieler:** gegen einen Drachen, den der Computer steuert.
-- **Rennen · 2 Spieler:** zu zweit am geteilten Bildschirm.
-- **Training:** allein, Strecke und Drache frei wählbar.
-- **Einstellungen:** Schwierigkeit und „Stick nach oben" (steigen oder sinken) getrennt für Spieler 1 und Spieler 2.
+- **"Rennen · 1 Spieler":** against a dragon controlled by the computer.
+- **"Rennen · 2 Spieler":** two players in split screen.
+- **"Training":** alone, with a free choice of track and dragon.
+- **"Einstellungen":** difficulty level and "Stick nach oben" (climb or descend), separately for player 1 and player 2.
 
-Im Rennen wird die Strecke ausgelost: Vor dem Start zeigt ein Glücksrad alle Strecken als kleine
-Karten und bleibt auf einer stehen.
+In a race the track is drawn at random: before the start, a wheel of fortune shows all tracks as small
+cards and stops on one of them.
 
-## Spielregeln
+## Rules of the game
 
-- **Leckerlis:** durchfliegen gibt kurz **Turbo**. Sie sind sofort wieder da – auch der Drache dahinter bekommt eins.
-- Der **nächste Ring** leuchtet, passend zur Strecke (Fackelschein, Neon, Regenbogen …).
-- **Gegenwind** (Windschläuche): drückt den Drachen zurück – seitlich ausweichen!
-- Wer die Strecke zu weit verlässt, wird nach 4 Sekunden zurückgesetzt.
-- Jeder Spieler sieht unten rechts eine **Streckenkarte** mit beiden Drachen.
-- Bestzeiten werden je Strecke gespeichert.
+- **Treats:** flying through one gives a short **boost**. They are back at once – the dragon behind gets one too.
+- The **next ring** glows, in a style that matches the track (torchlight, neon, rainbow …).
+- **Headwind** (wind tubes): pushes the dragon back – dodge sideways!
+- Anyone who strays too far from the track is reset after 4 seconds.
+- Each player sees a **track map** at the bottom right with both dragons.
+- Best times are saved per track.
 
-| Schwierigkeit | Regeln |
+| Difficulty level | Rules |
 |---------------|--------|
-| **Einfach** | Die Ringe zeigen nur den Weg. |
-| **Normal** | Wer gegen den Rahmen eines Rings fliegt, prallt ab und wird langsamer. Jeder Ring muss durchflogen werden – sonst geht es 100 m zurück. |
-| **Schwer** | Wie Normal, und die Ringe sind abwechselnd größer und kleiner. |
+| **"Einfach"** | The rings only show the way. |
+| **"Normal"** | Anyone who flies into the frame of a ring bounces off and slows down. Every ring must be flown through – otherwise you go back 100 m. |
+| **"Schwer"** | Like "Normal", and the rings are alternately larger and smaller. |
 
-## Strecken
+## Tracks
 
-| Strecke | Welt | Verlauf | Runden | Leckerli |
+| Track | World | Course | Laps | Treat |
 |---------|------|---------|--------|----------|
-| Burg Drachenfels | Mittelalter: Burg, Dorf, schwebende Felsen | Rundkurs um den Burgberg | 3 | Bratenkeule |
-| Neonstadt Orbit 7 | Science-Fiction: Stadt bei Nacht | Rundkurs durch Häuserschluchten | 3 | Energiefrucht |
-| Berlin | Brandenburger Tor, Dom, Fernsehturm, Spree, Reichstag, Siegessäule | langer Kurs von West nach Ost und zurück | 1 | Berliner Pfannkuchen |
-| Silvesternacht | Sternennacht, Felder, Feuerwerk, Dorf, Kuhweide | liegende Acht | 2 | Zimtstern |
-| Vulkaninsel Feuerschlund | Insel mit Vulkan, Lavasee und Lavaströmen | um den Berg und quer durch den Krater | 2 | Feuerfrucht |
-| Wolkenreich | Wolkenmeer, Schlossinsel, Regenbögen, Ballons | Kleeblatt mit drei Kreuzungen | 2 | Zuckerwatte |
-| Todesstern | Star Wars: düstere Raumstation, Äquatorgraben, Ventilationsöffnung, Superlaser | über die Gräben, durch den schmalen Graben und die Schüssel | 1 | Sternenkeks |
-| Taubenstadt | Großstadt voller Tauben, Marktplatz mit Springbrunnen, Rathaus, Dom | schiefe Acht über dem Brunnen | 2 | Brezel |
+| Burg Drachenfels | Middle Ages: castle, village, floating rocks | Circuit around the castle hill | 3 | Roast drumstick |
+| Neonstadt Orbit 7 | Science fiction: city at night | Circuit through street canyons | 3 | Energy fruit |
+| Berlin | Brandenburg Gate, cathedral, TV tower, Spree, Reichstag, Victory Column | long course from west to east and back | 1 | Berlin doughnut |
+| Silvesternacht | Starry night, fields, fireworks, village, cow pasture | figure eight lying on its side | 2 | Cinnamon star |
+| Vulkaninsel Feuerschlund | Island with volcano, lava lake and lava flows | around the mountain and straight through the crater | 2 | Fire fruit |
+| Wolkenreich | Sea of clouds, castle island, rainbows, balloons | Cloverleaf with three crossings | 2 | Cotton candy |
+| Todesstern | Star Wars: gloomy space station, equatorial trench, exhaust port, superlaser | over the trenches, through the narrow trench and the dish | 1 | Star cookie |
+| Taubenstadt | Big city full of pigeons, market square with fountain, town hall, cathedral | skewed figure eight above the fountain | 2 | Pretzel |
 
-Ein Rennen dauert für den Computergegner zwischen etwa 1:00 und 1:40 Minuten.
+A race takes the AI opponent between about 1:00 and 1:40 minutes.
 
-## Drachen
+## Dragons
 
-*Glut* (rot, Schwanzzacken, große schlanke Flügel) und *Azur* (blau, braunes Hirschgeweih, lange
-kräftige Flügel). Beide sind Wyvern mit Krallen an den Flügeln und stehen am Boden auf Flügelkrallen
-und Hinterbeinen. Beide tragen Sattel und Zaumzeug aus Leder: Glut einen schmalen Rennsattel, Azur
-einen breiten Wandersattel mit Deckenrolle.
+*Glut* (red, tail spikes, large slender wings) and *Azur* (blue, brown stag antlers, long
+powerful wings). Both are wyverns with claws on their wings and stand on the ground on wing claws
+and hind legs. Both wear a saddle and bridle made of leather: Glut a narrow racing saddle, Azur
+a wide trail saddle with a blanket roll.
 
-## Drachenwiese
+## Dragon meadow
 
-Der Startbildschirm ist die Drachenwiese mit Stall, Futtertrog, See und Heunest unter dem Baum. Sie
-liegt mitten in einem Dorf mit Fachwerkhäusern und einer Kirche. Im See lebt ein Ungeheuer: Es taucht
-auf und ab, schnappt manchmal nach einem trinkenden oder schwimmenden Drachen – immer daneben – und
-manchmal wehrt sich der Drache.
-Die Drachen beschäftigen sich dort selbst, bei jedem Besuch in anderer, zufälliger Reihenfolge:
-fressen, trinken, umherlaufen, eine Runde fliegen, auf dem Stalldach landen, mit dem Vogelschwarm
-mitfliegen, im See schwimmen und Fische schnappen, mit dem Ball spielen (auch zu zweit), unter dem
-Baum schlafen und in den Stall gehen. Wählt man im Menü einen Drachen, folgt ihm die Kamera.
+The start screen is the dragon meadow (Drachenwiese) with stable, feeding trough, lake and hay nest under
+the tree. It lies in the middle of a village with half-timbered houses and a church. A lake monster lives
+in the lake: it surfaces and dives, sometimes snaps at a dragon that is drinking or swimming – always
+missing – and sometimes the dragon fights back.
+The dragons keep themselves busy there, in a different, random order on every visit:
+eating, drinking, walking around, flying a lap, landing on the stable roof, flying along with the
+flock of birds, swimming in the lake and snapping at fish, playing with the ball (also as a pair), sleeping
+under the tree and going into the stable. If you select a dragon in the menu, the camera follows it.
 
-## Projektaufbau
+## Project structure
 
 ```
-docs/                  Anforderungen und Implementierungspläne je Version
-game/                  Godot-Projekt
-  data/dragons/        ein Drache = eine .tres-Datei
-  shaders/             prozedurale Oberflächen (Schuppen, Himmel, Gelände, Stadt, Lava, Feuerwerk …)
-  scripts/core/        Spielzustand, Eingabe, Ton, Spielstand
-  scripts/dragons/     Definition, Modell-Generator, Animation
-  scripts/race/        Strecken, Flugphysik, Leckerli, Gegenwind, Computergegner, Rennszene
-  scripts/worlds/      die acht Rennwelten und die Drachenwiese (Drachen, Ball, Vögel, Fische, Ungeheuer)
-  scripts/ui/          Design (UiKit), Menüs, Anzeigen, Streckenkarte, Glücksrad
-  scripts/vr/          VR-Modus
-  tests/               automatische Tests (nicht in der EXE)
-tools/                 Hilfsskripte
+docs/                  requirements and implementation plans per version
+game/                  Godot project
+  data/dragons/        one dragon = one .tres file
+  shaders/             procedural surfaces (scales, sky, terrain, city, lava, fireworks …)
+  scripts/core/        game state, input, sound, save file
+  scripts/dragons/     definition, model generator, animation
+  scripts/race/        tracks, flight physics, treats, headwind, AI opponent, race scene
+  scripts/worlds/      the eight race worlds and the dragon meadow (dragons, ball, birds, fish, lake monster)
+  scripts/ui/          design (UiKit), menus, displays, track map, wheel of fortune
+  scripts/vr/          VR mode
+  tests/               automated tests (not in the EXE)
+tools/                 helper scripts
 ```
 
-## Erweitern
+## Extending
 
-**Neuer Drache:** `game/data/dragons/ember.tres` kopieren, `id`, Namen, Farben und Körperbau ändern.
-Der Drache erscheint automatisch im Menü und auf der Wiese.
+**New dragon:** copy `game/data/dragons/ember.tres`, change `id`, names, colors and build.
+The dragon appears automatically in the menu and on the meadow.
 
-**Neue Strecke:** in `scripts/race/tracks.gd` eine Definition ergänzen (Verlauf über `ring`, `points`,
-`figure_eight` oder `trefoil`, dazu Leckerlis und Winde) und ein Welt-Skript von `WorldBase` ableiten.
-Die Strecke erscheint automatisch im Training und im Glücksrad, und die Tests `test_tracks` und
-`test_worlds` prüfen sie automatisch mit (Kurs frei, komplettes Rennen in allen Schwierigkeitsgraden).
+**New track:** add a definition in `scripts/race/tracks.gd` (course via `ring`, `points`,
+`figure_eight` or `trefoil`, plus treats and winds) and derive a world script from `WorldBase`.
+The track appears automatically in training and in the wheel of fortune, and the tests `test_tracks` and
+`test_worlds` check it automatically as well (course clear, complete race at all difficulty levels).
 
-**Neue Beschäftigung auf der Wiese:** in `scripts/worlds/meadow_dragon.gd` einen Eintrag in `PLANS`
-und die Schrittfolge in `_plan()` ergänzen.
+**New activity on the meadow:** add an entry to `PLANS` in `scripts/worlds/meadow_dragon.gd`
+and the sequence of steps in `_plan()`.
 
-## Windows-Build (EXE)
+## Windows build (EXE)
 
-Die fertige EXE liegt nach dem Build unter `build/windows/DragonCheck.exe` – eine einzelne Datei
-(ca. 109 MB), die ohne installierte Engine läuft. Der Ordner `build/` liegt nicht im Git-Repository.
+After the build, the finished EXE is at `build/windows/DragonCheck.exe` – a single file
+(approx. 109 MB) that runs without an installed engine. The `build/` folder is not in the Git repository.
 
 ```sh
 tools/godot.sh --headless --export-release "Windows Desktop"
 ```
 
-Voraussetzung sind die Exportvorlagen für Godot 4.7.2 unter `%APPDATA%\Godot\export_templates\4.7.2.stable\`.
-Auf einem anderen Rechner: `Editor.bat` starten, *Editor → Exportvorlagen verwalten → Herunterladen*.
+This requires the export templates for Godot 4.7.2 in `%APPDATA%\Godot\export_templates\4.7.2.stable\`.
+On another machine: start `Editor.bat`, *Editor → Manage Export Templates → Download*.
 
-## Meta Quest 3 (eigenständige App)
+## Meta Quest 3 (standalone app)
 
-Das Projekt ist vorbereitet (Mobile-Renderer und OpenXR sind für Android eingeschaltet, Export-Preset
-„Meta Quest 3" liegt bei). Für den Build fehlen noch Werkzeuge, die nicht im Repository liegen:
+The project is prepared (the mobile renderer and OpenXR are enabled for Android, an export preset
+"Meta Quest 3" is included). The build still needs tools that are not in the repository:
 
-1. Android-Studio (SDK, NDK) und ein JDK 17 installieren; Pfade in den Godot-Editoreinstellungen eintragen.
-2. Im Editor die Exportvorlagen herunterladen (installiert sind bisher nur die Windows-Vorlagen) und *Projekt → Android-Build-Vorlage installieren*.
-3. In der AssetLib das Plugin **Godot OpenXR Vendors** installieren und aktivieren.
-4. *Projekt → Exportieren → Meta Quest 3* → APK bauen und per USB auf die Quest laden.
+1. Install Android Studio (SDK, NDK) and a JDK 17; enter the paths in the Godot editor settings.
+2. Download the export templates in the editor (so far only the Windows templates are installed) and run *Project → Install Android Build Template*.
+3. In the AssetLib, install and enable the **Godot OpenXR Vendors** plugin.
+4. *Project → Export → Meta Quest 3* → build the APK and load it onto the Quest via USB.
 
-## Automatische Tests
+## Automated tests
 
 ```sh
-tools/run-tests.sh           # alle 140 Tests, etwa 40 Sekunden
-tools/run-tests.sh meadow    # nur Testdateien, deren Name "meadow" enthält
+tools/run-tests.sh           # all 140 tests, about 40 seconds
+tools/run-tests.sh meadow    # only test files whose name contains "meadow"
 ```
 
-Die Tests laufen ohne Bild in der Engine und rechnen Rennen und Wiese in festen Zeitschritten durch.
-Sie benutzen eine eigene Spielstand-Datei; Bestzeiten und Einstellungen bleiben unberührt.
-Was geprüft wird und was nicht, steht in der [Testabdeckung](docs/tests/testabdeckung.md).
-Jede neue Funktion bekommt eigene Tests in `game/tests/`.
+The tests run headless in the engine and simulate races and the meadow in fixed time steps.
+They use their own save file; best times and settings remain untouched.
+What is checked and what is not is described in the [test coverage](docs/tests/test-coverage.md).
+Every new feature gets its own tests in `game/tests/`.
 
-### Bildrate messen
+### Measuring the frame rate
 
 ```sh
-tools/run-benchmark.sh                     # alle Szenen, etwa 25 Minuten
-tools/run-benchmark.sh "" --bench-quick    # Kurzlauf: 10 statt 30 Sekunden je Szene, etwa 10 Minuten
-tools/run-benchmark.sh pigeons             # nur Szenen, deren Kennung "pigeons" enthält (auch: wiese, zweit, allein)
+tools/run-benchmark.sh                     # all scenes, about 25 minutes
+tools/run-benchmark.sh "" --bench-quick    # quick run: 10 instead of 30 seconds per scene, about 10 minutes
+tools/run-benchmark.sh pigeons             # only scenes whose id contains "pigeons" (also: meadow, split, single)
 ```
 
-Der Messlauf spielt jede Strecke allein und zu zweit und die Drachenwiese ab – im Vollbild, einmal in
-voller Auflösung und einmal mit halb so großem 3D-Bild. Der Computerpilot fliegt, V-Sync ist aus.
-Der Bericht mit Ampel je Szene landet in `docs/tests/messungen/` (lesbar als `.md`, alle Zahlen als `.json`).
+The benchmark run plays every track single-player and two-player, plus the dragon meadow – in full screen,
+once at full resolution and once with the 3D image at half size. The AI pilot flies, V-Sync is off.
+The report with a traffic-light rating per scene lands in `docs/tests/benchmarks/` (readable as `.md`, all numbers as `.json`).
 
-Damit die Zahlen stimmen: Netzteil anschließen, das Spielfenster im Vordergrund lassen, den Bildschirm
-nicht sperren, Maus und Tastatur nicht benutzen. Esc bricht ab. Ziele und Hintergrund stehen im
-[Konzept für Performance-Tests](docs/tests/performance-konzept.md).
+For the numbers to be right: plug in the power supply, keep the game window in the foreground, do not
+lock the screen, do not use the mouse or keyboard. Esc aborts. Targets and background are described in the
+[performance testing concept](docs/tests/performance-concept.md).
 
-Weitere Optionen: `--bench-seconds=<s>`, `--bench-warmup=<s>`, `--bench-scale=1,0.5` (Größe des 3D-Bilds
-je Durchgang), `--windowed`, `--screen=<Nummer>`, `--bench-out=<Ordner>`.
+Further options: `--bench-seconds=<s>`, `--bench-warmup=<s>`, `--bench-scale=1,0.5` (size of the 3D image
+per pass), `--windowed`, `--screen=<number>`, `--bench-out=<folder>`.
 
-### Hilfen für Probeläufe und Bildschirmfotos
+### Helpers for trial runs and screenshots
 
 ```sh
-# Komplettes Rennen mit Computerpiloten ansehen; --difficulty=0|1|2 (Einfach, Normal, Schwer)
+# Watch a complete race with AI pilots; --difficulty=0|1|2 ("Einfach", "Normal", "Schwer")
 tools/godot.sh -- --race=deathstar --autopilot --difficulty=2
-# Menü: Seite und Zeile vorwählen, nach 2 Sekunden die A-Taste simulieren
+# Menu: preselect page and row, simulate the A button after 2 seconds
 tools/godot.sh -- --page=race1 --menu=2 --press-a=2 --roulette-track=pigeons
-# Drachenwiese ohne Menü; Ungeheuer greift an, sobald der erste Drache trinkt (snap = nur schnappen)
+# Dragon meadow without menu; the lake monster attacks as soon as the first dragon drinks (snap = snap only)
 tools/godot.sh -- --no-menu --meadow-plan=drink --monster=fight --meadow-log
-# Bildschirmfotos (landen in game/_shots/); --cam=x,y,z,zielx,ziely,zielz setzt eine feste Kamera
+# Screenshots (land in game/_shots/); --cam=x,y,z,targetx,targety,targetz sets a fixed camera
 tools/godot.sh -- --race=pigeons --autopilot --cam=60,34,90,0,14,0 --shot=_shots/markt.png
-# Beide Computerpiloten im geteilten Bildschirm; 3D-Bild in halber Größe rechnen
+# Both AI pilots in split screen; render the 3D image at half size
 tools/godot.sh -- --race=medieval --players=2 --autopilot --split --render-scale=0.5
-# Drachen im Schaukasten von nah
+# Dragons in the showcase, close up
 tools/godot.sh -- --showcase --cam=12.5,3.4,1.8,7.5,2.0,0.3 --shot=_shots/sattel.png
 ```

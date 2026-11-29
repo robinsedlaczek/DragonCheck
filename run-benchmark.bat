@@ -1,15 +1,15 @@
 @echo off
-rem Misst die Bildrate mit Bild. Optional: run-benchmark.bat <Filter> [weitere Optionen]
-rem   run-benchmark.bat                  alles, etwa 25 Minuten
-rem   run-benchmark.bat pigeons          nur Szenen, deren Kennung "pigeons" enthaelt
-rem   run-benchmark.bat "" --bench-quick alles im Kurzlauf, etwa 10 Minuten
+rem Measures the frame rate with rendering. Optional: run-benchmark.bat <filter> [more options]
+rem   run-benchmark.bat                  everything, about 25 minutes
+rem   run-benchmark.bat pigeons          only scenes whose id contains "pigeons"
+rem   run-benchmark.bat "" --bench-quick everything as a short run, about 10 minutes
 call "%~dp0tools\find-godot.bat" || exit /b 1
 set "CONSOLE=%GODOT:_win64.exe=_win64_console.exe%"
-echo Messlauf fuer die Bildrate.
-echo  - Netzteil anschliessen.
-echo  - Das Spielfenster im Vordergrund lassen, den Bildschirm nicht sperren.
-echo  - Maus und Tastatur waehrend des Laufs nicht benutzen. Esc bricht ab.
-echo Die Berichte landen in docs\tests\messungen.
+echo Frame-rate benchmark.
+echo  - Plug in the power supply.
+echo  - Keep the game window in the foreground, do not lock the screen.
+echo  - Do not use mouse or keyboard during the run. Esc aborts.
+echo The reports land in docs\tests\benchmarks.
 pause
 "%CONSOLE%" --path "%~dp0game" --headless --import >nul 2>&1
 set "ARG=--bench"

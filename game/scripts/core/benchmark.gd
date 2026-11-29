@@ -1,20 +1,20 @@
 class_name Benchmark
 extends Node
-## Messlauf fuer die Bildrate (tools/run-benchmark.sh, Start mit "-- --bench").
+## Frame-rate benchmark (tools/run-benchmark.sh, started with "-- --bench").
 ##
-## Spielt nacheinander jede Strecke allein und zu zweit und die Drachenwiese ab, jeweils mit vollem und
-## mit verkleinertem 3D-Bild. Je Szene: laden, auf den Rennstart warten, aufwaermen, dann die Dauer
-## jedes einzelnen Bildes mitschreiben. Die Auswertung (Kennzahlen, Ampel, Bericht) macht BenchStats.
+## Plays every track alone and in split screen and the dragon meadow one after another, each with the
+## full-size and with a scaled-down 3D image. Per scene: load, wait for the race start, warm up, then
+## record the duration of every single frame. BenchStats does the evaluation (key figures, rating, report).
 ##
-## Optionen:  --bench[=<Filter>]        nur Szenen, deren Kennung den Text enthaelt (z. B. pigeons, wiese)
-##            --bench-seconds=<s>       Messdauer je Szene (Standard 30)
-##            --bench-warmup=<s>        Aufwaermzeit je Szene (Standard 5)
-##            --bench-quick             kurzer Lauf: 10 s messen, 3 s aufwaermen
-##            --bench-scale=1,0.5       Groesse des 3D-Bilds je Durchgang
-##            --bench-out=<Ordner>      Ordner fuer die Berichte
-##            --windowed                im Fenster statt im Vollbild
-##            --screen=<Nummer>         Bildschirm waehlen
-## Esc bricht ab und schreibt den Bericht mit den bis dahin gemessenen Szenen.
+## Options:   --bench[=<filter>]        only scenes whose id contains the text (e.g. pigeons, meadow)
+##            --bench-seconds=<s>       measuring time per scene (default 30)
+##            --bench-warmup=<s>        warm-up time per scene (default 5)
+##            --bench-quick             short run: measure 10 s, warm up 3 s
+##            --bench-scale=1,0.5       size of the 3D image per pass
+##            --bench-out=<folder>      folder for the reports
+##            --windowed                in a window instead of fullscreen
+##            --screen=<number>         choose the screen
+## Esc aborts and writes the report with the scenes measured so far.
 
 signal finished(report: Dictionary)
 
@@ -23,12 +23,12 @@ var warmup := 5.0
 var scales: Array[float] = [1.0, 0.5]
 var filter := ""
 var fullscreen := true
-## Bei Rennen erst messen, wenn der Countdown vorbei ist.
+## For races, only measure once the countdown is over.
 var wait_for_start := true
 var out_dir := ""
 var quit_when_done := true
 var show_progress := true
-## Ergebnis des letzten Laufs und die geschriebenen Dateien.
+## Result of the last run and the files written.
 var report: Dictionary = {}
 var files: PackedStringArray = []
 
@@ -48,7 +48,7 @@ func _ready() -> void:
 	_headless = DisplayServer.get_name() == "headless"
 
 
-## Uebernimmt die Kommandozeilen-Optionen.
+## Applies the command-line options.
 func configure(opts: Dictionary) -> void:
 	var f := String(opts.get("bench", "1"))
 	filter = "" if f == "1" else f
@@ -86,7 +86,7 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-## Fuehrt den ganzen Messlauf aus und liefert den Bericht.
+## Runs the whole benchmark and returns the report.
 func run() -> Dictionary:
 	var saved_difficulty := Game.difficulty
 	var saved_mode := Game.mode
@@ -105,11 +105,11 @@ func run() -> Dictionary:
 		"seconds": seconds, "warmup": warmup, "aborted": false,
 		"env": _environment(), "runs": [],
 	}
-	print("Messlauf: %d Szenen, %d Durchgang/Durchgaenge, je %.0f s (+ %.0f s Aufwaermen). Esc bricht ab." % [
+	print("Benchmark: %d scenes, %d pass(es), %.0f s each (+ %.0f s warm-up). Esc aborts." % [
 		list.size(), scales.size(), seconds, warmup])
-	print("Grafikchip: %s   Fenster: %s   Strom: %s" % [report["env"]["gpu"], report["env"]["window"], report["env"]["power"]])
+	print("GPU: %s   Window: %s   Power: %s" % [report["env"]["gpu"], report["env"]["window"], report["env"]["power"]])
 	if list.is_empty():
-		print("Keine Szene passt zum Filter '%s'." % filter)
+		print("No scene matches the filter '%s'." % filter)
 	var total := list.size() * scales.size()
 	var number := 0
 	for scale in scales:
@@ -127,7 +127,7 @@ func run() -> Dictionary:
 			if _aborted:
 				break
 			number += 1
-			_show("Messlauf %d von %d  ·  %s, %s  ·  Esc bricht ab" % [number, total, sc["name"], sc["variant"]])
+			_show("Benchmark %d of %d  ·  %s, %s  ·  Esc aborts" % [number, total, sc["name"], BenchStats.variant_text(sc["variant"])])
 			var r := await _measure(sc)
 			if _aborted:
 				break
@@ -151,9 +151,9 @@ func run() -> Dictionary:
 	return report
 
 
-## Laedt eine Szene und misst sie.
+## Loads one scene and measures it.
 func _measure(sc: Dictionary) -> Dictionary:
-	# Fester Zufallsstartwert: jeder Lauf sieht denselben Flug.
+	# Fixed random seed: every run sees the same flight.
 	seed(20261129)
 	Game.opts["autopilot"] = "1"
 	Game.opts["meadow-seed"] = "7"
@@ -171,7 +171,7 @@ func _measure(sc: Dictionary) -> Dictionary:
 			Game.mode = Game.Mode.SINGLE
 			Game.opts.erase("split")
 		Game.start_race()
-	# Zwei Bilder abwarten: Das erste Bild (mit dem Uebersetzen der Shader) gehoert zur Ladezeit.
+	# Wait a few frames: the first frame (including shader compilation) belongs to the load time.
 	for i in 3:
 		await get_tree().process_frame
 	var load_s := (Time.get_ticks_usec() - t0) / 1000000.0
@@ -201,7 +201,7 @@ func _measure(sc: Dictionary) -> Dictionary:
 	return result
 
 
-## Wartet in echter Zeit (auch wenn das Spiel pausiert oder in Zeitlupe laeuft).
+## Waits in real time (even if the game is paused or runs in slow motion).
 func _wait(time: float) -> void:
 	var until := Time.get_ticks_usec() + int(time * 1000000.0)
 	while Time.get_ticks_usec() < until and not _aborted:
@@ -245,16 +245,16 @@ func _show(text: String) -> void:
 	_label.text = text
 
 
-# ---------------------------------------------------------------- Umgebung
+# ---------------------------------------------------------------- Environment
 
 func _environment() -> Dictionary:
 	var win := _window_size()
 	var hz := 60.0
-	var vsync := "aus"
+	var vsync := "off"
 	if not _headless:
 		hz = DisplayServer.screen_get_refresh_rate(DisplayServer.window_get_current_screen())
 		if DisplayServer.window_get_vsync_mode() != DisplayServer.VSYNC_DISABLED:
-			vsync = "an"
+			vsync = "on"
 	return {
 		"gpu": RenderingServer.get_video_adapter_name(),
 		"cpu": OS.get_processor_name(),
@@ -265,56 +265,56 @@ func _environment() -> Dictionary:
 		"vsync": vsync,
 		"power": _power(),
 		"engine": Engine.get_version_info()["string"],
-		"program": "fertige EXE" if OS.has_feature("template") else "Engine (Entwicklungsversion)",
+		"program": "exported EXE" if OS.has_feature("template") else "engine (development build)",
 		"debug": OS.is_debug_build(),
 		"renderer": String(ProjectSettings.get_setting("rendering/renderer/rendering_method", "?")),
 		"commit": _commit(),
 	}
 
 
-## Netz- oder Akkubetrieb (nur Windows).
+## Mains power or battery (Windows only).
 func _power() -> String:
 	if _headless or OS.get_name() != "Windows":
-		return "unbekannt"
+		return "unknown"
 	var out: Array = []
 	var code := OS.execute("powershell", ["-NoProfile", "-Command",
 		"(Get-CimInstance Win32_Battery | Select-Object -First 1).BatteryStatus"], out)
 	if code != 0 or out.is_empty():
-		return "unbekannt"
+		return "unknown"
 	return power_text(String(out[0]).strip_edges())
 
 
-## Uebersetzt den Akkustatus von Windows (Win32_Battery.BatteryStatus).
+## Translates the Windows battery status (Win32_Battery.BatteryStatus).
 static func power_text(status: String) -> String:
 	if status == "":
-		return "Netz (kein Akku)"
+		return "mains (no battery)"
 	if not status.is_valid_int():
-		return "unbekannt"
-	# 1 = entlaedt sich, 4 = niedrig, 5 = kritisch; alles andere haengt am Netz.
-	return "Akku" if int(status) in [1, 4, 5] else "Netz"
+		return "unknown"
+	# 1 = discharging, 4 = low, 5 = critical; everything else is on mains power.
+	return "battery" if int(status) in [1, 4, 5] else "mains"
 
 
-## Stand des Quelltexts (nur beim Start aus dem Projekt).
+## Source revision (only when started from the project).
 func _commit() -> String:
 	if _headless or OS.has_feature("template"):
-		return "unbekannt"
+		return "unknown"
 	var dir := ProjectSettings.globalize_path("res://")
 	var out: Array = []
 	if OS.execute("git", ["-C", dir, "rev-parse", "--short", "HEAD"], out) != 0 or out.is_empty():
-		return "unbekannt"
+		return "unknown"
 	var text := String(out[0]).strip_edges()
 	var dirty: Array = []
 	if OS.execute("git", ["-C", dir, "status", "--porcelain", "--untracked-files=no"], dirty) == 0 and not dirty.is_empty() and String(dirty[0]).strip_edges() != "":
-		text += " mit noch nicht eingecheckten Änderungen"
+		text += " with uncommitted changes"
 	return text
 
 
-# ---------------------------------------------------------------- Bericht
+# ---------------------------------------------------------------- Report
 
 func default_out_dir() -> String:
 	if OS.has_feature("template"):
-		return OS.get_executable_path().get_base_dir().path_join("messungen")
-	return ProjectSettings.globalize_path("res://").path_join("../docs/tests/messungen").simplify_path()
+		return OS.get_executable_path().get_base_dir().path_join("benchmarks")
+	return ProjectSettings.globalize_path("res://").path_join("../docs/tests/benchmarks").simplify_path()
 
 
 func _write() -> void:
@@ -323,12 +323,12 @@ func _write() -> void:
 	dir = ProjectSettings.globalize_path(dir) if dir.begins_with("user://") or dir.begins_with("res://") else dir
 	DirAccess.make_dir_recursive_absolute(dir)
 	var stamp := Time.get_datetime_string_from_system(false, true).substr(0, 16).replace(" ", "-").replace(":", "")
-	var base := dir.path_join("messlauf-%s" % stamp)
+	var base := dir.path_join("benchmark-%s" % stamp)
 	var text := BenchStats.markdown(report)
 	for entry: Array in [[base + ".md", text], [base + ".json", JSON.stringify(report, "\t")]]:
 		var f := FileAccess.open(entry[0], FileAccess.WRITE)
 		if f == null:
-			push_warning("Bericht laesst sich nicht schreiben: %s" % entry[0])
+			push_warning("Cannot write the report: %s" % entry[0])
 			continue
 		f.store_string(entry[1])
 		f.close()
@@ -336,7 +336,7 @@ func _write() -> void:
 	print("")
 	for run: Dictionary in report["runs"]:
 		var count := BenchStats.tally(run["results"])
-		print("%s: %d Ziel erreicht, %d knapp, %d verfehlt, %d gestoert" % [
-			BenchStats.run_title(run), count["gruen"], count["gelb"], count["rot"], count["gestoert"]])
+		print("%s: %d target met, %d close, %d missed, %d disturbed" % [
+			BenchStats.run_title(run), count["green"], count["yellow"], count["red"], count["disturbed"]])
 	for path in files:
-		print("Bericht: ", path)
+		print("Report: ", path)

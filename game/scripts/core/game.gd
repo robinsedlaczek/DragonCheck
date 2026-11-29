@@ -15,7 +15,7 @@ var vr_active := false
 ## 0 = Einfach, 1 = Normal (Abprallen an den Ringen, Ringe sind Pflicht),
 ## 2 = Schwer (wie Normal, dazu sind die Ringe abwechselnd kleiner und groesser).
 var difficulty := 0
-## Groesse des 3D-Bilds im Verhaeltnis zum Fenster (1 = volle Aufloesung). Anzeigen bleiben scharf.
+## Size of the 3D image relative to the window (1 = full resolution). HUD and menus stay sharp.
 var render_scale := 1.0
 ## Kommandozeilen-Optionen (nach "--"), z. B. --race=medieval --players=2 --shot=bild.png
 var opts: Dictionary = {}
@@ -75,7 +75,7 @@ func boot(host: Node) -> void:
 		host.add_child(runner)
 		return
 	if opts.has("bench"):
-		# Messlauf fuer die Bildrate (tools/run-benchmark.sh).
+		# Frame-rate benchmark (tools/run-benchmark.sh).
 		var bench := Benchmark.new()
 		host.add_child(bench)
 		bench.configure(opts)
@@ -120,7 +120,7 @@ func set_difficulty(value: int) -> void:
 	Save.set_setting("difficulty", difficulty)
 
 
-## Rechnet das 3D-Bild kleiner als das Fenster und vergroessert es beim Anzeigen (spart Grafikleistung).
+## Renders the 3D image smaller than the window and scales it up for display (saves GPU time).
 func set_render_scale(value: float) -> void:
 	render_scale = clampf(value, 0.25, 1.0)
 	get_tree().root.scaling_3d_scale = render_scale

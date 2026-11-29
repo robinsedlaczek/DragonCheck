@@ -1,12 +1,12 @@
 #!/bin/sh
-# Misst die Bildrate mit Bild: jede Strecke allein und zu zweit, dazu die Drachenwiese.
-#   tools/run-benchmark.sh                    alles, etwa 25 Minuten
-#   tools/run-benchmark.sh pigeons            nur Szenen, deren Kennung "pigeons" enthaelt
-#   tools/run-benchmark.sh "" --bench-quick   alles im Kurzlauf (10 s je Szene, etwa 10 Minuten)
-# Waehrend des Laufs: Fenster im Vordergrund lassen, Bildschirm nicht sperren, Netzteil anschliessen.
-# Esc bricht ab. Die Berichte landen in docs/tests/messungen/.
+# Measures the frame rate with rendering: every track alone and in split screen, plus the dragon meadow.
+#   tools/run-benchmark.sh                    everything, about 25 minutes
+#   tools/run-benchmark.sh pigeons            only scenes whose id contains "pigeons"
+#   tools/run-benchmark.sh "" --bench-quick   everything as a short run (10 s per scene, about 10 minutes)
+# During the run: keep the window in the foreground, do not lock the screen, plug in the power supply.
+# Esc aborts. The reports land in docs/tests/benchmarks/.
 DIR="$(dirname "$0")"
-# Klassenverzeichnis auffrischen (noetig nach neuen Skripten mit class_name).
+# Refresh the class cache (needed after adding scripts with class_name).
 "$DIR/godot.sh" --headless --import >/dev/null 2>&1
 ARG="--bench"
 [ -n "$1" ] && ARG="--bench=$1"

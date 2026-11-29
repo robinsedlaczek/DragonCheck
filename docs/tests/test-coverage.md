@@ -1,0 +1,138 @@
+# DragonCheck – Test coverage
+
+As of: 2026-11-29 · 140 tests in 16 files, about 2600 individual checks, run time roughly 40 seconds.
+
+## Running
+
+| What | How |
+|-----|-----|
+| All tests | `tools/run-tests.sh` or double-click `run-tests.bat` |
+| Only one area | `tools/run-tests.sh meadow` (name of the test file or a part of it) |
+
+The run ends with `ALL TESTS PASSED` (exit code 0) or `TESTS FAILED` (exit code 1).
+Script errors in the output also count as a failure.
+
+## How the tests work
+
+- The tests run inside the engine itself, headless (`--headless -- --test`). `Game` then loads the runner
+  `game/tests/test_runner.gd`, which executes all files `game/tests/test_*.gd`.
+- Every test file inherits from `TestSuite`; every method `test_…` is a test. Check helpers: `ok`, `eq`, `near`,
+  `between`, `finite`.
+- Races and the meadow are **advanced by hand in fixed time steps**. A complete race thus
+  takes less than a second and runs the same way on every pass.
+- During a test run the game uses the file `user://dragoncheck_test.json`. The real save file
+  (best times, settings) is never touched; `test_save` checks this first.
+- The tests are not part of the finished EXE.
+- Rule: every new feature gets its own tests. Every bug found is first reproduced as a test
+  and then fixed.
+
+## Test files
+
+| File | Tests | What is checked |
+|-------|------:|------------------|
+| `test_track_path` | 6 | track curve: length, distance along the track, nearest point, coordinate system |
+| `test_mesh_kit` | 7 | construction kit for models, all shaders load, materials |
+| `test_save` | 6 | separate test file, best times, settings persist after a restart |
+| `test_players` | 5 | A/B button in the menu, device assignment, stick per player |
+| `test_dragons` | 8 | dragon data, model, poses, standing on wing claws, saddles and bridle |
+| `test_tracks` | 8 | all tracks: data, length, gradient, curves, clearance at crossings, treats, winds |
+| `test_race` | 16 | countdown, flight physics, boost, headwind, reset, ring rules, placing, result, training, split screen, pause, HUD |
+| `test_treat` | 6 | treat back after 42 ms, the following dragon gets it, the same dragon only once per pass |
+| `test_rings` | 13 | three difficulty levels, alternating ring sizes, bouncing off and penalty in "Schwer", highlight of the next ring per player |
+| `test_ai` | 2 | AI opponent behaves the same at 20 to 144 fps and never gets stuck in the headwind |
+| `test_worlds` | 2 | **every** track: build the world, course clear of ground and obstacles, complete race in "Einfach", "Normal" and "Schwer" |
+| `test_new_tracks` | 9 | Todesstern (trenches, exhaust port, dish, gloomy) and Taubenstadt (pigeons, market, fountain) |
+| `test_meadow` | 17 | layout, pathfinding, 15 to 60 game minutes of meadow life, ball, fish, birds, lake monster, village, lake, stable sign |
+| `test_ui` | 13 | menu list, all menu pages, wheel of fortune, overlays, track map, design |
+| `test_game` | 4 | game modes, scene change meadow ↔ race, menu starts race and training |
+| `test_benchmark` | 18 | benchmark run for the frame rate: metrics from frame times, traffic-light rating, detecting a cap, scene list, report, split screen with AI pilots, reduced 3D image, headless mini benchmark run |
+
+`test_tracks` and `test_worlds` automatically apply to every track that is added in `tracks.gd`.
+
+## Requirements and tests
+
+### Version 1.3
+
+| Requirement | Test |
+|-------------|------|
+| A-30 village with church | `test_meadow.test_village_with_church` |
+| A-31 larger lake | `test_meadow.test_lake_is_much_bigger`, `test_route_avoids_obstacles` |
+| A-32 fish stay, are hunted | `test_meadow.test_fish`, `test_dragons_live_on_their_own` |
+| A-33 lake monster, medium size | `test_meadow.test_monster_size_and_shape`, `test_monster_surfaces_and_dives_on_its_own` |
+| A-34 snaps, never hits | `test_meadow.test_monster_snaps_at_drinking_dragon_and_misses`, endurance run |
+| A-35 fight | `test_meadow.test_monster_and_dragon_fight_without_hitting` |
+| A-36 stable sign old-fashioned, rusty | `test_meadow.test_stable_sign_is_old_and_rusty` |
+| K-10 to K-12 saddles, leather, bridle | `test_dragons.test_every_dragon_has_saddle_and_bridle`, `test_saddle_matches_the_dragon_kind` |
+| R-10 treat after 42 ms | `test_treat` (all six tests) |
+| R-11 to R-13 next ring highlighted | `test_rings.test_highlight_…` (six tests) |
+| G-10 to G-13 "Schwer" | `test_rings.test_three_difficulty_levels`, `test_hard_…`, `test_worlds.test_every_track_with_ring_rules` |
+| S-20 to S-23 Todesstern | `test_new_tracks.test_deathstar_…` (five tests), `test_worlds` |
+| S-24, S-25 Taubenstadt | `test_new_tracks.test_pigeon_city_…` (four tests), `test_worlds` |
+| T-01 to T-04 tests | this document, `tools/run-tests.sh` |
+| PF-01 scenes of the benchmark run | `test_benchmark.test_scenarios_cover_every_track_alone_and_split`, `test_split_screen_with_computer_pilots` |
+| PF-02, PF-09 reduced 3D image | `test_benchmark.test_render_scale`, `test_mini_run_writes_report` |
+| PF-03 procedure, options | `test_benchmark.test_options`, `test_mini_run_writes_report` |
+| PF-04 metrics | `test_benchmark.test_summary_…` (five tests) |
+| PF-05 recording the environment | `test_benchmark.test_mini_run_writes_report`, `test_power_text` |
+| PF-06, PF-08 traffic-light rating and report | `test_benchmark.test_rating`, `test_rating_is_milder_for_two_players`, `test_report_text`, `test_tally_and_labels` |
+| PF-07 disturbed runs | `test_benchmark.test_cap_detection`, `test_report_notes` |
+
+### Version 1.2
+
+| Requirement | Test |
+|-------------|------|
+| A-20 different every time | `test_meadow.test_every_visit_is_different` |
+| A-21 stable roof | `test_meadow.test_forced_plan`, endurance run |
+| A-22 ball, also together | `test_meadow.test_playing_ball_together`, `test_ball_physics` |
+| A-23, A-24 swimming, fish | `test_meadow.test_fish`, endurance run |
+| A-25 birds | `test_meadow.test_birds_fly_past`, endurance run |
+| E-01 to E-05 settings | `test_ui.test_settings_page`, `test_save.test_difficulty_and_stick_are_saved`, `test_players.test_invert_per_player` |
+| G-01 to G-04 "Einfach" / "Normal" | `test_race.test_rings_…` (three tests), `test_worlds` |
+| U-10 to U-12 user interface | `test_ui.test_ui_kit`, `test_home_page` |
+| U-13, U-14 track map | `test_ui.test_track_map`, `test_race.test_two_players_split_screen` |
+| M-10, M-11 training | `test_race.test_training_has_one_dragon`, `test_ui.test_training_page` |
+| M-12 to M-14 wheel of fortune | `test_ui.test_roulette_…`, `test_game.test_meadow_menu_starts_training_and_race` |
+| S-10 to S-14 tracks | `test_tracks`, `test_worlds` |
+
+### Version 1.0 and 1.1
+
+| Requirement | Test |
+|-------------|------|
+| M-01 to M-03 game modes, AI opponent | `test_game.test_modes`, `test_race.test_ai_adapts_to_the_player`, `test_two_players_split_screen` |
+| D-01 to D-08 dragons | `test_dragons` |
+| R-01 to R-03 course, sequence, race duration | `test_race.test_countdown`, `test_full_race_and_results`, `test_worlds` |
+| R-04, R-05 controls, automatic flight | `test_race.test_dragon_flies_forward_and_levels_out`, `test_ground_and_ceiling` |
+| R-06 leaving the track | `test_race.test_respawn_after_leaving_the_track` |
+| R-07 HUD | `test_race.test_hud_shows_race_state` |
+| R-08 best times | `test_save.test_best_times` |
+| R-09 pause | `test_race.test_pause_menu` |
+| L-01 to L-03 treats | `test_race.test_treat_gives_boost`, `test_treat` |
+| W-01 to W-03 headwind | `test_race.test_headwind_pushes_back`, `test_tracks.test_treats_and_winds`, `test_ai` |
+| S-01 to S-03, S-06 tracks | `test_tracks`, `test_worlds` |
+| A-01 to A-04 meadow, stations | `test_meadow.test_world_layout` |
+| A-10 to A-15 lively meadow | `test_meadow.test_dragons_live_on_their_own` |
+| U-01, U-02, U-04 menus, controller | `test_ui`, `test_players` |
+| F-01 to F-03 A button | `test_players.test_menu_buttons_on_controller`, `test_ui` |
+| C-01 credits | `test_ui.test_credits_are_shown` |
+
+## What the tests do not check
+
+| Area | Why not | What instead |
+|---------|-------------|-----------------|
+| Appearance (S-04, K-10, A-36, S-23 …) | Whether something looks beautiful, gloomy or fitting can only be judged by a human. | Screenshots via `--shot`, playtest |
+| Flight feel, difficulty for children | A matter of taste | Playtest with a controller |
+| Sound | The tests run without sound output. | Playtest |
+| Frame rate (N-01, N-02) | Without rendering, no frame rate can be measured. The tests only check the evaluation of the benchmark run. | Benchmark run with rendering: `run-benchmark.bat`, reports in [benchmarks/](benchmarks/); see [Concept for performance tests](performance-concept.md) |
+| Real controllers | There is no device in the test run; menu inputs are fed in as actions. | Playtest; `--press-a` simulates the A button in the real game |
+| VR / Quest 3 (P-02, M-04) | No device, no Android build | open |
+| EXE (B-01, B-02) | The tests run from the source code. | Quick test of the EXE with `--press-a` after every build |
+
+## Bugs the tests have already found
+
+| Bug | Since | Test |
+|--------|------|------|
+| AI opponent got stuck in the headwind forever in "Normal" (Silvesternacht, Wolkenreich) | 1.2 | `test_ai.test_never_stuck_in_headwind` |
+| AI opponent steered per frame instead of per second – behavior depended on the frame rate | 1.0 | `test_ai.test_same_result_at_every_frame_rate` |
+| Dragon walked from the watering trough straight through the pond | 1.2 | `test_meadow.test_dragons_live_on_their_own` |
+| Vulkaninsel: flight through the crater too steep (48°), hairpin too tight | 1.2 | `test_tracks.test_course_is_flyable` |
+| AI opponent bounced off small rings in "Schwer" (cutting corners) | 1.3 | `test_rings.test_computer_keeps_inside_small_rings` |
