@@ -9,6 +9,10 @@ var _puffs := FastNoiseLite.new()
 func build() -> void:
 	rng.seed = 2468
 	wind_color = Color(1.0, 1.0, 1.0)
+	# Naechster Ring: Regenbogen
+	highlight_a = Color(1.0, 1.0, 1.0)
+	highlight_b = Color(1.0, 0.7, 0.9)
+	highlight_style = 2
 	floor_margin = 10.0
 	ceiling = 520.0
 	_noise.seed = 5

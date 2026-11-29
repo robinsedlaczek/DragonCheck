@@ -37,8 +37,10 @@ func steer() -> Vector2:
 				if away.length() < 0.5:
 					away = -w.lateral if w.lateral.length() > 0.5 else Vector2.RIGHT
 				want = w.lateral + away.normalized() * (w.radius + 10.0)
-	# In der Schwierigkeit "Normal" haelt der Computer mehr Abstand zum Ringrahmen.
-	want = want.limit_length(race.def.gate_radius - (9.0 if racer.hard else 5.0))
+	# Mit Ringregeln haelt der Computer mehr Abstand zum Rahmen des naechsten Rings.
+	# (Der Ring gilt noch 12 m nach dem Durchflug, damit das Heck sicher hindurch ist.)
+	var ring := race.gate_radius_at(race.next_gate(s - 12.0))
+	want = want.limit_length(ring - (9.0 if racer.hard else 5.0))
 	# Testhilfe: --ai-offset=<m> laesst den ersten Computerpiloten absichtlich seitlich versetzt fliegen.
 	if racer.index == 0 and Game.opts.has("ai-offset"):
 		want = Vector2(float(Game.opts["ai-offset"]), 0.0)
@@ -52,7 +54,13 @@ func steer() -> Vector2:
 		# Der Gegenwind ist staerker als der Drache. Wer hineingeraten ist, kommt nur seitlich
 		# wieder heraus: steil zur Seite zielen statt weit voraus.
 		look = 18.0
-	var target := path.point(s + look, _lateral)
+	# In Kurven schneidet ein Verfolger die Ecke. Deshalb den tatsaechlichen seitlichen Versatz
+	# messen und den Zielpunkt um den Fehler nachfuehren - so trifft er auch kleine Ringe.
+	var frame := path.frame_at(s)
+	var rel := racer.global_position - path.pos_at(s)
+	var actual := Vector2(rel.dot(frame.x), rel.dot(frame.y))
+	var aim := _lateral + (_lateral - actual).limit_length(12.0) * 0.8
+	var target := path.point(s + look, aim)
 	var to := (target - racer.global_position).normalized()
 	var want_yaw := atan2(-to.x, -to.z)
 	var want_pitch := asin(clampf(to.y, -1.0, 1.0))

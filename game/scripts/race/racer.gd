@@ -19,10 +19,11 @@ var index := 0
 ## Spielerindex bei Menschen, -1 beim Computergegner.
 var player := -1
 var laps := 3
-## Schwierigkeit "Normal": Streckenmeter aller Ringe und deren lichter Radius.
+## Ab Schwierigkeit "Normal" gelten die Ringregeln (hard). Streckenmeter aller Ringe und
+## der lichte Radius jedes Rings (in "Schwer" abwechselnd gross und klein).
 var hard := false
 var gates := PackedFloat32Array()
-var gate_radius := 19.0
+var gate_radii := PackedFloat32Array()
 
 var yaw := 0.0
 var pitch := 0.0
@@ -216,7 +217,9 @@ func _track(dt: float, fwd: Vector3) -> void:
 ## Am Rahmen prallt der Drache ab und verliert Tempo; ein ausgelassener Ring kostet 100 m.
 ## Gibt true zurueck, wenn der Drache versetzt wurde.
 func _check_gates(before: float, now: float) -> bool:
-	for g in gates:
+	for i in gates.size():
+		var g := gates[i]
+		var gate_radius := gate_radii[i]
 		var to_gate := path.delta(before, g)
 		var past := path.delta(g, now)
 		if to_gate <= 0.0 or to_gate > 40.0 or past < 0.0 or past > 40.0:

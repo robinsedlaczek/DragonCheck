@@ -23,6 +23,10 @@ var _river: Array[Vector3] = []
 func build() -> void:
 	rng.seed = 1237
 	wind_color = Color(0.9, 0.95, 1.0)
+	# Naechster Ring: goldenes Pulsieren
+	highlight_a = Color(1.0, 0.86, 0.2)
+	highlight_b = Color(1.0, 1.0, 0.85)
+	highlight_style = 0
 	floor_margin = 9.0
 	ceiling = 480.0
 	SkyKit.apply(self, {

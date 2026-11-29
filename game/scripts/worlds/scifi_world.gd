@@ -13,6 +13,10 @@ var _metal: StandardMaterial3D
 func build() -> void:
 	rng.seed = 2077
 	wind_color = Color(1.0, 0.5, 0.95)
+	# Naechster Ring: Neon-Lauflicht
+	highlight_a = Color(0.7, 1.0, 0.4)
+	highlight_b = Color(1.0, 1.0, 1.0)
+	highlight_style = 4
 	floor_margin = 10.0
 	ceiling = 560.0
 	_metal = Mat.std(Color(0.06, 0.07, 0.1), 0.3, 0.85)

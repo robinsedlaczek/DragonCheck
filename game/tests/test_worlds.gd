@@ -88,14 +88,16 @@ func test_every_track_builds_and_can_be_raced() -> void:
 
 
 func test_every_track_with_ring_rules() -> void:
-	# Schwierigkeit "Normal": die Computerpiloten kommen ohne Strafen durch alle Ringe.
-	for t in Tracks.all():
-		scene = make_race(t.id, 1)
-		var time := run_race(scene)
-		for r in scene.racers:
-			ok(r.is_finished(), "'%s' Normal: %s kommt ins Ziel" % [t.id, r.display_name()])
-			eq(r.penalties, 0, "'%s' Normal: %s verpasst keinen Ring" % [t.id, r.display_name()])
-			ok(r.bounces <= 3, "'%s' Normal: %s prallt hoechstens selten ab (%d)" % [t.id, r.display_name(), r.bounces])
-		between(time, 55.0, 150.0, "'%s' Normal: Renndauer" % t.id)
-		free_scene(scene)
-		scene = null
+	# "Normal" und "Schwer": die Computerpiloten kommen ohne Strafen durch alle Ringe.
+	for level: int in [1, 2]:
+		var name: String = Game.DIFFICULTY_NAMES[level]
+		for t in Tracks.all():
+			scene = make_race(t.id, level)
+			var time := run_race(scene)
+			for r in scene.racers:
+				ok(r.is_finished(), "'%s' %s: %s kommt ins Ziel" % [t.id, name, r.display_name()])
+				eq(r.penalties, 0, "'%s' %s: %s verpasst keinen Ring" % [t.id, name, r.display_name()])
+				ok(r.bounces <= 3, "'%s' %s: %s prallt hoechstens selten ab (%d)" % [t.id, name, r.display_name(), r.bounces])
+			between(time, 55.0, 150.0, "'%s' %s: Renndauer" % [t.id, name])
+			free_scene(scene)
+			scene = null

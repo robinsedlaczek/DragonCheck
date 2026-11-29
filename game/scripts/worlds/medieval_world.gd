@@ -23,6 +23,10 @@ var _mill: Node3D
 func build() -> void:
 	rng.seed = 1201
 	wind_color = Color(0.85, 0.94, 1.0)
+	# Naechster Ring: Fackelschein
+	highlight_a = Color(1.0, 0.8, 0.3)
+	highlight_b = Color(1.0, 0.35, 0.05)
+	highlight_style = 1
 	_hills.seed = 7
 	_hills.frequency = 0.0021
 	_hills.fractal_octaves = 4

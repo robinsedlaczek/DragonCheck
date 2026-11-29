@@ -13,6 +13,13 @@ var treats: Array[Treat] = []
 var winds: Array[WindZone] = []
 var huds: Array[Hud] = []
 var gate_offsets := PackedFloat32Array()
+## Lichter Radius jedes Rings (in "Schwer" abwechselnd gross und klein).
+var gate_radii := PackedFloat32Array()
+var gates: Array[Node3D] = []
+## Leuchtringe, die je beobachtetem Drachen den naechsten Ring hervorheben.
+var highlights: Array[Node3D] = []
+var highlight_gate: Array[int] = []
+var watched: Array[Racer] = []
 var state: State = State.COUNTDOWN
 
 var _countdown := 4.3
@@ -39,6 +46,7 @@ func _ready() -> void:
 	_spawn_racers()
 	_ui = Game.ui_layer(self)
 	_setup_views()
+	_setup_highlights()
 	if Game.opts.has("timescale"):
 		Engine.time_scale = float(Game.opts["timescale"])
 	print("Strecke '%s': %d m je Runde, %d Runden" % [def.display_name, int(path.length), def.laps])
@@ -50,13 +58,15 @@ func _exit_tree() -> void:
 
 
 func _build_course() -> void:
-	var gates := int(round(path.length / def.gate_spacing))
-	for i in gates:
-		var s := path.length * float(i) / gates
+	var count := int(round(path.length / def.gate_spacing))
+	for i in count:
+		var s := path.length * float(i) / count
 		gate_offsets.append(s)
+		gate_radii.append(def.gate_radius * Game.ring_scale(i))
 		var gate := world.make_gate(def.gate_radius, i == 0)
 		add_child(gate)
-		gate.transform = Transform3D(path.frame_at(s), path.pos_at(s))
+		gate.transform = _gate_transform(i)
+		gates.append(gate)
 	for t: Array in def.treats:
 		var treat := Treat.new()
 		treat.offset = float(t[0]) * path.length
@@ -72,6 +82,23 @@ func _build_course() -> void:
 		winds.append(zone)
 
 
+## Lage eines Rings; das Tor-Modell ist fuer die normale Groesse gebaut und wird skaliert.
+func _gate_transform(i: int) -> Transform3D:
+	var s := gate_offsets[i]
+	return Transform3D(path.frame_at(s).scaled(Vector3.ONE * (gate_radii[i] / def.gate_radius)), path.pos_at(s))
+
+
+## Nummer des naechsten Rings, der ab Streckenmeter s vor einem liegt.
+func next_gate(s: float) -> int:
+	var count := gate_offsets.size()
+	var spacing := path.length / count
+	return int(ceil(path.wrap_s(s) / spacing - 0.0001)) % count
+
+
+func gate_radius_at(i: int) -> float:
+	return gate_radii[i]
+
+
 func _spawn_racers() -> void:
 	_autopilot = Game.opts.has("autopilot")
 	var humans := 0 if _autopilot else Game.player_count()
@@ -81,9 +108,9 @@ func _spawn_racers() -> void:
 		var r := Racer.new()
 		r.index = i
 		r.laps = def.laps
-		r.hard = Game.is_hard()
+		r.hard = Game.ring_rules()
 		r.gates = gate_offsets
-		r.gate_radius = def.gate_radius
+		r.gate_radii = gate_radii
 		add_child(r)
 		r.setup(DragonRegistry.by_id(Game.dragon_ids[i]), path, world, -45.0, Vector2(-9.0 + 18.0 * i, 0.0))
 		if i < humans:
@@ -116,7 +143,6 @@ func human_progress() -> float:
 
 
 func _setup_views() -> void:
-	var watched: Array[Racer] = []
 	for r in racers:
 		if r.player >= 0:
 			watched.append(r)
@@ -163,6 +189,8 @@ func _setup_views() -> void:
 		_views.append(svp)
 		var cam := ChaseCamera.new()
 		cam.target = watched[i]
+		# Jede Kamera zeigt nur die Ring-Hervorhebung des eigenen Spielers (Ebene 2 bzw. 3).
+		cam.cull_mask = 0xFFFFF & ~(1 << (2 - i))
 		svp.add_child(cam)
 		cam.make_current()
 		var rect := TextureRect.new()
@@ -200,6 +228,34 @@ func _add_hud(r: Racer, left: float, right: float) -> void:
 	_ui.add_child(hud)
 	hud.setup(r, racers, def, right - left < 0.99)
 	huds.append(hud)
+
+
+# ---------------------------------------------------------------- Naechster Ring
+
+## Je beobachtetem Drachen ein Leuchtring, der immer am naechsten Ring sitzt.
+func _setup_highlights() -> void:
+	for i in watched.size():
+		var glow := world.make_highlight(def.gate_radius)
+		# Im geteilten Bildschirm liegt jede Hervorhebung auf einer eigenen Ebene.
+		if watched.size() > 1:
+			for mesh in glow.get_children():
+				if mesh is VisualInstance3D:
+					(mesh as VisualInstance3D).layers = 1 << (1 + i)
+		add_child(glow)
+		highlights.append(glow)
+		highlight_gate.append(-1)
+	_update_highlights()
+
+
+func _update_highlights() -> void:
+	for i in highlights.size():
+		var r := watched[i]
+		# Der Ring bleibt noch markiert, bis der Drache 3 m hindurch ist.
+		var idx := next_gate(r.offset - 3.0)
+		highlights[i].visible = not r.is_finished()
+		if idx != highlight_gate[i]:
+			highlight_gate[i] = idx
+			highlights[i].transform = _gate_transform(idx)
 
 
 # ---------------------------------------------------------------- Ablauf
@@ -243,8 +299,7 @@ func _update_race() -> void:
 			push += w.push_at(r.position)
 		r.wind_target = push
 		for t in treats:
-			if t.available and r.position.distance_squared_to(t.position) < Treat.RADIUS * Treat.RADIUS:
-				t.collect()
+			if t.try_collect(r):
 				r.eat_treat()
 		if r.player >= 0 and state != State.RESULTS:
 			Sfx.set_wind(r.player, clampf((r.speed - 15.0) / 65.0, 0.05, 1.0) + (0.3 if r.in_wind else 0.0))
@@ -258,6 +313,7 @@ func _update_race() -> void:
 		return a.progress > b.progress)
 	for i in order.size():
 		order[i].place = i + 1
+	_update_highlights()
 
 
 func _big(text: String, seconds: float, color: Color) -> void:
@@ -319,7 +375,7 @@ func _show_results() -> void:
 		if r.best_lap > 0.0 and def.laps > 1:
 			right_text += "   ·   beste Runde %s" % Save.format_time(r.best_lap)
 		panel.add_row("%d.   %s" % [r.place, r.display_name()], right_text, r.def.body_color.lightened(0.5), r.place == 1)
-		if Game.is_hard() and r.player >= 0:
+		if Game.ring_rules() and r.player >= 0:
 			panel.add_line("Am Ring abgeprallt: %d   ·   Ringe verpasst: %d" % [r.bounces, r.penalties], 22, UiKit.MUTED)
 		print("Ergebnis: ", line)
 		Game.last_results.append({"place": r.place, "dragon": r.def.id, "time": r.finish_time})

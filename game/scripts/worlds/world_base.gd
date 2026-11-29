@@ -13,6 +13,11 @@ var ceiling := 520.0
 ## Farbe des Gegenwinds in dieser Welt.
 var wind_color := Color(0.85, 0.93, 1.0)
 var rng := RandomNumberGenerator.new()
+## Hervorhebung des naechsten Rings, passend zur Welt: zwei Farben und ein Stil
+## (0 Pulsieren, 1 Flammen, 2 Regenbogen, 3 Funkeln, 4 Lauflicht).
+var highlight_a := Color(1.0, 0.85, 0.3)
+var highlight_b := Color(1.0, 0.45, 0.1)
+var highlight_style := 0
 
 var _obstacles: Dictionary = {}
 var _gate_proto: Node3D
@@ -42,6 +47,28 @@ func make_gate(_radius: float, _is_start: bool) -> Node3D:
 
 func make_treat() -> Node3D:
 	return Node3D.new()
+
+
+## Leuchtring, der den naechsten Ring eines Spielers hervorhebt: ein Lichtschlauch um den
+## Rahmen und ein zarter Schleier im Ring, dessen Wellen zur Mitte laufen. Liegt wie das
+## Tor in der lokalen XY-Ebene.
+func make_highlight(radius: float) -> Node3D:
+	var basis_xy := Basis(Vector3.RIGHT, Vector3.BACK, Vector3.UP)
+	var node := Node3D.new()
+	var params := {"color_a": highlight_a, "color_b": highlight_b, "style": highlight_style, "radius": radius}
+	var tube := MeshKit.new()
+	tube.torus(Vector3.ZERO, basis_xy, radius + 1.8, Vector2(2.5, 2.5), 56, 8)
+	tube.attach(node, Mat.shader("gate_glow", params), false)
+	var film := MeshKit.new()
+	var n := 48
+	for i in n:
+		var a0 := TAU * i / n
+		var a1 := TAU * (i + 1) / n
+		film.tri(Vector3.ZERO, Vector3(cos(a0), sin(a0), 0) * radius, Vector3(cos(a1), sin(a1), 0) * radius)
+	var film_params := params.duplicate()
+	film_params["film"] = true
+	film.attach(node, Mat.shader("gate_glow", film_params), false)
+	return node
 
 
 ## Schmuck entlang der Strecke (Laternen, Lichtbahnen ...).

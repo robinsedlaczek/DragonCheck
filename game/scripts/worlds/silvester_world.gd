@@ -13,6 +13,10 @@ var _window: StandardMaterial3D
 func build() -> void:
 	rng.seed = 3112
 	wind_color = Color(0.75, 0.88, 1.0)
+	# Naechster Ring: Wunderkerzen-Funkeln
+	highlight_a = Color(1.0, 0.9, 0.5)
+	highlight_b = Color(1.0, 0.4, 0.8)
+	highlight_style = 3
 	floor_margin = 9.0
 	ceiling = 420.0
 	_noise.seed = 31

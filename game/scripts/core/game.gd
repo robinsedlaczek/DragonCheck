@@ -5,14 +5,15 @@ extends Node
 ## TRAINING: ein Spieler allein, Strecke frei gewaehlt.
 enum Mode { SINGLE, TWO_PLAYER, TRAINING }
 
-const DIFFICULTY_NAMES := ["Einfach", "Normal"]
+const DIFFICULTY_NAMES := ["Einfach", "Normal", "Schwer"]
 
 var mode: Mode = Mode.SINGLE
 ## Gewaehlter Drache je Spieler-Slot. Im Einzelspiel fliegt Slot 2 als Gegner mit.
 var dragon_ids: Array[StringName] = [&"ember", &"azur"]
 var track_id: StringName = &"medieval"
 var vr_active := false
-## 0 = Einfach, 1 = Normal (Abprallen an den Ringen, Ringe sind Pflicht).
+## 0 = Einfach, 1 = Normal (Abprallen an den Ringen, Ringe sind Pflicht),
+## 2 = Schwer (wie Normal, dazu sind die Ringe abwechselnd kleiner und groesser).
 var difficulty := 0
 ## Kommandozeilen-Optionen (nach "--"), z. B. --race=medieval --players=2 --shot=bild.png
 var opts: Dictionary = {}
@@ -27,11 +28,16 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		var kv := arg.trim_prefix("--").split("=", true, 1)
 		opts[kv[0]] = kv[1] if kv.size() > 1 else "1"
-	difficulty = clampi(int(Save.setting("difficulty", 0)), 0, 1)
+	difficulty = clampi(int(Save.setting("difficulty", 0)), 0, DIFFICULTY_NAMES.size() - 1)
+	# Testhilfen: --easy, --hard (= Normal), --expert (= Schwer) oder --difficulty=0|1|2
 	if opts.has("hard"):
 		difficulty = 1
+	if opts.has("expert"):
+		difficulty = 2
 	if opts.has("easy"):
 		difficulty = 0
+	if opts.has("difficulty"):
+		difficulty = clampi(int(opts["difficulty"]), 0, DIFFICULTY_NAMES.size() - 1)
 	if opts.has("shot"):
 		# Testlaeufe sollen dem Benutzer nicht den Tastaturfokus wegnehmen.
 		DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_NO_FOCUS, true)
@@ -81,12 +87,25 @@ func player_count() -> int:
 	return 2 if mode == Mode.TWO_PLAYER else 1
 
 
-func is_hard() -> bool:
-	return difficulty == 1
+## Ab "Normal": am Ringrahmen prallt man ab, ausgelassene Ringe kosten 100 m.
+func ring_rules() -> bool:
+	return difficulty >= 1
+
+
+## Nur "Schwer": die Ringe sind abwechselnd groesser und kleiner.
+func varied_rings() -> bool:
+	return difficulty >= 2
+
+
+## Groesse eines Rings im Verhaeltnis zur normalen Groesse. Der Startring (Nummer 0) ist gross.
+func ring_scale(gate_index: int) -> float:
+	if not varied_rings():
+		return 1.0
+	return 1.25 if gate_index % 2 == 0 else 0.75
 
 
 func set_difficulty(value: int) -> void:
-	difficulty = clampi(value, 0, 1)
+	difficulty = clampi(value, 0, DIFFICULTY_NAMES.size() - 1)
 	Save.set_setting("difficulty", difficulty)
 
 

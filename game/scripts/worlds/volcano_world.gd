@@ -14,6 +14,10 @@ var _lava: ShaderMaterial
 func build() -> void:
 	rng.seed = 808
 	wind_color = Color(1.0, 0.72, 0.5)
+	# Naechster Ring: Lavaglut
+	highlight_a = Color(1.0, 0.9, 0.4)
+	highlight_b = Color(1.0, 0.25, 0.03)
+	highlight_style = 1
 	floor_margin = 9.0
 	ceiling = 520.0
 	_noise.seed = 12

@@ -184,7 +184,8 @@ func _on_changed(id: String, direction: int) -> void:
 			var t := Tracks.index_of(Game.track_id)
 			Game.track_id = tracks[(t + direction + tracks.size()) % tracks.size()].id
 		"difficulty":
-			Game.set_difficulty(1 - Game.difficulty)
+			var count := Game.DIFFICULTY_NAMES.size()
+			Game.set_difficulty((Game.difficulty + direction + count) % count)
 		"inv1":
 			Players.set_invert(0, not Players.invert[0])
 		"inv2":
@@ -246,7 +247,9 @@ func _refresh() -> void:
 			else:
 				_info.text = "Gleich wird die Strecke ausgelost. Schwierigkeit: %s." % Game.DIFFICULTY_NAMES[Game.difficulty]
 		"difficulty":
-			if Game.is_hard():
+			if Game.varied_rings():
+				_info.text = "Schwer: wie Normal – und die Ringe sind abwechselnd größer und kleiner. Am Rahmen prallt man ab, ein ausgelassener Ring kostet 100 m."
+			elif Game.ring_rules():
 				_info.text = "Normal: Wer gegen den Rahmen eines Rings fliegt, prallt ab und wird langsamer. Jeder Ring muss durchflogen werden – sonst geht es 100 m zurück."
 			else:
 				_info.text = "Einfach: Die Ringe zeigen nur den Weg. Wer daneben fliegt, wird nicht bestraft."
