@@ -4,6 +4,7 @@ extends WorldBase
 ## Stall, Futterplatz, Teich und Ruheplatz sind als Stationen angelegt (siehe Station).
 
 const POND := Vector3(-24.0, 0.0, 4.0)
+const POND_RADIUS := 13.0
 const STABLE := Vector3(0.0, 0.0, -34.0)
 const TROUGH := Vector3(15.0, 0.0, 1.0)
 const NEST := Vector3(34.0, 0.0, -15.0)
@@ -117,6 +118,11 @@ func _spawn_dragons() -> void:
 		d.start_free(random_spot(chance))
 
 
+## Radius der Wasserflaeche.
+func pond_radius() -> float:
+	return POND_RADIUS
+
+
 ## Hindernisse fuer Wegfindung und Ball: x, z = Mitte, y = Radius.
 func blocks() -> Array[Vector3]:
 	return _blocks
@@ -182,6 +188,16 @@ func random_spot(r: RandomNumberGenerator) -> Vector3:
 func route(from: Vector3, to: Vector3) -> Array[Vector3]:
 	var a := Vector2(from.x, from.z)
 	var b := Vector2(to.x, to.z)
+	var result: Array[Vector3] = []
+	# Wer direkt an einem Hindernis steht (z. B. an der Traenke am Teich) und auf die andere
+	# Seite will, tritt erst vom Hindernis zurueck. Sonst ginge es quer hindurch.
+	for blk in _blocks:
+		var c := Vector2(blk.x, blk.z)
+		if a.distance_to(c) < blk.y and b.distance_to(c) >= blk.y and (b - a).dot(c - a) > 0.0:
+			var out := (a - c).normalized() if a.distance_to(c) > 0.1 else Vector2.RIGHT
+			a = c + out * (blk.y + 0.5)
+			result.append(Vector3(a.x, 0.0, a.y))
+			break
 	var ab := b - a
 	var detours: Array[Vector2] = []
 	if ab.length() > 1.0:
@@ -197,7 +213,6 @@ func route(from: Vector3, to: Vector3) -> Array[Vector3]:
 				var dir := off.normalized() if off.length() > 0.2 else ab.orthogonal().normalized()
 				detours.append(c + dir * (radius + 3.0))
 	detours.sort_custom(func(p: Vector2, q: Vector2) -> bool: return (p - a).dot(ab) < (q - a).dot(ab))
-	var result: Array[Vector3] = []
 	for p in detours:
 		result.append(Vector3(p.x, 0.0, p.y))
 	result.append(to)

@@ -47,6 +47,8 @@ var off_track := 0.0
 ## Zaehler fuer die Schwierigkeit "Normal".
 var bounces := 0
 var penalties := 0
+## Wie viele Leckerlis der Drache gefressen hat.
+var treats_eaten := 0
 
 var _safe_progress := 0.0
 var _wrong_way := 0.0
@@ -81,6 +83,7 @@ func display_name() -> String:
 
 func eat_treat() -> void:
 	boost = BOOST_SECONDS
+	treats_eaten += 1
 	if player >= 0:
 		Sfx.play("treat")
 		Sfx.play("boost", -4.0)
@@ -123,6 +126,7 @@ func _step(dt: float) -> void:
 		race_time += dt
 		lap_time += dt
 
+	pilot.dt = dt
 	_steer = pilot.steer()
 	_throttle = pilot.throttle()
 	var brake := pilot.brake()

@@ -22,6 +22,10 @@ var station: Station
 ## Was der Drache gerade tut (fuer Anzeige und Tests).
 var activity := ""
 
+## Zaehler fuer Tests und Statistik.
+var fish_caught := 0
+var ball_kicks := 0
+
 var _rng := RandomNumberGenerator.new()
 var _steps: Array[Dictionary] = []
 var _act: Act = Act.IDLE
@@ -343,6 +347,7 @@ func _swim(dt: float) -> void:
 		visual.eat = 1.0
 		_wait = 1.8
 		_fish.catch_fish()
+		fish_caught += 1
 		if Game.opts.has("meadow-log"):
 			print("Wiese: ", visual.def.display_name, " schnappt einen Fisch")
 		return
@@ -384,6 +389,7 @@ func _play_ball(dt: float) -> void:
 		if _turn_to(atan2(-dir.x, -dir.z), dt):
 			ball.kick(dir, _rng.randf_range(13.0, 19.0))
 			_kicks_left -= 1
+			ball_kicks += 1
 			_nudge = 0.7
 			if Game.opts.has("meadow-log"):
 				print("Wiese: ", visual.def.display_name, " stupst den Ball")

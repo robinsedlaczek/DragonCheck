@@ -42,9 +42,16 @@ func steer() -> Vector2:
 	# Testhilfe: --ai-offset=<m> laesst den ersten Computerpiloten absichtlich seitlich versetzt fliegen.
 	if racer.index == 0 and Game.opts.has("ai-offset"):
 		want = Vector2(float(Game.opts["ai-offset"]), 0.0)
-	_lateral = _lateral.lerp(want, 0.06)
+	# Zeitbasiert glaetten (entspricht 6 % je Bild bei 60 Bildern/s). Steckt der Drache schon
+	# im Gegenwind, weicht er viermal so schnell aus.
+	var rate := 3.7 * (4.0 if racer.in_wind else 1.0)
+	_lateral = _lateral.lerp(want, 1.0 - exp(-rate * dt))
 
 	var look := clampf(racer.speed * 0.95, 32.0, 75.0)
+	if racer.in_wind:
+		# Der Gegenwind ist staerker als der Drache. Wer hineingeraten ist, kommt nur seitlich
+		# wieder heraus: steil zur Seite zielen statt weit voraus.
+		look = 18.0
 	var target := path.point(s + look, _lateral)
 	var to := (target - racer.global_position).normalized()
 	var want_yaw := atan2(-to.x, -to.z)

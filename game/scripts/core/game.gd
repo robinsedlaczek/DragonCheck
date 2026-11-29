@@ -59,6 +59,11 @@ func boot(host: Node) -> void:
 		dragon_ids[0] = StringName(opts["p1"])
 	if opts.has("p2"):
 		dragon_ids[1] = StringName(opts["p2"])
+	if opts.has("test"):
+		# Automatische Tests (tools/run-tests.sh). Die Tests liegen nicht in der fertigen EXE.
+		var runner: Node = load("res://tests/test_runner.gd").new()
+		host.add_child(runner)
+		return
 	if opts.has("showcase"):
 		_swap(Showcase.new())
 	elif opts.has("race"):
@@ -112,6 +117,17 @@ func ui_layer(owner_node: Node, layer: int = 1) -> Node:
 func quit() -> void:
 	Save.flush()
 	get_tree().quit()
+
+
+## Entfernt die laufende Szene (fuer Tests).
+func close_current() -> void:
+	if current != null:
+		_host.remove_child(current)
+		current.free()
+		current = null
+	get_tree().paused = false
+	Engine.time_scale = 1.0
+	get_tree().root.disable_3d = false
 
 
 func _swap(scene: Node) -> void:

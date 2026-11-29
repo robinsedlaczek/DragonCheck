@@ -36,6 +36,7 @@ func setup(pond: Vector3, r: float, color: Color, rng: RandomNumberGenerator) ->
 	var fm := Mat.std(color.lightened(0.3), 0.4)
 	fm.cull_mode = BaseMaterial3D.CULL_DISABLED
 	fin.attach(self, fm)
+	position = centre + Vector3(cos(angle) * radius, WATER_Y - 0.12, sin(angle) * radius)
 
 
 func is_catchable() -> bool:

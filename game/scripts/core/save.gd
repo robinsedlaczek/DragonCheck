@@ -1,7 +1,12 @@
 extends Node
 ## Spielstand: Bestzeiten, Einstellungen und (fuer spaeter) der Zustand der Drachen.
 
-const PATH := "user://dragoncheck.json"
+const DEFAULT_PATH := "user://dragoncheck.json"
+const TEST_PATH := "user://dragoncheck_test.json"
+
+## Datei des Spielstands. Im Testlauf (--test) eine eigene Datei, damit der echte
+## Spielstand unberuehrt bleibt; --save-file=<name> waehlt eine andere Datei in user://.
+var path := DEFAULT_PATH
 
 var data: Dictionary = {
 	"best": {},
@@ -11,9 +16,22 @@ var data: Dictionary = {
 
 
 func _ready() -> void:
-	if not FileAccess.file_exists(PATH):
+	for arg in OS.get_cmdline_user_args():
+		if arg == "--test" or arg.begins_with("--test="):
+			path = TEST_PATH
+			# Jeder Testlauf beginnt mit einem leeren Spielstand.
+			if FileAccess.file_exists(path):
+				DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+		elif arg.begins_with("--save-file="):
+			path = "user://" + arg.trim_prefix("--save-file=").get_file()
+	load_file()
+
+
+## Liest den Spielstand aus der Datei (fehlt sie, bleiben die Vorgaben).
+func load_file() -> void:
+	if not FileAccess.file_exists(path):
 		return
-	var f := FileAccess.open(PATH, FileAccess.READ)
+	var f := FileAccess.open(path, FileAccess.READ)
 	if f == null:
 		return
 	var parsed: Variant = JSON.parse_string(f.get_as_text())
@@ -23,7 +41,7 @@ func _ready() -> void:
 
 
 func flush() -> void:
-	var f := FileAccess.open(PATH, FileAccess.WRITE)
+	var f := FileAccess.open(path, FileAccess.WRITE)
 	if f != null:
 		f.store_string(JSON.stringify(data, "\t"))
 
