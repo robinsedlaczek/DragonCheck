@@ -8,18 +8,41 @@ Legende: ⬜ offen · 🔄 in Arbeit · ✅ fertig · ⚠️ fertig mit Einschr�
 
 | Nr. | Anforderung | Status | Bemerkung |
 |-----|-------------|--------|-----------|
-| 1 | Testgerüst und Tests für den Bestand (T-01 bis T-04) | ⬜ | |
-| 2 | Leckerlis erscheinen nach 42 ms wieder (R-10) | ⬜ | |
-| 3 | Nächsten Ring hervorheben (R-11 bis R-13) | ⬜ | |
-| 4 | Schwierigkeitsgrad „Schwer" (G-10 bis G-13) | ⬜ | |
-| 5 | Sättel und Zaumzeug (K-10 bis K-12) | ⬜ | |
-| 6 | Wiese: Schriftzug „Drachenstall" (A-36) | ⬜ | |
-| 7 | Wiese: größerer See, Fische (A-31, A-32) | ⬜ | |
-| 8 | Wiese: Dorf mit Kirche (A-30) | ⬜ | |
-| 9 | Wiese: Ungeheuer, Schnappen, Kampf (A-33 bis A-35) | ⬜ | |
-| 10 | Strecke Todesstern (S-20 bis S-23) | ⬜ | |
-| 11 | Strecke Taubenstadt (S-24, S-25) | ⬜ | |
-| 12 | Dokumentation, EXE (D-20) | ⬜ | |
+| 1 | Testgerüst und Tests für den Bestand (T-01 bis T-04) | ✅ | 122 Tests in 15 Dateien, rund 2500 Prüfungen, etwa 30 s; [Testabdeckung](../tests/testabdeckung.md) |
+| 2 | Leckerlis erscheinen nach 42 ms wieder (R-10) | ✅ | nachfolgender Drache bekommt dasselbe Leckerli; derselbe nur einmal je Durchflug |
+| 3 | Nächsten Ring hervorheben (R-11 bis R-13) | ✅ | acht Stile, je Welt einer; im geteilten Bildschirm sieht jeder nur den eigenen |
+| 4 | Schwierigkeitsgrad „Schwer" (G-10 bis G-13) | ✅ | Ringe × 1,25 und × 0,75 im Wechsel; Computerrennen auf allen acht Strecken ohne Strafen |
+| 5 | Sättel und Zaumzeug (K-10 bis K-12) | ✅ | Rennsattel (Glut), Wandersattel (Azur), Lederriemen am Kopf; Bildschirmfotos geprüft |
+| 6 | Wiese: Schriftzug „Drachenstall" (A-36) | ✅ | 3D-Buchstaben in Fraktur aus rostigem Eisen auf Holzschild |
+| 7 | Wiese: größerer See, Fische (A-31, A-32) | ✅ | Radius 21 m statt 13 m, neun Fische, Schilf |
+| 8 | Wiese: Dorf mit Kirche (A-30) | ✅ | rund 30 Fachwerkhäuser, Kirche mit Turm, Kirchhof, Brunnen, Weg |
+| 9 | Wiese: Ungeheuer, Schnappen, Kampf (A-33 bis A-35) | ✅ | knappster Abstand im Test 3 m; es schnappt höchstens etwa alle zwei Minuten |
+| 10 | Strecke Todesstern (S-20 bis S-23) | ⚠️ | 4026 m, 1 Runde; der Computer braucht 1:08 – kürzer als die angestrebten 1,5 Minuten |
+| 11 | Strecke Taubenstadt (S-24, S-25) | ✅ | 2724 m, 2 Runden, Computer 1:31; über 1500 Tauben, über 40 Marktstände |
+| 12 | Dokumentation, EXE (D-20) | ✅ | README, Testabdeckung, EXE neu gebaut und mit simulierter A-Taste geprüft |
+
+### Gefundene und behobene Fehler
+
+Die neuen Tests haben im bisherigen Stand Fehler aufgedeckt (Einzelheiten in der
+[Testabdeckung](../tests/testabdeckung.md)):
+
+- Der Computergegner blieb in „Normal" auf zwei Strecken für immer im Gegenwind hängen.
+- Der Computergegner verhielt sich je nach Bildrate anders.
+- Ein Drache lief von der Tränke quer durch den Teich.
+- Die Vulkaninsel hatte eine zu steile Stelle und eine zu enge Kehre.
+
+### Offene Punkte
+
+- **Probespiel:** Alles ist mit Computerpiloten, simulierten Eingaben und Bildschirmfotos geprüft, nicht
+  durch Menschen am Controller. Das gilt besonders für „Schwer" (kleine Ringe) und für die Flugstrecke
+  im schmalen Graben des Todessterns.
+- **Bildrate:** Kein automatischer Test sichert die Bildrate ab. Ein
+  [Konzept für Performance-Tests](../tests/performance-konzept.md) liegt als Entwurf vor und wartet auf
+  die Abstimmung.
+- **Todesstern:** Das Rennen ist mit gut einer Minute das kürzeste. Eine zweite Schleife würde es verlängern.
+- **Tauben:** Sie fliegen feste Kreisbahnen und weichen den Drachen nicht aus.
+- **Ungeheuer:** Auf der Wiese fehlt noch ein eigener Ton (es nutzt vorhandene Geräusche).
+- **VR:** weiterhin ungetestet.
 
 ## 1. Testgerüst
 
@@ -118,3 +141,7 @@ Legende: ⬜ offen · 🔄 in Arbeit · ✅ fertig · ⚠️ fertig mit Einschr�
 | Datum | Änderung |
 |-------|----------|
 | 29.11.2026 | Plan erstellt |
+| 29.11.2026 | Alle Punkte umgesetzt; 122 automatische Tests bestanden |
+| 29.11.2026 | Abweichung: Der Computergegner wurde überarbeitet (zeitbasierte Lenkung, seitliches Entkommen aus dem Gegenwind, genaues Halten der Linie), weil die Tests Fehler zeigten |
+| 29.11.2026 | Abweichung: Vulkanstrecke am Krater und an der Kehre geglättet |
+| 29.11.2026 | Neu: Konzept für Performance-Tests als Entwurf (noch nicht umgesetzt) |

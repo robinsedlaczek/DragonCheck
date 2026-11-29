@@ -15,6 +15,9 @@ Computer, zu zweit am geteilten Bildschirm oder im Training. Gespielt wird mit C
 | 1.0 Grundspiel | [anforderungen.md](docs/requirements/anforderungen.md) | [implementierungsplan.md](docs/plan/implementierungsplan.md) |
 | 1.1 EXE, A-Taste, belebte Wiese | [anforderungen-v1.1.md](docs/requirements/anforderungen-v1.1.md) | [implementierungsplan-v1.1.md](docs/plan/implementierungsplan-v1.1.md) |
 | 1.2 Strecken, Training, Einstellungen, neue Oberfläche | [anforderungen-v1.2.md](docs/requirements/anforderungen-v1.2.md) | [implementierungsplan-v1.2.md](docs/plan/implementierungsplan-v1.2.md) |
+| 1.3 Dorf, Ungeheuer, Sättel, „Schwer", Todesstern, Taubenstadt, Tests | [anforderungen-v1.3.md](docs/requirements/anforderungen-v1.3.md) | [implementierungsplan-v1.3.md](docs/plan/implementierungsplan-v1.3.md) |
+
+Tests: [Testabdeckung](docs/tests/testabdeckung.md) · Entwurf: [Konzept für Performance-Tests](docs/tests/performance-konzept.md)
 
 ## Starten
 
@@ -24,6 +27,7 @@ Computer, zu zweit am geteilten Bildschirm oder im Training. Gespielt wird mit C
 | Spiel aus dem Quelltext starten (Vollbild) | Doppelklick auf `DragonCheck.bat` |
 | VR starten (Quest 3 über Link / Air Link, SteamVR …) | Doppelklick auf `DragonCheck-VR.bat` |
 | Projekt im Editor öffnen | Doppelklick auf `Editor.bat` |
+| Automatische Tests ausführen | Doppelklick auf `run-tests.bat` |
 
 Die Skripte suchen die mit `winget install GodotEngine.GodotEngine` installierte Engine.
 
@@ -53,7 +57,8 @@ Karten und bleibt auf einer stehen.
 
 ## Spielregeln
 
-- **Leckerlis:** durchfliegen gibt kurz **Turbo**.
+- **Leckerlis:** durchfliegen gibt kurz **Turbo**. Sie sind sofort wieder da – auch der Drache dahinter bekommt eins.
+- Der **nächste Ring** leuchtet, passend zur Strecke (Fackelschein, Neon, Regenbogen …).
 - **Gegenwind** (Windschläuche): drückt den Drachen zurück – seitlich ausweichen!
 - Wer die Strecke zu weit verlässt, wird nach 4 Sekunden zurückgesetzt.
 - Jeder Spieler sieht unten rechts eine **Streckenkarte** mit beiden Drachen.
@@ -63,6 +68,7 @@ Karten und bleibt auf einer stehen.
 |---------------|--------|
 | **Einfach** | Die Ringe zeigen nur den Weg. |
 | **Normal** | Wer gegen den Rahmen eines Rings fliegt, prallt ab und wird langsamer. Jeder Ring muss durchflogen werden – sonst geht es 100 m zurück. |
+| **Schwer** | Wie Normal, und die Ringe sind abwechselnd größer und kleiner. |
 
 ## Strecken
 
@@ -74,21 +80,27 @@ Karten und bleibt auf einer stehen.
 | Silvesternacht | Sternennacht, Felder, Feuerwerk, Dorf, Kuhweide | liegende Acht | 2 | Zimtstern |
 | Vulkaninsel Feuerschlund | Insel mit Vulkan, Lavasee und Lavaströmen | um den Berg und quer durch den Krater | 2 | Feuerfrucht |
 | Wolkenreich | Wolkenmeer, Schlossinsel, Regenbögen, Ballons | Kleeblatt mit drei Kreuzungen | 2 | Zuckerwatte |
+| Todesstern | Star Wars: düstere Raumstation, Äquatorgraben, Ventilationsöffnung, Superlaser | über die Gräben, durch den schmalen Graben und die Schüssel | 1 | Sternenkeks |
+| Taubenstadt | Großstadt voller Tauben, Marktplatz mit Springbrunnen, Rathaus, Dom | schiefe Acht über dem Brunnen | 2 | Brezel |
 
-Ein Rennen dauert für den Computergegner zwischen etwa 1:15 und 1:50 Minuten.
+Ein Rennen dauert für den Computergegner zwischen etwa 1:00 und 1:40 Minuten.
 
 ## Drachen
 
 *Glut* (rot, Schwanzzacken, große schlanke Flügel) und *Azur* (blau, braunes Hirschgeweih, lange
 kräftige Flügel). Beide sind Wyvern mit Krallen an den Flügeln und stehen am Boden auf Flügelkrallen
-und Hinterbeinen.
+und Hinterbeinen. Beide tragen Sattel und Zaumzeug aus Leder: Glut einen schmalen Rennsattel, Azur
+einen breiten Wandersattel mit Deckenrolle.
 
 ## Drachenwiese
 
-Der Startbildschirm ist die Drachenwiese mit Stall, Futtertrog, Teich und Heunest unter dem Baum.
+Der Startbildschirm ist die Drachenwiese mit Stall, Futtertrog, See und Heunest unter dem Baum. Sie
+liegt mitten in einem Dorf mit Fachwerkhäusern und einer Kirche. Im See lebt ein Ungeheuer: Es taucht
+auf und ab, schnappt manchmal nach einem trinkenden oder schwimmenden Drachen – immer daneben – und
+manchmal wehrt sich der Drache.
 Die Drachen beschäftigen sich dort selbst, bei jedem Besuch in anderer, zufälliger Reihenfolge:
 fressen, trinken, umherlaufen, eine Runde fliegen, auf dem Stalldach landen, mit dem Vogelschwarm
-mitfliegen, im Teich schwimmen und Fische schnappen, mit dem Ball spielen (auch zu zweit), unter dem
+mitfliegen, im See schwimmen und Fische schnappen, mit dem Ball spielen (auch zu zweit), unter dem
 Baum schlafen und in den Stall gehen. Wählt man im Menü einen Drachen, folgt ihm die Kamera.
 
 ## Projektaufbau
@@ -101,9 +113,10 @@ game/                  Godot-Projekt
   scripts/core/        Spielzustand, Eingabe, Ton, Spielstand
   scripts/dragons/     Definition, Modell-Generator, Animation
   scripts/race/        Strecken, Flugphysik, Leckerli, Gegenwind, Computergegner, Rennszene
-  scripts/worlds/      die sechs Rennwelten und die Drachenwiese (Drachen, Ball, Vögel, Fische)
+  scripts/worlds/      die acht Rennwelten und die Drachenwiese (Drachen, Ball, Vögel, Fische, Ungeheuer)
   scripts/ui/          Design (UiKit), Menüs, Anzeigen, Streckenkarte, Glücksrad
   scripts/vr/          VR-Modus
+  tests/               automatische Tests (nicht in der EXE)
 tools/                 Hilfsskripte
 ```
 
@@ -114,7 +127,8 @@ Der Drache erscheint automatisch im Menü und auf der Wiese.
 
 **Neue Strecke:** in `scripts/race/tracks.gd` eine Definition ergänzen (Verlauf über `ring`, `points`,
 `figure_eight` oder `trefoil`, dazu Leckerlis und Winde) und ein Welt-Skript von `WorldBase` ableiten.
-Die Strecke erscheint automatisch im Training und im Glücksrad.
+Die Strecke erscheint automatisch im Training und im Glücksrad, und die Tests `test_tracks` und
+`test_worlds` prüfen sie automatisch mit (Kurs frei, komplettes Rennen in allen Schwierigkeitsgraden).
 
 **Neue Beschäftigung auf der Wiese:** in `scripts/worlds/meadow_dragon.gd` einen Eintrag in `PLANS`
 und die Schrittfolge in `_plan()` ergänzen.
@@ -144,19 +158,26 @@ Das Projekt ist vorbereitet (Mobile-Renderer und OpenXR sind für Android einges
 ## Automatische Tests
 
 ```sh
-# Skripte prüfen
-tools/godot.sh --headless --import
-# Komplettes Rennen mit Computerpiloten, ohne Bild, 12-fache Geschwindigkeit
-# Strecken: medieval, scifi, berlin, silvester, volcano, clouds; --hard = Schwierigkeit Normal
-tools/godot.sh --headless -- --race=berlin --autopilot --hard --timescale=12 --quit-after
-# Ring-Regeln: Testpilot fliegt absichtlich 21 m (Rahmen) bzw. 32 m (daneben) seitlich versetzt
-tools/godot.sh --headless -- --race=medieval --autopilot --hard --timescale=12 --race-log --ai-offset=21
+tools/run-tests.sh           # alle 122 Tests, etwa 30 Sekunden
+tools/run-tests.sh meadow    # nur Testdateien, deren Name "meadow" enthält
+```
+
+Die Tests laufen ohne Bild in der Engine und rechnen Rennen und Wiese in festen Zeitschritten durch.
+Sie benutzen eine eigene Spielstand-Datei; Bestzeiten und Einstellungen bleiben unberührt.
+Was geprüft wird und was nicht, steht in der [Testabdeckung](docs/tests/testabdeckung.md).
+Jede neue Funktion bekommt eigene Tests in `game/tests/`.
+
+### Hilfen für Probeläufe und Bildschirmfotos
+
+```sh
+# Komplettes Rennen mit Computerpiloten ansehen; --difficulty=0|1|2 (Einfach, Normal, Schwer)
+tools/godot.sh -- --race=deathstar --autopilot --difficulty=2
 # Menü: Seite und Zeile vorwählen, nach 2 Sekunden die A-Taste simulieren
-tools/godot.sh --headless -- --page=race1 --menu=2 --press-a=2
-# Drachenwiese im Zeitraffer mit Protokoll der Beschäftigungen
-tools/godot.sh --headless -- --timescale=20 --meadow-log
-# Eine Beschäftigung für den ersten Drachen erzwingen und ihm mit der Kamera folgen
-tools/godot.sh -- --page=race1 --menu=0 --meadow-plan=roof
+tools/godot.sh -- --page=race1 --menu=2 --press-a=2 --roulette-track=pigeons
+# Drachenwiese ohne Menü; Ungeheuer greift an, sobald der erste Drache trinkt (snap = nur schnappen)
+tools/godot.sh -- --no-menu --meadow-plan=drink --monster=fight --meadow-log
 # Bildschirmfotos (landen in game/_shots/); --cam=x,y,z,zielx,ziely,zielz setzt eine feste Kamera
-tools/godot.sh -- --race=silvester --autopilot --cam=255,26,62,300,10,0 --shot=_shots/kuehe.png
+tools/godot.sh -- --race=pigeons --autopilot --cam=60,34,90,0,14,0 --shot=_shots/markt.png
+# Drachen im Schaukasten von nah
+tools/godot.sh -- --showcase --cam=12.5,3.4,1.8,7.5,2.0,0.3 --shot=_shots/sattel.png
 ```

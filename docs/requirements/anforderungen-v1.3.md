@@ -1,6 +1,6 @@
 # DragonCheck – Anforderungen Version 1.3
 
-Stand: 29.11.2026 · Status: in Umsetzung
+Stand: 29.11.2026 · Status: umgesetzt (Einschränkungen siehe Implementierungsplan)
 
 Grundlage: [Version 1](anforderungen.md), [Version 1.1](anforderungen-v1.1.md) und [Version 1.2](anforderungen-v1.2.md).
 Umsetzung: [Implementierungsplan Version 1.3](../plan/implementierungsplan-v1.3.md).
