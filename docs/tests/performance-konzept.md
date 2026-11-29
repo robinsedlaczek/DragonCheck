@@ -1,6 +1,6 @@
 # DragonCheck – Konzept für Performance-Tests
 
-Stand: 29.11.2026 · Status: **Entwurf zur Diskussion – nichts davon ist umgesetzt**
+Stand: 29.11.2026 · Status: **Eckpunkte abgestimmt (siehe Abschnitt 8) – noch nichts umgesetzt**
 
 ## 1. Ausgangslage
 
@@ -23,6 +23,23 @@ Stand: 29.11.2026 · Status: **Entwurf zur Diskussion – nichts davon ist umges
 Daraus folgt: **Eine einzelne Zahl aus einem Nebenbei-Lauf sagt nichts.** Ob wir ein Performance-Problem
 bekommen, lässt sich heute weder bestätigen noch ausschließen. Messungen brauchen feste Bedingungen.
 
+**Zielrechner (am 29.11.2026 nachgesehen)**
+
+| Teil | Wert |
+|------|------|
+| Prozessor | Intel Core i9-13980HX (24 Kerne) |
+| Arbeitsspeicher | 64 GB |
+| Grafik | NVIDIA RTX 4000 Ada (Laptop) **und** Intel UHD – zwei Grafikchips |
+| Bildschirme | 3840 × 2160 und 3840 × 2400, je 60 Hz |
+
+Zwei Dinge fallen dabei auf:
+
+- **Die bisherigen Zahlen gelten nicht für das echte Spiel.** Die EXE startet im Vollbild, also in 4K.
+  Die 104 bis 184 Bilder/s aus Version 1.2 stammen aus einem Fenster mit 1600 × 900 – etwa einem
+  Sechstel der Bildpunkte. Für das Vollbild gibt es noch keine Messung.
+- **Welcher Grafikchip zeichnet, wurde nie festgehalten.** Jeder Messlauf muss den Namen des Chips,
+  die Auflösung und Netz- oder Akkubetrieb mitschreiben.
+
 ## 2. Wo die Performance kippen kann
 
 | Risiko | Wo | Warum |
@@ -38,9 +55,12 @@ bekommen, lässt sich heute weder bestätigen noch ausschließen. Messungen brau
 | Speicher | Wechsel Wiese ↔ Rennen | nicht freigegebene Objekte würden sich über einen Spielabend ansammeln |
 | Quest 3 | VR | strengste Plattform: 72 Bilder/s, zwei Augen, Handy-Grafikchip |
 
-## 3. Ziele (Vorschlag)
+## 3. Ziele
 
-Die Zahlen sind eine Diskussionsgrundlage. Gemessen wird in 1920 × 1080 auf einem festgelegten Zielrechner.
+Die Bildraten-Ziele sind abgestimmt (60 als Ziel, nie unter 30). Gemessen wird auf dem Zielrechner im
+Vollbild in der echten Bildschirmauflösung (3840 × 2160), zusätzlich in 1920 × 1080 zum Vergleich.
+Hält 4K das Ziel nicht, darf das 3D-Bild intern kleiner gerechnet und hochskaliert werden.
+Die „weiteren Grenzen" unten sind weiterhin Vorschläge.
 
 | Situation | Durchschnitt | Schlechtestes 1 % der Bilder | Nie unter |
 |-----------|-------------:|-----------------------------:|----------:|
@@ -82,7 +102,9 @@ Die eigentliche Bildraten-Messung. Läuft auf dem Zielrechner, mit Fenster im Vo
 
 **Feste Bedingungen**
 
-- Auflösung 1920 × 1080, V-Sync aus, Bildratenbegrenzung aus, Fenster im Vordergrund.
+- Vollbild in 3840 × 2160 und zum Vergleich 1920 × 1080; V-Sync aus, Bildratenbegrenzung aus,
+  Fenster im Vordergrund, Netzbetrieb.
+- Jeder Lauf schreibt mit: Name des Grafikchips, Auflösung, Netz- oder Akkubetrieb, Godot-Version, Commit.
 - Jede Szene wird vom Computerpiloten mit festem Zufallsstartwert geflogen – immer derselbe Flug.
 - 5 Sekunden Aufwärmen, dann 30 Sekunden messen; jede Szene dreimal, gewertet wird der mittlere Lauf.
 - Ein Lauf wird verworfen, wenn das Fenster verdeckt war oder die Bildrate auffällig genau auf 30 oder
@@ -134,7 +156,7 @@ Mögliche Folgen – jede wäre eine eigene Anforderung:
 | Stufe | Wann | Dauer | Bricht den Lauf ab? |
 |-------|------|-------|---------------------|
 | A | bei jedem Testlauf | wenige Sekunden zusätzlich | ja, wie jeder andere Test |
-| B | nach größeren Grafikänderungen und vor jedem EXE-Bau | etwa 15 Minuten | Vorschlag: nur warnen |
+| B | nach größeren Grafikänderungen und vor jedem EXE-Bau | etwa 15 Minuten | nein, nur warnen (entschieden) |
 | C | vor einer neuen Version | etwa eine Stunde, unbeaufsichtigt | nein, Bericht |
 
 ## 7. Aufwand
@@ -146,13 +168,35 @@ Mögliche Folgen – jede wäre eine eigene Anforderung:
 | Stufe C | klein, sobald B steht |
 | Qualitätsstufen | mittel, nur falls nötig |
 
-## 8. Offene Fragen an euch
+## 8. Entscheidungen und offene Punkte
 
-1. **Zielrechner:** Auf welchem Rechner soll das Spiel flüssig laufen (Grafikkarte, Bildschirm mit wie viel
-   Hertz)? Gibt es einen zweiten, schwächeren Rechner, der auch reichen soll?
-2. **Zielbildrate:** Bleibt es bei 60 Bildern/s aus Anforderung N-01, oder genügen 30 als Untergrenze?
-3. **Strenge:** Soll ein verfehltes Ziel in Stufe B den Bau der EXE verhindern oder nur warnen?
-4. **Quest 3:** Soll die Quest schon jetzt mitgemessen werden, oder erst, wenn der VR-Build steht?
-5. **Qualitätsstufen:** Vorsorglich einbauen oder erst, wenn eine Messung ein Problem zeigt?
-6. **Reihenfolge:** Erst Stufe A (schnell, läuft immer) und dann B, oder gleich B, weil nur B echte
-   Bildraten liefert?
+Am 29.11.2026 abgestimmt:
+
+| Frage | Entscheidung |
+|-------|--------------|
+| Zielrechner | Dieser Laptop am 4K-Bildschirm (Daten siehe Abschnitt 1). Kein zweiter, schwächerer Rechner. |
+| Zielbildrate | 60 Bilder/s als Ziel, schlechtestes 1 % nicht unter 45 (zu zweit 40), nie unter 30. Reicht 4K dafür nicht, darf das 3D-Bild intern kleiner gerechnet werden. |
+| Strenge | Ein verfehltes Ziel im Messlauf mit Bild warnt nur; die EXE wird trotzdem gebaut. |
+| Reihenfolge | Zuerst ein schlanker Messlauf mit Bild (siehe unten), danach Stufe A, dann der Rest von B und C. |
+
+Noch nicht ausdrücklich entschieden – mein Vorschlag, solange niemand widerspricht:
+
+- **Quest 3:** erst mitmessen, wenn der VR-Build steht.
+- **Qualitätsstufen:** nicht vorsorglich einbauen, sondern erst, wenn eine Messung ein Problem zeigt.
+- **Weitere Grenzen** (Ladezeit, Hänger, Speicher) aus Abschnitt 3: bleiben Vorschläge, bis erste
+  Messwerte vorliegen.
+
+### Erster Schritt: schlanker Messlauf
+
+Er soll nur eine Frage beantworten: Gibt es im echten Spiel (Vollbild, 4K) überhaupt ein Problem?
+
+- Szenen: jede der acht Strecken allein und zu zweit, dazu die Drachenwiese mit Menü.
+- Auflösungen: 3840 × 2160 und 1920 × 1080, V-Sync aus.
+- Je Szene 5 Sekunden Aufwärmen, 30 Sekunden messen, Computerpilot mit festem Zufallsstartwert.
+- Messwerte: Durchschnitt, schlechtestes 1 %, längster Hänger, Ladezeit; dazu Grafikchip, Auflösung,
+  Netz- oder Akkubetrieb.
+- Ergebnis: eine Tabelle mit Ampel je Szene. Noch kein Vergleich mit früheren Ständen, keine
+  Dauerläufe.
+- Ein Lauf zählt nur, wenn das Fenster im Vordergrund war und der Bildschirm nicht gesperrt.
+
+**Status: noch nicht umgesetzt.**

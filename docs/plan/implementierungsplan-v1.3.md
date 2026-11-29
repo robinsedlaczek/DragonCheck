@@ -36,9 +36,10 @@ Die neuen Tests haben im bisherigen Stand Fehler aufgedeckt (Einzelheiten in der
 - **Probespiel:** Alles ist mit Computerpiloten, simulierten Eingaben und Bildschirmfotos geprüft, nicht
   durch Menschen am Controller. Das gilt besonders für „Schwer" (kleine Ringe) und für die Flugstrecke
   im schmalen Graben des Todessterns.
-- **Bildrate:** Kein automatischer Test sichert die Bildrate ab. Ein
-  [Konzept für Performance-Tests](../tests/performance-konzept.md) liegt als Entwurf vor und wartet auf
-  die Abstimmung.
+- **Bildrate:** Kein automatischer Test sichert die Bildrate ab. Die Eckpunkte des
+  [Konzepts für Performance-Tests](../tests/performance-konzept.md) sind abgestimmt (Zielrechner,
+  60 Bilder/s, nur warnen, schlanker Messlauf zuerst); umgesetzt ist noch nichts. Für das Vollbild in 4K
+  gibt es bisher keine Messung.
 - **Todesstern:** Das Rennen ist mit gut einer Minute das kürzeste. Eine zweite Schleife würde es verlängern.
 - **Tauben:** Sie fliegen feste Kreisbahnen und weichen den Drachen nicht aus.
 - **Ungeheuer:** Auf der Wiese fehlt noch ein eigener Ton (es nutzt vorhandene Geräusche).
@@ -145,3 +146,4 @@ Die neuen Tests haben im bisherigen Stand Fehler aufgedeckt (Einzelheiten in der
 | 29.11.2026 | Abweichung: Der Computergegner wurde überarbeitet (zeitbasierte Lenkung, seitliches Entkommen aus dem Gegenwind, genaues Halten der Linie), weil die Tests Fehler zeigten |
 | 29.11.2026 | Abweichung: Vulkanstrecke am Krater und an der Kehre geglättet |
 | 29.11.2026 | Neu: Konzept für Performance-Tests als Entwurf (noch nicht umgesetzt) |
+| 29.11.2026 | Performance-Konzept durchgesprochen: Zielrechner, Zielbildrate, Strenge und Reihenfolge entschieden |
