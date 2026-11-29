@@ -7,7 +7,7 @@ static var _all: Array[TrackDefinition] = []
 
 static func all() -> Array[TrackDefinition]:
 	if _all.is_empty():
-		_all = [_medieval(), _scifi(), _berlin(), _silvester(), _volcano(), _clouds(), _deathstar()]
+		_all = [_medieval(), _scifi(), _berlin(), _silvester(), _volcano(), _clouds(), _deathstar(), _pigeons()]
 	return _all
 
 
@@ -196,7 +196,7 @@ static func _deathstar() -> TrackDefinition:
 	# [x, z, Höhe über der Kugeloberfläche]. Negative Höhen liegen im Graben bzw. in der Schüssel.
 	var course := [
 		[-350, 640, 60], [-120, 665, 58], [140, 640, 55], [330, 560, 52], [400, 440, 50],
-		[385, 290, 44], [330, 150, 22], [300, 20, -26], [300, -130, -30], [300, -290, -30],
+		[372, 290, 46], [312, 150, 30], [300, 20, -26], [300, -130, -30], [300, -290, -30],
 		[300, -380, -26], [298, -520, -8], [270, -650, 34], [170, -740, 58], [0, -770, 66],
 		[-180, -720, 64], [-330, -600, 50], [-430, -430, 20], [-500, -260, -30], [-540, -100, -35],
 		[-560, 60, 10], [-540, 220, 46], [-500, 380, 50], [-450, 540, 56],
@@ -213,4 +213,25 @@ static func _deathstar() -> TrackDefinition:
 		[0.08, -9, 0, 11, 70], [0.17, 9, 2, 11, 70], [0.26, -8, -2, 11, 70], [0.50, 9, 0, 11, 70],
 		[0.58, -9, 3, 11, 70], [0.67, 8, -2, 11, 75], [0.86, -9, 0, 11, 70], [0.94, 9, 2, 11, 70],
 	]
+	return t
+
+
+static func _pigeons() -> TrackDefinition:
+	var t := TrackDefinition.new()
+	t.id = &"pigeons"
+	t.display_name = "Taubenstadt"
+	t.theme = "Großstadt"
+	t.color = Color(0.55, 0.82, 1.0)
+	t.description = "Durch eine Großstadt voller Tauben: zweimal über den Marktplatz mit dem großen Springbrunnen, um Rathausturm und Dom herum."
+	t.world_script = load("res://scripts/worlds/pigeon_world.gd")
+	t.laps = 2
+	# Schiefe Acht: Die Strecke kreuzt sich über dem Springbrunnen (Mitte) - erst tief, dann hoch.
+	t.points([
+		[-120, 54, 40], [0, 50, 0], [150, 60, -60], [330, 80, -80], [460, 95, 20],
+		[430, 105, 190], [270, 112, 270], [110, 112, 180], [0, 110, 0], [-120, 108, -190],
+		[-280, 100, -290], [-450, 88, -230], [-520, 76, -60], [-450, 66, 100], [-290, 58, 110],
+	])
+	t.treats = [[0.05, 0, 0], [0.18, 8, 3], [0.31, -8, 0], [0.44, 0, 5], [0.57, 8, -3], [0.70, -8, 2], [0.83, 0, -4], [0.95, 8, 0]]
+	t.winds = [[0.11, -9, 0, 11, 70], [0.24, 9, 2, 11, 70], [0.37, -8, -2, 11, 70], [0.50, 9, 0, 11, 70],
+			[0.63, -9, 3, 11, 70], [0.76, 8, -2, 11, 70], [0.89, -9, 0, 11, 70]]
 	return t

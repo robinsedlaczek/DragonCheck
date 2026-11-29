@@ -11,14 +11,14 @@ func _path(t: TrackDefinition) -> TrackPath:
 
 func test_list() -> void:
 	var all := Tracks.all()
-	ok(all.size() >= 6, "mindestens sechs Strecken")
+	ok(all.size() >= 8, "mindestens acht Strecken")
 	var seen := {}
 	for t in all:
 		ok(not seen.has(t.id), "Kennung '%s' ist eindeutig" % t.id)
 		seen[t.id] = true
 		eq(Tracks.by_id(t.id), t, "by_id findet '%s'" % t.id)
 		eq(all[Tracks.index_of(t.id)], t, "index_of findet '%s'" % t.id)
-	for id: StringName in [&"medieval", &"scifi", &"berlin", &"silvester", &"volcano", &"clouds"]:
+	for id: StringName in [&"medieval", &"scifi", &"berlin", &"silvester", &"volcano", &"clouds", &"deathstar", &"pigeons"]:
 		ok(seen.has(id), "Strecke '%s' gibt es" % id)
 	eq(Tracks.by_id(&"gibt_es_nicht"), all[0], "unbekannte Kennung liefert die erste Strecke")
 
