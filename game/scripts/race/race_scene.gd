@@ -23,6 +23,8 @@ var watched: Array[Racer] = []
 var state: State = State.COUNTDOWN
 ## The victory ceremony, once the race is over (null in training and before the finish).
 var ceremony: Ceremony
+## The result banner at the right edge, once the result is shown.
+var results: ResultBanner
 
 var _countdown := 4.3
 var _last_tick := 5
@@ -33,6 +35,8 @@ var _pause: Overlay
 var _views: Array[SubViewport] = []
 var _autopilot := false
 var _split_layer: CanvasLayer
+## True after jump_to_ceremony(): the times are made up and must not count as best times.
+var _invented_times := false
 
 
 func _ready() -> void:
@@ -405,7 +409,9 @@ func ceremony_spot() -> Vector3:
 
 
 ## Test helper: ends the race at once with the given dragon as the winner and starts the ceremony.
+## The invented times are never saved as best times.
 func jump_to_ceremony(winner_index: int) -> void:
+	_invented_times = true
 	for i in racers.size():
 		var r := racers[i]
 		r.place = 1 if i == winner_index else 2
@@ -464,43 +470,43 @@ func _leave_split_screen() -> void:
 
 func _show_results() -> void:
 	state = State.RESULTS
-	if ceremony != null:
-		ceremony.show_wide()
-	else:
-		Music.play(ChipSongs.VICTORY, 0.6)
 	Sfx.stop_wind()
-	var panel := Overlay.new("Training beendet" if Game.mode == Game.Mode.TRAINING else "Ergebnis")
-	panel.add_line("%s  ·  %s" % [def.display_name, Game.DIFFICULTY_NAMES[Game.difficulty]], 26, UiKit.CYAN, true)
-	panel.add_gap(6)
-	_ui.add_child(panel)
+	if ceremony == null:
+		Music.play(ChipSongs.VICTORY, 0.6)
 	var order := racers.duplicate()
 	order.sort_custom(func(a: Racer, b: Racer) -> bool: return a.place < b.place)
 	Game.last_results.clear()
 	var new_best := false
+	var rows: Array = []
 	for r: Racer in order:
 		var time_text := Save.format_time(r.finish_time) if r.is_finished() else "nicht im Ziel"
 		var line := "%d.   %s   %s" % [r.place, r.display_name(), time_text]
 		if r.best_lap > 0.0:
 			line += "   (beste Runde %s)" % Save.format_time(r.best_lap)
-		var right_text := time_text
-		if r.best_lap > 0.0 and def.laps > 1:
-			right_text += "   ·   beste Runde %s" % Save.format_time(r.best_lap)
-		panel.add_row("%d.   %s" % [r.place, r.display_name()], right_text, r.def.body_color.lightened(0.5), r.place == 1)
-		if Game.ring_rules() and r.player >= 0:
-			panel.add_line("Am Ring abgeprallt: %d   ·   Ringe verpasst: %d" % [r.bounces, r.penalties], 22, UiKit.MUTED)
 		print("Result: ", line)
+		rows.append({
+			"place": r.place, "name": r.display_name(), "time": time_text, "color": r.def.body_color,
+			"winner": r.place == 1 and r.is_finished(),
+			"lap": "Beste Runde  %s" % Save.format_time(r.best_lap) if r.best_lap > 0.0 and def.laps > 1 else "",
+			"detail": "Abgeprallt: %d  ·  Ringe verpasst: %d" % [r.bounces, r.penalties] if Game.ring_rules() and r.player >= 0 else "",
+		})
 		Game.last_results.append({"place": r.place, "dragon": r.def.id, "time": r.finish_time})
-		if r.player >= 0 and r.is_finished() and Save.submit_time(def.id, r.finish_time):
+		if r.player >= 0 and r.is_finished() and not _invented_times and Save.submit_time(def.id, r.finish_time):
 			new_best = true
-	if new_best:
-		panel.add_line("Neue Bestzeit!", 40, Color(1.0, 0.85, 0.25))
-	else:
-		panel.add_line("Bestzeit: %s" % Save.format_time(Save.best_time(def.id)), 28, Color(0.8, 0.85, 0.9))
-	var menu := panel.add_menu()
-	menu.lock_time = 1.5
-	menu.add_item("again", "Nochmal fliegen")
-	menu.add_item("meadow", "Zur Drachenwiese")
-	menu.chosen.connect(_on_menu)
+	results = ResultBanner.new()
+	_ui.add_child(results)
+	results.setup({
+		"heading": "Training beendet" if Game.mode == Game.Mode.TRAINING else "Ergebnis",
+		"track": def.display_name, "difficulty": "Schwierigkeit: %s" % Game.DIFFICULTY_NAMES[Game.difficulty],
+		"rows": rows, "best": Save.format_time(Save.best_time(def.id)), "new_best": new_best,
+	})
+	results.menu.lock_time = 1.5
+	results.menu.add_item("again", "Nochmal fliegen")
+	results.menu.add_item("meadow", "Zur Drachenwiese")
+	results.menu.chosen.connect(_on_menu)
+	if ceremony != null:
+		# The podium moves into the part of the picture that the banner leaves free.
+		ceremony.show_wide(results.share())
 	if Game.opts.has("quit-after"):
 		await get_tree().create_timer(0.5, true, false, true).timeout
 		Game.quit()

@@ -8,11 +8,11 @@ Legend: ⬜ open · 🔄 in progress · ✅ done · ⚠️ done with limitations
 
 | No. | Requirement | Status | Notes |
 |-----|-------------|--------|-------|
-| 1 | 8-bit sound generator (MU-01) | ⬜ | |
-| 2 | Title music and one piece per track (MU-02 to MU-05) | ⬜ | |
-| 3 | Music in the game: when which piece plays, fading, setting (MU-04, MU-06) | ⬜ | |
-| 4 | Result banner at the right edge (U-10 to U-15) | ⬜ | |
-| 5 | Tests, documentation, EXE | ⬜ | |
+| 1 | 8-bit sound generator (MU-01) | ✅ | renders a piece in under a second; 8-bit, 22 kHz, mono |
+| 2 | Title music and one piece per track (MU-02 to MU-05) | ⚠️ | ten pieces written and checked for correct notation and key; **nobody has listened to them yet** – whether they are catchy and fit the tracks is open |
+| 3 | Music in the game: when which piece plays, fading, setting (MU-04, MU-06) | ✅ | title music on the meadow, piece of the track from the start signal, victory tune at the end; "Musik" in the settings |
+| 4 | Result banner at the right edge (U-10 to U-15) | ✅ | screenshots after an AI race, a two-player race in "Schwer" and training |
+| 5 | Tests, documentation, EXE | ✅ | 18 new tests (176 in total); README and test coverage updated; EXE rebuilt |
 
 ## 1. Sound generator
 
@@ -53,8 +53,27 @@ Legend: ⬜ open · 🔄 in progress · ✅ done · ⚠️ done with limitations
 
 - New test files `test_music.gd` and `test_result_banner.gd`; README and test coverage updated.
 
+## Open items
+
+- **Listening:** the music was written as notes and checked by the tests, but it has not been heard by
+  anyone. Volume, tempo and the character of the pieces may need adjusting after the first listen.
+- **Pause:** the music keeps playing in the pause menu.
+- **Benchmark:** the benchmark run is silent, so the music is not part of the measurement.
+- **VR:** the result banner is untested in VR.
+
+## Mistake during the work
+
+A trial run with the test option `--ceremony` in training wrote an invented time (1:20.00) into the real
+save file as the best time for Burg Drachenfels. The entry was removed again. If there was a real best
+time for this track before, it is lost (on 2026-11-28 there was none). To prevent this from happening
+again, the times of `--ceremony` are never saved, and screenshot and benchmark runs no longer write to
+the save file at all.
+
 ## Change log
 
 | Date | Change |
 |-------|----------|
 | 2026-12-01 | Plan created |
+| 2026-12-01 | Sound generator, pieces and music in the game built |
+| 2026-12-01 | Result banner built; the ceremony camera keeps the podium in the free part of the picture |
+| 2026-12-01 | Save file protected in trial runs (see "Mistake during the work") |

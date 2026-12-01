@@ -1,6 +1,6 @@
 # DragonCheck – Requirements Version 1.5
 
-As of: 2026-12-01 · Status: in progress
+As of: 2026-12-01 · Status: implemented; nobody has listened to the music yet, and it has not been playtested
 
 Basis: versions [1](requirements.md), [1.1](requirements-v1.1.md), [1.2](requirements-v1.2.md),
 [1.3](requirements-v1.3.md) and [1.4](requirements-v1.4.md).
@@ -63,6 +63,6 @@ These points were open and are settled as follows:
 7. **Contents, from top to bottom:** heading, track and difficulty level; one block per dragon with place,
    name and time (the winner emphasised); in ring-rule difficulty levels the bounces and missed rings of
    the players; best time; the two menu entries at the bottom.
-8. **Victory ceremony:** because the middle now stays free, the camera no longer pulls back when the result
-   appears; it moves so that the podium is centred in the free part of the picture.
+8. **Victory ceremony:** when the result appears, the camera pulls back a little and turns, so that the
+   podium stands in the middle of the part of the picture that the banner leaves free.
 9. **Pause menu:** stays as it is (centred), since the wish concerns the result display.

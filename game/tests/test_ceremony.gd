@@ -91,7 +91,9 @@ func test_result_panel_appears_after_the_ceremony() -> void:
 	var before := scene.ceremony.time
 	var near_z := scene.ceremony.camera.position.z
 	_run_seconds(3.0)
-	ok(scene.ceremony.camera.position.z > near_z + 5.0, "the camera pulls back so that the ceremony stays visible around the panel")
+	ok(scene.ceremony.camera.position.z > near_z + 3.0, "the camera pulls back a little")
+	var to_podium := (scene.ceremony.winner.position - scene.ceremony.camera.position).normalized()
+	ok(scene.ceremony.camera.basis.x.dot(to_podium) < -0.05, "and turns, so that the podium stands left of the middle - in the part the banner leaves free")
 	ok(scene.ceremony.time > before + 0.9, "the winner keeps celebrating")
 	ok(not scene.racers[0].active, "the race itself stays frozen")
 
@@ -125,7 +127,7 @@ func test_no_ceremony_in_training() -> void:
 	scene.jump_to_ceremony(0)
 	eq(scene.state, RaceScene.State.RESULTS, "in training the result appears directly")
 	ok(scene.ceremony == null, "no ceremony scene")
-	near(Save.best_time(&"medieval"), 80.0, 0.001, "the player's time counts as best time as before")
+	near(Save.best_time(&"medieval"), 0.0, 0.001, "the invented time of the test helper is not saved as a best time")
 
 
 func test_no_ceremony_in_vr_or_when_switched_off() -> void:

@@ -7,6 +7,8 @@ const TEST_PATH := "user://dragoncheck_test.json"
 ## File of the save. In a test run (--test) a separate file, so that the real
 ## save file stays untouched; --save-file=<name> selects another file in user://.
 var path := DEFAULT_PATH
+## If true, nothing is written to the file (trial runs with test helpers).
+var read_only := false
 
 var data: Dictionary = {
 	"best": {},
@@ -24,6 +26,9 @@ func _ready() -> void:
 				DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 		elif arg.begins_with("--save-file="):
 			path = "user://" + arg.trim_prefix("--save-file=").get_file()
+		elif arg.begins_with("--shot=") or arg == "--bench" or arg.begins_with("--bench="):
+			# Screenshot and benchmark runs read the save file of the players but never change it.
+			read_only = true
 	load_file()
 
 
@@ -41,6 +46,8 @@ func load_file() -> void:
 
 
 func flush() -> void:
+	if read_only:
+		return
 	var f := FileAccess.open(path, FileAccess.WRITE)
 	if f != null:
 		f.store_string(JSON.stringify(data, "\t"))

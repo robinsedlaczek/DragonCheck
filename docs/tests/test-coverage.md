@@ -1,6 +1,6 @@
 # DragonCheck – Test coverage
 
-As of: 2026-12-01 · 158 tests in 17 files, about 2750 individual checks, run time roughly 50 seconds.
+As of: 2026-12-01 · 176 tests in 19 files, about 2950 individual checks, run time roughly one minute.
 
 ## Running
 
@@ -46,11 +46,28 @@ Script errors in the output also count as a failure.
 | `test_ui` | 13 | menu list, all menu pages, wheel of fortune, overlays, track map, design |
 | `test_game` | 4 | game modes, scene change meadow ↔ race, menu starts race and training |
 | `test_ceremony` | 15 | victory ceremony: race flow with cross-fade and result panel, skipping, podium, hopping and cheering winner with crown and garland, crestfallen loser, fireworks, split screen taken down, platform free of obstacles on every track, cases without a ceremony (training, VR) |
+| `test_music` | 10 | 8-bit music: note names and chords, notation of every piece (complete bars, playable notes, melody fits key and chords), structure of the title music, one piece of its own per track, rendering to 8-bit sound (length, loudness, pitch, loop), which piece plays when, switching the music off |
+| `test_result_banner` | 8 | result banner: right edge over the full height, no darkening, order and tidiness of the contents, emphasis of the winner, new best time, dragon look, real result after a race, training |
 | `test_benchmark` | 18 | benchmark run for the frame rate: metrics from frame times, traffic-light rating, detecting a cap, scene list, report, split screen with AI pilots, reduced 3D image, headless mini benchmark run |
 
 `test_tracks` and `test_worlds` automatically apply to every track that is added in `tracks.gd`.
 
 ## Requirements and tests
+
+### Version 1.5
+
+| Requirement | Tests |
+|-------------|-------|
+| MU-01 8-bit music | `test_music.test_rendering_gives_8_bit_sound`, `test_rendering_is_the_same_every_time_and_follows_the_notes`, `test_note_names_and_chords` |
+| MU-02 title music on the dragon meadow | `test_music.test_title_music_on_the_meadow` |
+| MU-03 title music sophisticated | `test_music.test_title_music_is_sophisticated`; how it sounds: by ear |
+| MU-04 other pieces during a race | `test_music.test_race_music_follows_the_track`, `test_countdown_is_quiet_and_victory_tune_at_the_end` |
+| MU-05 a piece of its own per track | `test_music.test_every_track_has_its_own_piece`, `test_every_piece_is_written_correctly` |
+| MU-06 music can be switched off | `test_music.test_music_can_be_switched_off`, `test_ui.test_settings_page` |
+| U-10, U-13 new, tidy result display | `test_result_banner.test_contents_are_tidy_and_in_order`, `test_new_best_time`, `test_race_shows_the_banner_with_the_real_result`, `test_training_and_ring_statistics` |
+| U-11, U-12 dragon look | `test_result_banner.test_dragon_look`, `test_winner_is_emphasised`; the look itself: screenshots |
+| U-14 right edge, full height | `test_result_banner.test_banner_sits_at_the_right_edge_over_the_full_height`, `test_banner_glides_in` |
+| U-15 middle stays free | `test_result_banner.test_banner_sits_at_the_right_edge_over_the_full_height` (no darkening), `test_ceremony.test_result_panel_appears_after_the_ceremony` (podium moves into the free part) |
 
 ### Version 1.4
 
@@ -147,6 +164,8 @@ Script errors in the output also count as a failure.
 | VR / Quest 3 (P-02, M-04) | No device, no Android build | open |
 | Look of the mountains and the ceremony (A-43, V-04 to V-07) | Whether the mountains look "a little frightening" and the dragons happy or crestfallen can only be judged by a human; the tests check positions, poses and parts. | Screenshots via `--shot`, `--ceremony`, playtest |
 | Cross-fade (V-02) | The test run has no picture to fade. | Screenshot shortly after the start of the ceremony |
+| How the music sounds (MU-02, MU-03, MU-05) | Whether a piece is catchy, appealing or fits its track can only be judged by ear. The tests check that the notation is correct, that the melodies stay in their key and that sound is produced. | Listening while playing |
+| Beauty of the result banner (U-11, U-12) | A matter of taste | Screenshots, playtest |
 | EXE (B-01, B-02) | The tests run from the source code. | Quick test of the EXE with `--press-a` after every build |
 
 ## Bugs the tests have already found

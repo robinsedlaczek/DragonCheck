@@ -30,6 +30,7 @@ var sound := true
 var _next_bang := 0.6
 ## Moment at which the result panel appeared (-1 = not yet); from then on the camera pulls back.
 var _panel_at := -1.0
+var _panel_share := 0.0
 var _rng := RandomNumberGenerator.new()
 
 
@@ -76,11 +77,13 @@ func setup(winner_def: DragonDefinition, loser_def: DragonDefinition) -> void:
 		Sfx.play("fanfare")
 
 
-## Called when the result panel appears: the camera pulls back so that more of the ceremony stays
-## visible around the panel.
-func show_wide() -> void:
+## Called when the result banner appears at the right edge of the screen. share = part of the
+## screen width it covers. The camera pulls back a little and turns, so that the podium stands in
+## the middle of the part of the picture that stays free.
+func show_wide(share: float = 0.3) -> void:
 	if _panel_at < 0.0:
 		_panel_at = time
+		_panel_share = clampf(share, 0.0, 0.6)
 
 
 ## Height of the winner's hop at a moment in time (0 = standing on the podium).
@@ -121,11 +124,17 @@ func _move_camera() -> void:
 		return
 	var k := smoothstep(0.0, 6.0, time)
 	var pos := Vector3(3.2, 4.6, 24.0).lerp(Vector3(1.8, 3.7, 16.5), k)
+	var target := Vector3(1.2, 3.0, 0.0)
 	if _panel_at >= 0.0:
-		pos = pos.lerp(Vector3(3.4, 5.0, 27.0), smoothstep(0.0, 2.5, time - _panel_at))
+		var shift := smoothstep(0.0, 2.0, time - _panel_at)
+		pos = pos.lerp(Vector3(2.6, 4.3, 21.5), shift)
+		# Look past the podium to the right: it then appears left of the middle of the screen.
+		var view := get_viewport().get_visible_rect().size if is_inside_tree() else Vector2(1920, 1080)
+		var half_width := tan(deg_to_rad(camera.fov * 0.5)) * view.x / maxf(view.y, 1.0)
+		target.x += shift * _panel_share * half_width * pos.distance_to(target)
 	pos.x += sin(time * 0.22) * 1.4
 	# Local coordinates: the whole ceremony may be placed and turned anywhere in the world.
-	camera.transform = Transform3D(Basis.looking_at(Vector3(1.2, 3.0, 0.0) - pos, Vector3.UP), pos)
+	camera.transform = Transform3D(Basis.looking_at(target - pos, Vector3.UP), pos)
 
 
 # ---------------------------------------------------------------- Set
