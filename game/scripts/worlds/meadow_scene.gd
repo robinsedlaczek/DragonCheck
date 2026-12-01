@@ -14,6 +14,7 @@ var _centre := 0.0
 var _ui: Node
 var _menu: MainMenu
 var _pan := 0.0
+var _tilt := 0.0
 
 
 func _ready() -> void:
@@ -25,7 +26,8 @@ func _ready() -> void:
 	else:
 		cam = Camera3D.new()
 		cam.fov = 50.0
-		cam.far = 3000.0
+		# Far enough for the mountains behind the village.
+		cam.far = 6000.0
 		add_child(cam)
 		cam.make_current()
 	_ui = Game.ui_layer(self)
@@ -126,3 +128,6 @@ func _move_camera(blend: float) -> void:
 	# Pan slightly to the left: the dragon then stands to the right of the menu instead of behind it.
 	_pan = lerpf(_pan, 0.2 if _focus >= 0 else 0.13, blend)
 	cam.rotate_object_local(Vector3.UP, _pan)
+	# Tilt up a little: the snow-capped mountains behind the village belong in the picture.
+	_tilt = lerpf(_tilt, deg_to_rad(4.0) if _focus >= 0 else deg_to_rad(9.5), blend)
+	cam.rotate_object_local(Vector3.RIGHT, _tilt)

@@ -33,6 +33,9 @@ var monster: MeadowMonster
 var buildings: Array[Vector3] = []
 
 var _noise := FastNoiseLite.new()
+## Snow-capped mountains far behind the village.
+var mountains: MeadowMountains
+
 var _wood: ShaderMaterial
 var _wood_dark: ShaderMaterial
 var _stone: ShaderMaterial
@@ -75,6 +78,9 @@ func build() -> void:
 	_nest()
 	_fence()
 	_village()
+	mountains = MeadowMountains.new()
+	add_child(mountains)
+	mountains.build()
 	_trees()
 	_grass()
 	_spawn_dragons()

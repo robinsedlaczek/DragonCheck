@@ -36,9 +36,9 @@ These points were open and are settled as follows:
 
 1. **Where the mountains stand:** in a wide arc behind the church and the village, as seen from the menu
    camera. The side behind the camera stays open.
-2. **How large:** the highest peak rises about 1100 m above the meadow at a distance of roughly 1.3 km, so it
+2. **How large:** the highest peak rises about 2200 m above the meadow at a distance of roughly 3.3 km, so it
    stands high in the sky above the church tower. The lower slopes disappear in haze, which makes the
-   mountains look even larger.
+   mountains look even larger. The menu camera is tilted up a little so that the peaks are in the picture.
 3. **A little frightening:** dark, steep, jagged rock, one dominant peak shaped like a fang, and a band of
    dark clouds around it. Not too frightening: the snow caps are bright in the sun, the sky above the
    meadow stays friendly, and there are no monsters, lightning or skulls.

@@ -462,3 +462,83 @@ func test_stable_sign_is_old_and_rusty() -> void:
 	between(float(mat.get_shader_parameter("amount")), 0.2, 0.7, "a little rust, not completely rusted")
 	ok(sign_node.position.z > MeadowWorld.STABLE.z + MeadowWorld.STABLE_SIZE.z * 0.5, "the sign hangs at the front above the door")
 	ok(text.depth > 0.1, "the letters are thick like wrought iron")
+
+
+# ---------------------------------------------------------------- mountains
+
+func test_mountains_stand_far_behind_the_village() -> void:
+	_build(1)
+	ok(world.mountains != null and world.mountains.mesh_instance != null, "the meadow has mountains")
+	var fang := MeadowMountains.peak_position(0)
+	var church := MeadowWorld.CHURCH
+	var to_church := Vector2(church.x, church.z).normalized()
+	var to_fang := Vector2(fang.x, fang.z).normalized()
+	ok(to_church.dot(to_fang) > 0.75, "the highest peak stands in the direction of the church")
+	ok(_flat_dist(fang, Vector3.ZERO) > _flat_dist(church, Vector3.ZERO) * 10.0, "far behind the village")
+	ok(MeadowMountains.INNER > 550.0, "the mountains start beyond the terrain of the meadow")
+	# Nothing of the mountains stands on the meadow, in the village or behind the menu camera.
+	var wrong := 0
+	for p: Vector3 in [Vector3.ZERO, church, MeadowWorld.STABLE, Vector3(0, 0, 400), Vector3(0, 0, 3000), Vector3(300, 0, 2500)]:
+		if MeadowMountains.height_at(p.x, p.z) > 0.0:
+			wrong += 1
+	eq(wrong, 0, "no mountain on the meadow, in the village or behind the camera")
+	# The menu camera looks from +Z towards -Z: the peaks must lie ahead of it.
+	var ahead := 0
+	for i in MeadowMountains.PEAKS.size():
+		if MeadowMountains.peak_position(i).z < 0.0:
+			ahead += 1
+	ok(ahead >= 5, "most peaks lie ahead of the menu camera")
+
+
+func test_mountains_are_very_large() -> void:
+	var fang := MeadowMountains.peak_position(0)
+	eq(MeadowMountains.highest(), fang.y, "the first peak (the fang) is the highest")
+	between(fang.y, 1400.0, 2400.0, "the highest peak rises well over a kilometer")
+	ok(fang.y > 40.0 * MeadowWorld.ROOF_Y, "it dwarfs the stable and the church")
+	# Seen from the meadow it stands high in the sky.
+	var elevation := rad_to_deg(atan2(fang.y, _flat_dist(fang, Vector3.ZERO)))
+	between(elevation, 20.0, 40.0, "the peak stands high above the horizon (degrees)")
+	var high := 0
+	for i in MeadowMountains.PEAKS.size():
+		if MeadowMountains.peak_position(i).y > 800.0:
+			high += 1
+	eq(high, MeadowMountains.PEAKS.size(), "every peak is a high mountain")
+	# The fang is clearly the dominant, sharpest peak.
+	var second := 0.0
+	for i in range(1, MeadowMountains.PEAKS.size()):
+		second = maxf(second, MeadowMountains.peak_position(i).y)
+	ok(fang.y > second * 1.1, "the fang clearly towers over the other peaks")
+	var beside := MeadowMountains.direction(MeadowMountains.CENTRE + float(MeadowMountains.PEAKS[0][0]) + 0.12) * float(MeadowMountains.PEAKS[0][1])
+	ok(MeadowMountains.height_at(beside.x, beside.z) < fang.y * 0.72, "the fang is steep")
+
+
+func test_mountains_have_snow_caps_and_stay_in_view() -> void:
+	_build(1)
+	var line := MeadowMountains.snow_line()
+	var capped := 0
+	for i in MeadowMountains.PEAKS.size():
+		if MeadowMountains.peak_position(i).y > line:
+			capped += 1
+	ok(capped >= 6, "almost every peak reaches above the snow line")
+	ok(line > 500.0, "the lower slopes are bare rock and forest, not snow")
+	var mat := world.mountains.mesh_instance.mesh.surface_get_material(0) as ShaderMaterial
+	ok(mat != null and mat.shader.resource_path.ends_with("mountain.gdshader"), "the mountains use the mountain shader")
+	near(float(mat.get_shader_parameter("snow_line")), line, 0.01, "the shader knows the snow line")
+	eq(world.mountains.mesh_instance.cast_shadow, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "the mountains cast no shadow on the meadow")
+	# Every point of the mesh has a valid height and lies inside the range of the menu camera.
+	var verts: PackedVector3Array = world.mountains.mesh_instance.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var bad := 0
+	var top := 0.0
+	for v in verts:
+		if not is_finite(v.y) or v.y < 0.0 or v.length() > 5800.0:
+			bad += 1
+		top = maxf(top, v.y)
+	eq(bad, 0, "all points are valid and closer than the camera's far limit")
+	ok(top > MeadowMountains.highest() * 0.9, "the mesh reaches (almost) the full height of the fang")
+	# A little frightening: dark clouds gather around the highest peak.
+	var band := world.mountains.clouds
+	ok(band != null and band.get_child_count() == 1, "a band of clouds surrounds the highest peak")
+	near(_flat_dist(band.position, MeadowMountains.peak_position(0)), 0.0, 1.0, "the clouds circle the fang")
+	var before := band.rotation.y
+	world.mountains._process(1.0)
+	ok(band.rotation.y != before, "the clouds drift slowly")

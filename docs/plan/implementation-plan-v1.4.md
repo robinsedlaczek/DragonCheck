@@ -8,7 +8,7 @@ Legend: ⬜ open · 🔄 in progress · ✅ done · ⚠️ done with limitations
 
 | No. | Requirement | Status | Notes |
 |-----|-------------|--------|-------|
-| 1 | Snow-capped mountains behind the village (A-40 to A-43) | ⬜ | |
+| 1 | Snow-capped mountains behind the village (A-40 to A-43) | ✅ | eight peaks in an arc of 250°, the fang 2260 m high at 3.3 km; three tests; screenshots checked |
 | 2 | Dragon poses "cheering" and "crestfallen", crown and garland (V-04, V-05, V-07) | ⬜ | |
 | 3 | Ceremony scene: platform, podium, fireworks, camera (V-03, V-06) | ⬜ | |
 | 4 | Race flow: cross-fade, ceremony, result, skipping (V-01, V-02, V-08, V-09) | ⬜ | |
@@ -67,3 +67,4 @@ Legend: ⬜ open · 🔄 in progress · ✅ done · ⚠️ done with limitations
 | Date | Change |
 |-------|----------|
 | 2026-12-01 | Plan created |
+| 2026-12-01 | Mountains built. Deviation: farther away and higher than first planned (3.3 km, 2260 m) so that whole peaks fit into the menu picture; the menu camera is tilted up by 9.5° |
