@@ -285,6 +285,7 @@ func _process(delta: float) -> void:
 				else:
 					_big("LOS!", 1.2, Color(0.4, 1.0, 0.4))
 					Sfx.play("go")
+					Music.play(ChipSongs.for_track(def.id), 0.3)
 					state = State.RACING
 					for r in racers:
 						r.active = true
@@ -420,6 +421,7 @@ func jump_to_ceremony(winner_index: int) -> void:
 func _begin_ceremony() -> void:
 	state = State.CEREMONY
 	Sfx.stop_wind()
+	Music.play(ChipSongs.VICTORY, 0.6)
 	Game.cross_fade(1.1)
 	var first := winner()
 	var second: Racer = null
@@ -464,6 +466,8 @@ func _show_results() -> void:
 	state = State.RESULTS
 	if ceremony != null:
 		ceremony.show_wide()
+	else:
+		Music.play(ChipSongs.VICTORY, 0.6)
 	Sfx.stop_wind()
 	var panel := Overlay.new("Training beendet" if Game.mode == Game.Mode.TRAINING else "Ergebnis")
 	panel.add_line("%s  ·  %s" % [def.display_name, Game.DIFFICULTY_NAMES[Game.difficulty]], 26, UiKit.CYAN, true)

@@ -21,6 +21,7 @@ boot_splash/bg_color=Color(0.05, 0.06, 0.1, 1)
 Save="*res://scripts/core/save.gd"
 Players="*res://scripts/core/players.gd"
 Sfx="*res://scripts/core/sfx.gd"
+Music="*res://scripts/core/music.gd"
 Game="*res://scripts/core/game.gd"
 
 [display]

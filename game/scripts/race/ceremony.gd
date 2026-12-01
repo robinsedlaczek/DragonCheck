@@ -71,7 +71,8 @@ func setup(winner_def: DragonDefinition, loser_def: DragonDefinition) -> void:
 	camera.cull_mask = 0xFFFFF & ~(1 << 1) & ~(1 << 2)
 	add_child(camera)
 	_move_camera()
-	if sound:
+	if sound and not Music.audible():
+		# Without music a fanfare opens the ceremony; otherwise the victory tune does.
 		Sfx.play("fanfare")
 
 

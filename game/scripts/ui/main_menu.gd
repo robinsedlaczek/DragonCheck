@@ -146,6 +146,7 @@ func _show_page(page: String) -> void:
 			menu.add_item("difficulty", "Schwierigkeit", true)
 			menu.add_item("inv1", "Spieler 1 · Stick nach oben", true)
 			menu.add_item("inv2", "Spieler 2 · Stick nach oben", true)
+			menu.add_item("music", "Musik", true)
 			menu.add_item("back", "Zurück")
 		_:
 			_page = "home"
@@ -190,6 +191,8 @@ func _on_changed(id: String, direction: int) -> void:
 			Players.set_invert(0, not Players.invert[0])
 		"inv2":
 			Players.set_invert(1, not Players.invert[1])
+		"music":
+			Music.set_enabled(not Music.enabled)
 	_refresh()
 
 
@@ -220,6 +223,7 @@ func _refresh() -> void:
 	menu.set_value("difficulty", Game.DIFFICULTY_NAMES[Game.difficulty])
 	menu.set_value("inv1", "sinken" if Players.invert[0] else "steigen")
 	menu.set_value("inv2", "sinken" if Players.invert[1] else "steigen")
+	menu.set_value("music", "an" if Music.enabled else "aus")
 
 	var focus := -1
 	match menu.current_id():
@@ -230,7 +234,7 @@ func _refresh() -> void:
 		"training":
 			_info.text = "Allein üben: Du wählst Strecke und Drachen selbst und fliegst ohne Gegner."
 		"settings":
-			_info.text = "Schwierigkeit und Steuerung für Spieler 1 und Spieler 2."
+			_info.text = "Schwierigkeit, Steuerung für Spieler 1 und Spieler 2 und Musik."
 		"quit":
 			_info.text = "Bis bald auf der Drachenwiese!"
 		"p1":
@@ -255,6 +259,8 @@ func _refresh() -> void:
 				_info.text = "Einfach: Die Ringe zeigen nur den Weg. Wer daneben fliegt, wird nicht bestraft."
 		"inv1", "inv2":
 			_info.text = "Legt fest, ob der Drache steigt oder sinkt, wenn dieser Spieler den Stick nach oben drückt."
+		"music":
+			_info.text = "8-Bit-Musik auf der Drachenwiese und im Rennen an- oder ausschalten."
 		"back":
 			_info.text = "Zurück zum Hauptmenü."
 		_:

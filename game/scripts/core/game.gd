@@ -131,6 +131,7 @@ func show_meadow() -> void:
 	get_tree().paused = false
 	Players.assign(1)
 	_swap(MeadowScene.new())
+	Music.play(ChipSongs.TITLE)
 
 
 func start_race() -> void:
@@ -138,6 +139,9 @@ func start_race() -> void:
 	Players.assign(player_count())
 	if vr_active:
 		Players.use_xr(0)
+	# Quiet during the countdown; the piece of the track starts with the start signal.
+	Music.stop(0.8)
+	Music.prepare(ChipSongs.for_track(track_id))
 	_swap(RaceScene.new())
 
 
