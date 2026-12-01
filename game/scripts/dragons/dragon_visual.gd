@@ -73,6 +73,14 @@ var walk := 0.0
 var walk_phase := 0.0
 ## Head follows the steering (x: left/right, y: up/down), -1..1.
 var look := Vector2.ZERO
+## 0 = calm, 1 = cheering on the ground: wings thrown up and fluttering, head high, mouth open.
+var cheer := 0.0
+## 0 = feet on the ground, 1 = in the air during a hop (legs tucked, wings pulled down).
+var jump := 0.0
+## 0 = normal, 1 = crestfallen: neck and head hang, the tail is still.
+var sad := 0.0
+## Turns the hanging head sideways (-1..1, positive = to the dragon's left).
+var glance := 0.0
 
 var _phase := 0.0
 var _t := 0.0
@@ -81,6 +89,10 @@ var _eat := 0.0
 var _sleep := 0.0
 var _walk := 0.0
 var _bite := 0.0
+var _cheer := 0.0
+var _sad := 0.0
+var _jump := 0.0
+var _glance := 0.0
 var _sway := -1.0
 var _stand_pitch := deg_to_rad(14.0)
 var _stand_height := 1.7
@@ -118,6 +130,10 @@ func _animate(delta: float) -> void:
 	_sleep = move_toward(_sleep, sleep, delta * 0.55)
 	_walk = move_toward(_walk, walk, delta * 3.0)
 	_bite = lerpf(_bite, bite, clampf(delta * 9.0, 0.0, 1.0))
+	_cheer = move_toward(_cheer, cheer, delta * 2.5)
+	_sad = move_toward(_sad, sad, delta * 1.2)
+	_jump = lerpf(_jump, jump, clampf(delta * 14.0, 0.0, 1.0))
+	_glance = lerpf(_glance, glance, clampf(delta * 2.0, 0.0, 1.0))
 
 	var a := smoothstep(0.0, 1.0, _air)
 	var f: Frame
@@ -139,6 +155,7 @@ func _animate(delta: float) -> void:
 
 	# Tail movement: lively in flight, calm on the ground, almost still when asleep.
 	var sway := lerpf(lerpf(0.12, 0.02, _sleep), 0.22, a)
+	sway = lerpf(lerpf(sway, 0.03, _sad * (1.0 - a)), 0.3, _cheer * (1.0 - a))
 	if absf(sway - _sway) > 0.005:
 		_sway = sway
 		for m in skin_materials:
@@ -205,7 +222,44 @@ func _frame_stand() -> Frame:
 		f.neck2 = f.neck2.slerp(_q(Vector3.RIGHT, deg_to_rad(-8.0)), _bite)
 		f.head = f.head.slerp(_q(Vector3.RIGHT, deg_to_rad(2.0)), _bite)
 		f.jaw = lerpf(f.jaw, 0.75, _bite)
+	if _cheer > 0.001:
+		_apply_cheer(f)
+	if _sad > 0.001:
+		_apply_sad(f)
 	return f
+
+
+## Cheering: wings thrown up and fluttering, body reared up a little, head high and swaying,
+## mouth open. During a hop the wings beat down and the legs are tucked.
+func _apply_cheer(f: Frame) -> void:
+	var c := _cheer
+	var beat := sin(_t * 11.0)
+	for i in 2:
+		var s := 1.0 if i == 0 else -1.0
+		var up := deg_to_rad(40.0) + beat * deg_to_rad(15.0) - _jump * deg_to_rad(30.0)
+		var hand := deg_to_rad(10.0) + sin(_t * 11.0 - 1.0) * deg_to_rad(14.0)
+		f.shoulder[i] = f.shoulder[i].slerp(_q(Vector3.BACK, up * s), c)
+		f.wrist[i] = f.wrist[i].slerp(_q(Vector3.BACK, hand * s), c)
+		f.hip[i] = f.hip[i].slerp(_q(Vector3.RIGHT, -_stand_pitch - deg_to_rad(12.0) + _jump * deg_to_rad(38.0)), c)
+	var wag := sin(_t * 2.7)
+	f.body = f.body.slerp(_q(Vector3.BACK, sin(_t * 5.5) * 0.05) * _q(Vector3.RIGHT, _stand_pitch + deg_to_rad(12.0)), c)
+	f.neck1 = f.neck1.slerp(_q(Vector3.UP, wag * 0.2) * _q(Vector3.RIGHT, deg_to_rad(24.0)), c)
+	f.neck2 = f.neck2.slerp(_q(Vector3.UP, wag * 0.2) * _q(Vector3.RIGHT, deg_to_rad(10.0)), c)
+	# The head stays roughly level (so the crown is in view) and nods along.
+	f.head = f.head.slerp(_q(Vector3.UP, sin(_t * 2.7 + 0.8) * 0.18) * _q(Vector3.RIGHT, deg_to_rad(-58.0) + sin(_t * 5.0) * 0.09), c)
+	f.jaw = lerpf(f.jaw, 0.34 + 0.2 * sin(_t * 7.0), c)
+
+
+## Crestfallen: neck and head hang, the head turns slowly, an occasional sigh.
+func _apply_sad(f: Frame) -> void:
+	var d := _sad
+	var sigh := sin(_t * 0.9)
+	var turn := _glance * 0.3 + sin(_t * 0.31) * 0.06
+	f.neck1 = f.neck1.slerp(_q(Vector3.UP, turn) * _q(Vector3.RIGHT, deg_to_rad(-40.0) + sigh * 0.035), d)
+	f.neck2 = f.neck2.slerp(_q(Vector3.UP, turn) * _q(Vector3.RIGHT, deg_to_rad(-30.0)), d)
+	f.head = f.head.slerp(_q(Vector3.UP, turn * 0.6) * _q(Vector3.RIGHT, deg_to_rad(4.0) + sigh * 0.02), d)
+	f.jaw = lerpf(f.jaw, 0.02, d)
+	f.body = f.body.slerp(_q(Vector3.RIGHT, _stand_pitch - deg_to_rad(6.0)), d)
 
 
 ## Lying down: belly on the ground, legs and wings tucked in, head resting to the side.

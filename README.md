@@ -16,6 +16,7 @@ computer, with two players in split screen, or in training. The game is played w
 | 1.1 EXE, A button, lively meadow | [requirements-v1.1.md](docs/requirements/requirements-v1.1.md) | [implementation-plan-v1.1.md](docs/plan/implementation-plan-v1.1.md) |
 | 1.2 Tracks, training, settings, new user interface | [requirements-v1.2.md](docs/requirements/requirements-v1.2.md) | [implementation-plan-v1.2.md](docs/plan/implementation-plan-v1.2.md) |
 | 1.3 Village, lake monster, saddles, "Schwer", Todesstern, Taubenstadt, tests | [requirements-v1.3.md](docs/requirements/requirements-v1.3.md) | [implementation-plan-v1.3.md](docs/plan/implementation-plan-v1.3.md) |
+| 1.4 Snow-capped mountains, victory ceremony | [requirements-v1.4.md](docs/requirements/requirements-v1.4.md) | [implementation-plan-v1.4.md](docs/plan/implementation-plan-v1.4.md) |
 
 Tests: [Test coverage](docs/tests/test-coverage.md) · Draft: [Performance testing concept](docs/tests/performance-concept.md)
 
@@ -64,6 +65,10 @@ cards and stops on one of them.
 - Anyone who strays too far from the track is reset after 4 seconds.
 - Each player sees a **track map** at the bottom right with both dragons.
 - Best times are saved per track.
+- After a race there is a **victory ceremony**: the picture fades over to a festive platform above the
+  start ring. The winner stands on the podium with a crown and a garland of flowers, hops and cheers,
+  fireworks go off – and the loser stands next to it, crestfallen. After about 7 seconds (or with A)
+  the result appears.
 
 | Difficulty level | Rules |
 |---------------|--------|
@@ -96,7 +101,8 @@ a wide trail saddle with a blanket roll.
 ## Dragon meadow
 
 The start screen is the dragon meadow (Drachenwiese) with stable, feeding trough, lake and hay nest under
-the tree. It lies in the middle of a village with half-timbered houses and a church. A lake monster lives
+the tree. It lies in the middle of a village with half-timbered houses and a church. Far behind the
+village huge snow-capped mountains rise up, with dark clouds around the highest peak. A lake monster lives
 in the lake: it surfaces and dives, sometimes snaps at a dragon that is drinking or swimming – always
 missing – and sometimes the dragon fights back.
 The dragons keep themselves busy there, in a different, random order on every visit:
@@ -159,7 +165,7 @@ The project is prepared (the mobile renderer and OpenXR are enabled for Android,
 ## Automated tests
 
 ```sh
-tools/run-tests.sh           # all 140 tests, about 40 seconds
+tools/run-tests.sh           # all 158 tests, about 50 seconds
 tools/run-tests.sh meadow    # only test files whose name contains "meadow"
 ```
 
@@ -196,6 +202,8 @@ tools/godot.sh -- --race=deathstar --autopilot --difficulty=2
 tools/godot.sh -- --page=race1 --menu=2 --press-a=2 --roulette-track=pigeons
 # Dragon meadow without menu; the lake monster attacks as soon as the first dragon drinks (snap = snap only)
 tools/godot.sh -- --no-menu --meadow-plan=drink --monster=fight --meadow-log
+# Jump straight to the victory ceremony (--ceremony=2: the second dragon wins); --no-ceremony switches it off
+tools/godot.sh -- --race=clouds --autopilot --ceremony=2
 # Screenshots (land in game/_shots/); --cam=x,y,z,targetx,targety,targetz sets a fixed camera
 tools/godot.sh -- --race=pigeons --autopilot --cam=60,34,90,0,14,0 --shot=_shots/markt.png
 # Both AI pilots in split screen; render the 3D image at half size

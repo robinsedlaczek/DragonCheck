@@ -219,7 +219,9 @@ func test_full_race_and_results() -> void:
 	var second := scene.racers[1] if scene.racers[0].place == 1 else scene.racers[0]
 	ok(first.finish_time <= second.finish_time, "the winner has the shorter time")
 	_run_seconds(4.0)
-	eq(scene.state, RaceScene.State.RESULTS, "after the finish the results appear")
+	eq(scene.state, RaceScene.State.CEREMONY, "after the finish the victory ceremony begins")
+	_run_seconds(Ceremony.INTRO + 0.5)
+	eq(scene.state, RaceScene.State.RESULTS, "after the ceremony the results appear")
 	eq(Game.last_results.size(), 2, "results for both dragons")
 	eq(Game.last_results[0]["place"], 1, "results list starts with the winner")
 	near(Save.best_time(&"medieval"), 0.0, 0.0001, "AI times do not count as best time")

@@ -1,6 +1,6 @@
 # DragonCheck – Test coverage
 
-As of: 2026-11-29 · 140 tests in 16 files, about 2600 individual checks, run time roughly 40 seconds.
+As of: 2026-12-01 · 158 tests in 17 files, about 2750 individual checks, run time roughly 50 seconds.
 
 ## Running
 
@@ -42,14 +42,34 @@ Script errors in the output also count as a failure.
 | `test_ai` | 2 | AI opponent behaves the same at 20 to 144 fps and never gets stuck in the headwind |
 | `test_worlds` | 2 | **every** track: build the world, course clear of ground and obstacles, complete race in "Einfach", "Normal" and "Schwer" |
 | `test_new_tracks` | 9 | Todesstern (trenches, exhaust port, dish, gloomy) and Taubenstadt (pigeons, market, fountain) |
-| `test_meadow` | 17 | layout, pathfinding, 15 to 60 game minutes of meadow life, ball, fish, birds, lake monster, village, lake, stable sign |
+| `test_meadow` | 20 | layout, pathfinding, 15 to 60 game minutes of meadow life, ball, fish, birds, lake monster, village, lake, stable sign |
 | `test_ui` | 13 | menu list, all menu pages, wheel of fortune, overlays, track map, design |
 | `test_game` | 4 | game modes, scene change meadow ↔ race, menu starts race and training |
+| `test_ceremony` | 15 | victory ceremony: race flow with cross-fade and result panel, skipping, podium, hopping and cheering winner with crown and garland, crestfallen loser, fireworks, split screen taken down, platform free of obstacles on every track, cases without a ceremony (training, VR) |
 | `test_benchmark` | 18 | benchmark run for the frame rate: metrics from frame times, traffic-light rating, detecting a cap, scene list, report, split screen with AI pilots, reduced 3D image, headless mini benchmark run |
 
 `test_tracks` and `test_worlds` automatically apply to every track that is added in `tracks.gd`.
 
 ## Requirements and tests
+
+### Version 1.4
+
+| Requirement | Tests |
+|-------------|-------|
+| A-40 mountains far behind the village | `test_meadow.test_mountains_stand_far_behind_the_village` |
+| A-41 very large | `test_meadow.test_mountains_are_very_large` |
+| A-42 snow caps | `test_meadow.test_mountains_have_snow_caps_and_stay_in_view` |
+| A-43 a little frightening | `test_meadow.test_mountains_are_very_large` (steep fang), `test_mountains_have_snow_caps_and_stay_in_view` (cloud band); the look itself: screenshots |
+| V-01 ceremony after a won race | `test_ceremony.test_ceremony_follows_a_won_race`, `test_ceremony_after_a_real_finish`, `test_the_winner_is_whoever_finished_first` |
+| V-02 cross-fade | `test_ceremony.test_cross_fade_without_a_picture` (only the case without a picture); otherwise screenshot |
+| V-03 winner on the podium | `test_ceremony.test_winner_stands_on_the_podium_and_hops` |
+| V-04 winner hops and cheers | `test_ceremony.test_winner_stands_on_the_podium_and_hops`, `test_winner_cheers_and_loser_is_crestfallen`, `test_dragon_poses` |
+| V-05 crown and decoration | `test_ceremony.test_winner_is_decorated` |
+| V-06 fireworks | `test_ceremony.test_fireworks_and_festive_set` |
+| V-07 loser stands next to it, crestfallen | `test_ceremony.test_winner_cheers_and_loser_is_crestfallen`, `test_dragon_poses` |
+| V-08 result afterwards | `test_ceremony.test_result_panel_appears_after_the_ceremony`, `test_race.test_full_race_and_results` |
+| V-09 skipping with A | `test_ceremony.test_ceremony_can_be_skipped` |
+| Assumptions: no ceremony in training and VR; split screen; free spot | `test_ceremony.test_no_ceremony_in_training`, `test_no_ceremony_in_vr_or_when_switched_off`, `test_split_screen_is_taken_down_for_the_ceremony`, `test_platform_is_free_on_every_track` |
 
 ### Version 1.3
 
@@ -125,6 +145,8 @@ Script errors in the output also count as a failure.
 | Frame rate (N-01, N-02) | Without rendering, no frame rate can be measured. The tests only check the evaluation of the benchmark run. | Benchmark run with rendering: `run-benchmark.bat`, reports in [benchmarks/](benchmarks/); see [Concept for performance tests](performance-concept.md) |
 | Real controllers | There is no device in the test run; menu inputs are fed in as actions. | Playtest; `--press-a` simulates the A button in the real game |
 | VR / Quest 3 (P-02, M-04) | No device, no Android build | open |
+| Look of the mountains and the ceremony (A-43, V-04 to V-07) | Whether the mountains look "a little frightening" and the dragons happy or crestfallen can only be judged by a human; the tests check positions, poses and parts. | Screenshots via `--shot`, `--ceremony`, playtest |
+| Cross-fade (V-02) | The test run has no picture to fade. | Screenshot shortly after the start of the ceremony |
 | EXE (B-01, B-02) | The tests run from the source code. | Quick test of the EXE with `--press-a` after every build |
 
 ## Bugs the tests have already found

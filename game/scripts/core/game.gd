@@ -23,6 +23,7 @@ var current: Node
 var last_results: Array = []
 
 var _host: Node
+var _fade: CanvasLayer
 
 
 func _ready() -> void:
@@ -153,6 +154,38 @@ func ui_layer(owner_node: Node, layer: int = 1) -> Node:
 func quit() -> void:
 	Save.flush()
 	get_tree().quit()
+
+
+## Soft cross-fade: the picture shown right now stays on top of whatever comes next and fades out.
+## Returns false if there is no picture to fade (headless, VR).
+func cross_fade(seconds: float = 1.0) -> bool:
+	if DisplayServer.get_name() == "headless" or vr_active:
+		return false
+	var img := get_viewport().get_texture().get_image()
+	if img == null or img.is_empty():
+		return false
+	if _fade != null:
+		_fade.queue_free()
+	_fade = CanvasLayer.new()
+	_fade.layer = 90
+	add_child(_fade)
+	var rect := TextureRect.new()
+	rect.texture = ImageTexture.create_from_image(img)
+	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	rect.stretch_mode = TextureRect.STRETCH_SCALE
+	rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_fade.add_child(rect)
+	var layer := _fade
+	var tween := create_tween()
+	tween.set_ignore_time_scale(true)
+	tween.tween_property(rect, "modulate:a", 0.0, seconds).set_trans(Tween.TRANS_SINE)
+	tween.tween_callback(func() -> void:
+		if is_instance_valid(layer):
+			layer.queue_free()
+		if _fade == layer:
+			_fade = null)
+	return true
 
 
 ## Removes the running scene (for tests).

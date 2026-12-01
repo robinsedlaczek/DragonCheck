@@ -68,6 +68,11 @@ func step_race(scene: RaceScene, dt: float = STEP) -> void:
 		r._process(dt)
 	for t in scene.treats:
 		t._process(dt)
+	if scene.ceremony != null:
+		scene.ceremony._process(dt)
+		scene.ceremony.winner._process(dt)
+		if scene.ceremony.loser != null:
+			scene.ceremony.loser._process(dt)
 
 
 ## Advances until the race is running (countdown over).
@@ -98,6 +103,7 @@ func free_scene(scene: Node) -> void:
 	remove_child(scene)
 	scene.free()
 	Game.opts.erase("autopilot")
+	Game.opts.erase("no-ceremony")
 	Engine.time_scale = 1.0
 	get_tree().root.disable_3d = false
 

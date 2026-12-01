@@ -3,7 +3,7 @@ extends Node3D
 ## A complete race: builds world and track, starts the dragons, counts laps,
 ## determines the ranking and shows the result.
 
-enum State { COUNTDOWN, RACING, FINISHED, RESULTS }
+enum State { COUNTDOWN, RACING, FINISHED, CEREMONY, RESULTS }
 
 var def: TrackDefinition
 var path: TrackPath
@@ -21,6 +21,8 @@ var highlights: Array[Node3D] = []
 var highlight_gate: Array[int] = []
 var watched: Array[Racer] = []
 var state: State = State.COUNTDOWN
+## The victory ceremony, once the race is over (null in training and before the finish).
+var ceremony: Ceremony
 
 var _countdown := 4.3
 var _last_tick := 5
@@ -30,6 +32,7 @@ var _ui: Node
 var _pause: Overlay
 var _views: Array[SubViewport] = []
 var _autopilot := false
+var _split_layer: CanvasLayer
 
 
 func _ready() -> void:
@@ -50,6 +53,9 @@ func _ready() -> void:
 	if Game.opts.has("timescale"):
 		Engine.time_scale = float(Game.opts["timescale"])
 	print("Track '%s': %d m per lap, %d laps" % [def.display_name, int(path.length), def.laps])
+	if Game.opts.has("ceremony"):
+		# Test helper: --ceremony (first dragon wins) or --ceremony=2 (second dragon wins)
+		jump_to_ceremony.call_deferred(clampi(int(Game.opts["ceremony"]) - 1, 0, racers.size() - 1))
 
 
 func _exit_tree() -> void:
@@ -182,6 +188,7 @@ func _setup_views() -> void:
 	var back := CanvasLayer.new()
 	back.layer = -1
 	add_child(back)
+	_split_layer = back
 	for i in watched.size():
 		var svp := SubViewport.new()
 		svp.world_3d = get_viewport().find_world_3d()
@@ -292,9 +299,17 @@ func _process(delta: float) -> void:
 			_update_race()
 			_finish_wait -= delta
 			if _finish_wait <= 0.0:
+				if wants_ceremony():
+					_begin_ceremony()
+				else:
+					_show_results()
+		State.CEREMONY:
+			if ceremony.time >= Ceremony.INTRO:
 				_show_results()
 		State.RESULTS:
-			_update_race()
+			# During the ceremony the race itself stands still.
+			if ceremony == null:
+				_update_race()
 
 
 func _update_race() -> void:
@@ -360,8 +375,95 @@ func _end_race() -> void:
 		_finish_wait = 3.0
 
 
+## A ceremony follows every race with two dragons that somebody has finished. Not in VR and not
+## with the test option --no-ceremony.
+func wants_ceremony() -> bool:
+	if racers.size() < 2 or Game.vr_active or Game.opts.has("no-ceremony"):
+		return false
+	return winner() != null and winner().is_finished()
+
+
+## The dragon in first place.
+func winner() -> Racer:
+	for r in racers:
+		if r.place == 1:
+			return r
+	return null
+
+
+## Free spot for the ceremony platform: above the start ring, raised until neither the ground
+## nor an obstacle of the world is in the way.
+func ceremony_spot() -> Vector3:
+	var p := path.pos_at(0.0) + Vector3.UP * (def.gate_radius + 40.0)
+	for i in 14:
+		var free := world.push_out(p, 20.0).distance_to(p) < 0.05 and p.y - 12.0 > world.height_at(p.x, p.z) + 6.0
+		if free:
+			break
+		p.y += 30.0
+	return p
+
+
+## Test helper: ends the race at once with the given dragon as the winner and starts the ceremony.
+func jump_to_ceremony(winner_index: int) -> void:
+	for i in racers.size():
+		var r := racers[i]
+		r.place = 1 if i == winner_index else 2
+		r.lap = r.laps
+		r.finish_time = 80.0 if i == winner_index else 86.5
+	if wants_ceremony():
+		_begin_ceremony()
+	else:
+		_show_results()
+
+
+## Cross-fade from the race to the victory ceremony.
+func _begin_ceremony() -> void:
+	state = State.CEREMONY
+	Sfx.stop_wind()
+	Game.cross_fade(1.1)
+	var first := winner()
+	var second: Racer = null
+	for r in racers:
+		if r != first:
+			second = r
+	# The race stands still and disappears from the picture.
+	for r in racers:
+		r.active = false
+		r.visible = false
+	for h in huds:
+		h.visible = false
+	for h in highlights:
+		h.visible = false
+	_leave_split_screen()
+	ceremony = Ceremony.new()
+	ceremony.sound = Sfx.enabled
+	add_child(ceremony)
+	# The camera looks along the track, so the scenery is the backdrop.
+	var forward := -path.frame_at(0.0).z
+	forward.y = 0.0
+	if forward.length() < 0.1:
+		forward = Vector3.FORWARD
+	ceremony.transform = Transform3D(Basis.looking_at(forward.normalized(), Vector3.UP), ceremony_spot())
+	ceremony.setup(first.def, second.def)
+	ceremony.camera.make_current()
+	print("Ceremony: %s wins, %s looks on" % [first.display_name(), second.display_name()])
+
+
+## The ceremony uses the whole screen: take down the two half pictures.
+func _leave_split_screen() -> void:
+	if _views.is_empty():
+		return
+	get_tree().root.disable_3d = false
+	for svp in _views:
+		svp.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	if _split_layer != null:
+		_split_layer.visible = false
+
+
 func _show_results() -> void:
 	state = State.RESULTS
+	if ceremony != null:
+		ceremony.show_wide()
 	Sfx.stop_wind()
 	var panel := Overlay.new("Training beendet" if Game.mode == Game.Mode.TRAINING else "Ergebnis")
 	panel.add_line("%s  ·  %s" % [def.display_name, Game.DIFFICULTY_NAMES[Game.difficulty]], 26, UiKit.CYAN, true)
@@ -403,6 +505,12 @@ func _show_results() -> void:
 # ---------------------------------------------------------------- Pause
 
 func _unhandled_input(event: InputEvent) -> void:
+	if state == State.CEREMONY:
+		# A (or Enter) skips the rest of the ceremony intro.
+		if ceremony.time > 1.0 and event.is_action_pressed("ui_accept"):
+			_show_results()
+			get_viewport().set_input_as_handled()
+		return
 	if state == State.RESULTS or _autopilot:
 		return
 	var start: bool = event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_START

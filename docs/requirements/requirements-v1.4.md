@@ -1,6 +1,6 @@
 # DragonCheck – Requirements Version 1.4
 
-As of: 2026-12-01 · Status: in progress
+As of: 2026-12-01 · Status: implemented, not yet playtested by people
 
 Basis: [Version 1](requirements.md), [Version 1.1](requirements-v1.1.md), [Version 1.2](requirements-v1.2.md)
 and [Version 1.3](requirements-v1.3.md).
@@ -50,6 +50,6 @@ These points were open and are settled as follows:
    track that was just flown, so the scenery of the track is the backdrop.
 7. **Decoration:** a golden crown with gems on the head and a garland of flowers around the neck.
 8. **Sequence:** cross-fade (about 1 second), then about 7 seconds of ceremony, then the result panel
-   appears in front of the ceremony, which keeps running behind it. In split-screen mode the ceremony
-   uses the whole screen.
+   appears in front of the ceremony, which keeps running behind it; the camera pulls back so that the
+   dragons stay visible around the panel. In split-screen mode the ceremony uses the whole screen.
 9. **VR:** no ceremony in VR mode for now; the result appears as before.

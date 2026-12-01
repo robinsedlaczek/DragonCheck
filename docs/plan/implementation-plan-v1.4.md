@@ -9,10 +9,10 @@ Legend: ⬜ open · 🔄 in progress · ✅ done · ⚠️ done with limitations
 | No. | Requirement | Status | Notes |
 |-----|-------------|--------|-------|
 | 1 | Snow-capped mountains behind the village (A-40 to A-43) | ✅ | eight peaks in an arc of 250°, the fang 2260 m high at 3.3 km; three tests; screenshots checked |
-| 2 | Dragon poses "cheering" and "crestfallen", crown and garland (V-04, V-05, V-07) | ⬜ | |
-| 3 | Ceremony scene: platform, podium, fireworks, camera (V-03, V-06) | ⬜ | |
-| 4 | Race flow: cross-fade, ceremony, result, skipping (V-01, V-02, V-08, V-09) | ⬜ | |
-| 5 | Tests, documentation | ⬜ | |
+| 2 | Dragon poses "cheering" and "crestfallen", crown and garland (V-04, V-05, V-07) | ✅ | checked in screenshots with both dragons as winner |
+| 3 | Ceremony scene: platform, podium, fireworks, camera (V-03, V-06) | ✅ | screenshots in bright and dark worlds (Burg Drachenfels, Wolkenreich, Todesstern, Silvesternacht, Taubenstadt) |
+| 4 | Race flow: cross-fade, ceremony, result, skipping (V-01, V-02, V-08, V-09) | ⚠️ | works after AI races and with the test option; not yet played through by people with controllers; no ceremony in VR |
+| 5 | Tests, documentation | ✅ | 18 new tests (158 in total); README and test coverage updated |
 
 ## 1. Snow-capped mountains
 
@@ -62,9 +62,22 @@ Legend: ⬜ open · 🔄 in progress · ✅ done · ⚠️ done with limitations
 - New test file `test_ceremony.gd`; mountains are tested in `test_meadow.gd`.
 - README, test coverage and this plan are kept up to date.
 
+## Open items
+
+- **Playtest:** the ceremony has only been seen in screenshots and after AI races, not after a race flown
+  by people. Whether 7 seconds feel right and whether the hopping looks happy enough is a matter of taste.
+- **Result panel:** it covers the middle of the picture, and with it part of the podium (less so on a
+  wide screen).
+- **Sound:** the fanfare and the firework bangs are new and have not been listened to.
+- **Daylight:** in bright worlds the fireworks are paler than in night worlds.
+- **VR:** no ceremony.
+- **EXE:** not rebuilt yet.
+
 ## Change log
 
 | Date | Change |
 |-------|----------|
 | 2026-12-01 | Plan created |
+| 2026-12-01 | Ceremony built: `Ceremony`, `DragonDecor`, new dragon poses, state `CEREMONY`, `Game.cross_fade()`, test options `--ceremony` and `--no-ceremony` |
+| 2026-12-01 | Addition: when the result panel appears, the camera pulls back |
 | 2026-12-01 | Mountains built. Deviation: farther away and higher than first planned (3.3 km, 2260 m) so that whole peaks fit into the menu picture; the menu camera is tilted up by 9.5° |

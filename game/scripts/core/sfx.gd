@@ -32,6 +32,15 @@ func _ready() -> void:
 		var f: float = notes[idx]
 		var e := _env(fmod(k * 5.0, 1.0), 0.05) if idx < 4 else (1.0 - (k * 5.0 - 4.0)) + 0.2
 		return (sin(TAU * f * t) + 0.4 * sin(TAU * f * 1.5 * t)) * e * 0.3)
+	# Fanfare for the victory ceremony: a rising triad with a long final note
+	_streams["fanfare"] = _make(2.6, func(t: float, k: float) -> float:
+		var notes := [392.0, 523.0, 659.0, 784.0, 659.0, 784.0, 1046.0, 1046.0]
+		var idx := mini(int(k * 8.0), 7)
+		var f: float = notes[idx]
+		var e := _env(fmod(k * 8.0, 1.0), 0.06) if idx < 6 else clampf(1.0 - (k * 8.0 - 6.0) * 0.5, 0.0, 1.0)
+		return (sin(TAU * f * t) + 0.5 * sin(TAU * f * 2.0 * t) + 0.25 * sin(TAU * f * 3.0 * t)) * e * 0.22)
+	# Distant firework bang
+	_streams["bang"] = _noise(0.7, 0.05, func(k: float) -> float: return pow(1.0 - k, 3.0) * 0.9, 70.0, 40.0)
 	_streams["boost"] = _noise(0.9, 0.12, func(k: float) -> float: return sin(PI * minf(k * 1.4, 1.0)) * 0.8, 240.0, 900.0)
 	_streams["wind_hit"] = _noise(0.8, 0.03, func(k: float) -> float: return sin(PI * k) * 0.9, 60.0, 90.0)
 	_streams["flap"] = _noise(0.3, 0.05, func(k: float) -> float: return pow(sin(PI * k), 2.0) * 0.5, 0.0, 0.0)

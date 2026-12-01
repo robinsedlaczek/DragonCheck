@@ -7,6 +7,8 @@ render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabl
 
 uniform float burst_radius = 30.0;
 uniform float rise_height = 75.0;
+// Scales the size of the sparks (small displays seen from close by).
+uniform float spark_size = 1.0;
 
 varying vec3 spark_color;
 varying float fade;
@@ -36,7 +38,7 @@ void vertex() {
 		fade = pow(1.0 - u, 1.6) * twinkle * smoothstep(0.0, 0.03, u) * 1.6;
 		spark_color = mix(vec3(1.0), COLOR.rgb, smoothstep(0.0, 0.12, u));
 	}
-	VERTEX = wp + (INV_VIEW_MATRIX[0].xyz * corner.x + INV_VIEW_MATRIX[1].xyz * corner.y) * size;
+	VERTEX = wp + (INV_VIEW_MATRIX[0].xyz * corner.x + INV_VIEW_MATRIX[1].xyz * corner.y) * size * spark_size;
 }
 
 void fragment() {
