@@ -12,7 +12,7 @@ Legend: ⬜ open · 🔄 in progress · ✅ done · ⚠️ done with limitations
 | 2 | Dragon poses "cheering" and "crestfallen", crown and garland (V-04, V-05, V-07) | ✅ | checked in screenshots with both dragons as winner |
 | 3 | Ceremony scene: platform, podium, fireworks, camera (V-03, V-06) | ✅ | screenshots in bright and dark worlds (Burg Drachenfels, Wolkenreich, Todesstern, Silvesternacht, Taubenstadt) |
 | 4 | Race flow: cross-fade, ceremony, result, skipping (V-01, V-02, V-08, V-09) | ⚠️ | works after AI races and with the test option; not yet played through by people with controllers; no ceremony in VR |
-| 5 | Tests, documentation | ✅ | 18 new tests (158 in total); README and test coverage updated |
+| 5 | Tests, documentation, EXE | ✅ | 18 new tests (158 in total); README and test coverage updated; EXE rebuilt and checked with `--ceremony=2 --quit-after` |
 
 ## 1. Snow-capped mountains
 
@@ -71,7 +71,6 @@ Legend: ⬜ open · 🔄 in progress · ✅ done · ⚠️ done with limitations
 - **Sound:** the fanfare and the firework bangs are new and have not been listened to.
 - **Daylight:** in bright worlds the fireworks are paler than in night worlds.
 - **VR:** no ceremony.
-- **EXE:** not rebuilt yet.
 
 ## Change log
 
@@ -80,4 +79,5 @@ Legend: ⬜ open · 🔄 in progress · ✅ done · ⚠️ done with limitations
 | 2026-12-01 | Plan created |
 | 2026-12-01 | Ceremony built: `Ceremony`, `DragonDecor`, new dragon poses, state `CEREMONY`, `Game.cross_fade()`, test options `--ceremony` and `--no-ceremony` |
 | 2026-12-01 | Addition: when the result panel appears, the camera pulls back |
+| 2026-12-01 | EXE rebuilt (now also contains the benchmark run) |
 | 2026-12-01 | Mountains built. Deviation: farther away and higher than first planned (3.3 km, 2260 m) so that whole peaks fit into the menu picture; the menu camera is tilted up by 9.5° |
