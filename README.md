@@ -18,6 +18,7 @@ computer, with two players in split screen, or in training. The game is played w
 | 1.3 Village, lake monster, saddles, "Schwer", Todesstern, Taubenstadt, tests | [requirements-v1.3.md](docs/requirements/requirements-v1.3.md) | [implementation-plan-v1.3.md](docs/plan/implementation-plan-v1.3.md) |
 | 1.4 Snow-capped mountains, victory ceremony | [requirements-v1.4.md](docs/requirements/requirements-v1.4.md) | [implementation-plan-v1.4.md](docs/plan/implementation-plan-v1.4.md) |
 | 1.5 8-bit music, result banner | [requirements-v1.5.md](docs/requirements/requirements-v1.5.md) | [implementation-plan-v1.5.md](docs/plan/implementation-plan-v1.5.md) |
+| 1.6 Riders and king, riders' house, start sequence, camera perspectives, breathing fire and ice | [requirements-v1.6.md](docs/requirements/requirements-v1.6.md) | [implementation-plan-v1.6.md](docs/plan/implementation-plan-v1.6.md) |
 
 Tests: [Test coverage](docs/tests/test-coverage.md) · Draft: [Performance testing concept](docs/tests/performance-concept.md)
 
@@ -40,7 +41,9 @@ The scripts look for the engine installed with `winget install GodotEngine.Godot
 |--------|-----------|--------------------|--------------------|
 | Steer, climb, descend | Left stick | W A S D | Arrow keys |
 | Throttle (powerful wing beat) | RT or A | Space | Enter |
-| Brake | LT or B / X | Shift | Backspace |
+| Brake | B or X | Shift | Backspace |
+| Breathe fire (Glut) or ice (Azur) | LT | F | End |
+| Change the camera perspective | RB | C | Page Down |
 | Pause | Start | Esc | Esc |
 | Menu | Stick / D-pad, A = confirm, B = back | Arrow keys, Enter, Esc | |
 | Full screen / window | | F11 | |
@@ -66,6 +69,13 @@ cards and stops on one of them.
 - Anyone who strays too far from the track is reset after 4 seconds.
 - Each player sees a **track map** at the bottom right with both dragons.
 - Best times are saved per track.
+- **Breath:** Glut breathes fire, Azur icy gas – anywhere, at any time, for as long as the button is held.
+  A dragon inside the stream slows down for as long as it is hit. The AI opponent uses its breath
+  against players too.
+- **Camera:** four perspectives, switched per player: as the dragon itself, as the rider on its back,
+  close behind the dragon, and further behind (as before). The choice is remembered.
+- Before every race a short **start sequence** plays on the dragon meadow: the riders walk from their
+  house to their dragons, mount and fly off. A skips it.
 - After a race there is a **victory ceremony**: the picture fades over to a festive platform above the
   start ring. The winner stands on the podium with a crown and a garland of flowers, hops and cheers,
   fireworks go off – and the loser stands next to it, crestfallen. After about 7 seconds (or with A)
@@ -104,10 +114,20 @@ powerful wings). Both are wyverns with claws on their wings and stand on the gro
 and hind legs. Both wear a saddle and bridle made of leather: Glut a narrow racing saddle, Azur
 a wide trail saddle with a blanket roll.
 
+## Riders and king
+
+Each dragon has a rider, modeled after a picture: the rider of Glut wears a purple robe and glasses and
+carries a staff with a glowing orb; the rider of Azur has long blond hair, pointed ears, a golden circlet,
+and a bow with a quiver. They sit on their dragons in the race and stand next to them at the victory
+ceremony – the winner jumps for joy, the loser comforts her dragon. The king, in blue armor with a
+crown and a large sword, is the game master: he salutes at the ceremony, sees the riders off before a
+race and visits the dragon meadow now and then.
+
 ## Dragon meadow
 
 The start screen is the dragon meadow (Drachenwiese) with stable, feeding trough, lake and hay nest under
-the tree. It lies in the middle of a village with half-timbered houses and a church. Far behind the
+the tree. It lies in the middle of a village with half-timbered houses and a church. On the left, outside the fence, stands the white house of the
+riders with its blue roof; the two stand talking in front of the door. Far behind the
 village huge snow-capped mountains rise up, with dark clouds around the highest peak. A lake monster lives
 in the lake: it surfaces and dives, sometimes snaps at a dragon that is drinking or swimming – always
 missing – and sometimes the dragon fights back.
@@ -127,6 +147,7 @@ game/                  Godot project
   scripts/core/        game state, input, sound, save file
   scripts/dragons/     definition, model generator, animation
   scripts/race/        tracks, flight physics, treats, headwind, AI opponent, race scene
+  scripts/riders/      figures: the two riders and the king
   scripts/worlds/      the eight race worlds and the dragon meadow (dragons, ball, birds, fish, lake monster)
   scripts/ui/          design (UiKit), menus, displays, track map, wheel of fortune
   scripts/vr/          VR mode
@@ -172,7 +193,7 @@ The project is prepared (the mobile renderer and OpenXR are enabled for Android,
 ## Automated tests
 
 ```sh
-tools/run-tests.sh           # all 176 tests, about one minute
+tools/run-tests.sh           # all 211 tests, about one minute
 tools/run-tests.sh meadow    # only test files whose name contains "meadow"
 ```
 
@@ -209,6 +230,12 @@ tools/godot.sh -- --race=deathstar --autopilot --difficulty=2
 tools/godot.sh -- --page=race1 --menu=2 --press-a=2 --roulette-track=pigeons
 # Dragon meadow without menu; the lake monster attacks as soon as the first dragon drinks (snap = snap only)
 tools/godot.sh -- --no-menu --meadow-plan=drink --monster=fight --meadow-log
+# Start sequence on the meadow at once (with --training: one rider); --no-intro leaves it out
+tools/godot.sh -- --depart --king=1
+# Race in camera perspective 1..4, with all AI dragons breathing all the time
+tools/godot.sh -- --race=clouds --autopilot --view=2 --breath
+# The three figures in the showcase: --riders[=talk|walk|ride|cheer|comfort|salute]
+tools/godot.sh -- --showcase --riders=cheer --cam=0.3,1.5,-14.2,0,0.95,-9
 # Jump straight to the victory ceremony (--ceremony=2: the second dragon wins); --no-ceremony switches it off
 tools/godot.sh -- --race=clouds --autopilot --ceremony=2
 # Screenshots (land in game/_shots/); --cam=x,y,z,targetx,targety,targetz sets a fixed camera

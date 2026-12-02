@@ -1,6 +1,6 @@
 # DragonCheck – Test coverage
 
-As of: 2026-12-01 · 176 tests in 19 files, about 2950 individual checks, run time roughly one minute.
+As of: 2026-12-02 · 211 tests in 23 files, about 3250 individual checks, run time roughly one minute.
 
 ## Running
 
@@ -46,6 +46,10 @@ Script errors in the output also count as a failure.
 | `test_ui` | 13 | menu list, all menu pages, wheel of fortune, overlays, track map, design |
 | `test_game` | 4 | game modes, scene change meadow ↔ race, menu starts race and training |
 | `test_ceremony` | 15 | victory ceremony: race flow with cross-fade and result panel, skipping, podium, hopping and cheering winner with crown and garland, crestfallen loser, fireworks, split screen taken down, platform free of obstacles on every track, cases without a ceremony (training, VR) |
+| `test_camera` | 8 | four camera perspectives in the right order, where each one sits, following the dragon, own rider hidden on the dragon, RB / keys per player, split screen, remembered choice, training |
+| `test_breath` | 10 | shape of the stream, fire for Glut and ice for Azur, visible stream, slowing down while hit and recovering, who is hit and who is not, boost does not protect, LT instead of brake, AI opponent breathes at players only and in bursts |
+| `test_riders` | 8 | the three figures and their look after the picture, the things they carry, poses, riders on the dragons in the race, riders and king at the victory ceremony |
+| `test_departure` | 9 | riders' house (place, size, colors, door, lettering), gate in the fence, riders talking at the door, king visiting, start sequence (walking, mounting, flying off), training with one rider, skipping, start from the menu |
 | `test_music` | 10 | 8-bit music: note names and chords, notation of every piece (complete bars, playable notes, melody fits key and chords), structure of the title music, one piece of its own per track, rendering to 8-bit sound (length, loudness, pitch, loop), which piece plays when, switching the music off |
 | `test_result_banner` | 8 | result banner: right edge over the full height, no darkening, order and tidiness of the contents, emphasis of the winner, new best time, dragon look, real result after a race, training |
 | `test_benchmark` | 18 | benchmark run for the frame rate: metrics from frame times, traffic-light rating, detecting a cap, scene list, report, split screen with AI pilots, reduced 3D image, headless mini benchmark run |
@@ -53,6 +57,29 @@ Script errors in the output also count as a failure.
 `test_tracks` and `test_worlds` automatically apply to every track that is added in `tracks.gd`.
 
 ## Requirements and tests
+
+### Version 1.6
+
+| Requirement | Tests |
+|-------------|-------|
+| RI-01 each dragon has its rider | `test_riders.test_each_dragon_has_its_rider` |
+| RI-02 riders after the picture | `test_riders.test_riders_look_like_the_picture`, `test_figures_are_built_with_their_things`, `test_poses` |
+| RI-03 king and game master | `test_riders.test_king_poses`, `test_king_is_at_the_ceremony`, `test_departure.test_king_visits_now_and_then` |
+| RI-04 riders on the dragons in the race | `test_riders.test_riders_sit_on_their_dragons_in_the_race` |
+| RI-05, V-10 riders at the victory ceremony | `test_riders.test_riders_stand_next_to_their_dragons_at_the_ceremony` |
+| V-11 winning rider jumps, V-12 losing rider comforts | `test_riders.test_riders_stand_next_to_their_dragons_at_the_ceremony`, `test_poses` |
+| A-50, A-51 house left of the meadow, a little larger | `test_departure.test_house_stands_left_of_the_meadow` |
+| A-52, A-53 colors, door, windows, lettering | `test_departure.test_house_colors_door_windows_and_lettering` |
+| A-54 riders stand talking at the door | `test_departure.test_riders_stand_talking_next_to_the_door` |
+| ST-01 to ST-03 start sequence | `test_departure.test_riders_walk_to_their_dragons_mount_and_fly_off`, `test_training_takes_only_one_rider`, `test_race_from_the_menu_plays_the_sequence_first`, `test_fence_has_a_gate_in_front_of_the_house` |
+| ST-04 skipping | `test_departure.test_sequence_can_be_skipped` |
+| CA-01, CA-02 switching with RB in every kind of race | `test_camera.test_four_perspectives_in_order`, `test_rb_switches_the_view_in_the_race`, `test_which_button_belongs_to_which_player`, `test_each_player_has_their_own_view_in_split_screen`, `test_view_is_remembered_and_works_in_training` |
+| CA-03 to CA-06 the four perspectives | `test_camera.test_where_the_camera_sits`, `test_camera_follows_in_every_view`, `test_own_rider_is_hidden_on_the_dragon` |
+| BR-01 fire and ice | `test_breath.test_red_dragon_breathes_fire_and_blue_dragon_ice` |
+| BR-02 LT triggers the breath | `test_breath.test_lt_breathes_and_no_longer_brakes` |
+| BR-03 everywhere, at any time | `test_breath.test_breathing_shows_the_stream` |
+| BR-04 hitting the opponent | `test_breath.test_shape_of_the_stream`, `test_only_dragons_inside_the_stream_are_hit`, `test_ai_breathes_at_players_only`, `test_ai_breathes_in_bursts` |
+| BR-05 slowed down while hit | `test_breath.test_a_hit_dragon_slows_down_while_it_is_hit`, `test_boost_does_not_protect_and_player_is_told`, `test_finished_dragon_does_not_breathe` |
 
 ### Version 1.5
 
@@ -166,6 +193,8 @@ Script errors in the output also count as a failure.
 | Cross-fade (V-02) | The test run has no picture to fade. | Screenshot shortly after the start of the ceremony |
 | How the music sounds (MU-02, MU-03, MU-05) | Whether a piece is catchy, appealing or fits its track can only be judged by ear. The tests check that the notation is correct, that the melodies stay in their key and that sound is produced. | Listening while playing |
 | Beauty of the result banner (U-11, U-12) | A matter of taste | Screenshots, playtest |
+| Likeness of the figures (RI-02) | Whether the figures resemble the picture can only be judged by a human; the tests check colors, hair, and the things each figure carries. | Screenshots via `--showcase --riders` |
+| Feel of the breath and of the camera views (BR-04, CA-03 to CA-05) | Whether hitting an opponent is fun and the views are pleasant is a matter of play. | Playtest with controllers |
 | EXE (B-01, B-02) | The tests run from the source code. | Quick test of the EXE with `--press-a` after every build |
 
 ## Bugs the tests have already found

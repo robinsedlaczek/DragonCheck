@@ -1,6 +1,6 @@
 # DragonCheck – Requirements Version 1.6
 
-As of: 2026-12-02 · Status: in progress
+As of: 2026-12-02 · Status: implemented; checked with tests and screenshots, not yet playtested
 
 Basis: versions [1](requirements.md), [1.1](requirements-v1.1.md), [1.2](requirements-v1.2.md),
 [1.3](requirements-v1.3.md), [1.4](requirements-v1.4.md) and [1.5](requirements-v1.5.md).
@@ -114,7 +114,8 @@ These points were open and are settled as follows:
     mouth. There is no limit and no cool-down ("at any time"). A dragon inside the stream loses speed
     quickly – down to a little more than half its cruising speed – and recovers as soon as it leaves the
     stream. A boost from a treat does not protect against it.
-11. **AI opponent:** it also breathes when the player's dragon is in front of it within reach. In "Einfach"
+11. **AI opponent:** it also breathes when a player's dragon is in front of it within reach (AI opponents
+    leave each other alone). In "Einfach"
     only in short bursts with long pauses, so that younger players are not held back all the time.
 12. **Breath and rings:** the breath changes nothing about the ring rules; the dragon that is hit can still
     steer.

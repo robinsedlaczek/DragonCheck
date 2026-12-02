@@ -8,14 +8,14 @@ Legend: ⬜ open · 🔄 in progress · ✅ done · ⚠️ done with limitations
 
 | No. | Requirement | Status | Notes |
 |-----|-------------|--------|-------|
-| 1 | Camera perspectives with RB (CA-01 to CA-06) | ⬜ | |
-| 2 | Breathing fire and ice with LT (BR-01 to BR-05) | ⬜ | |
-| 3 | Figures: two riders and the king (RI-01 to RI-03) | ⬜ | |
-| 4 | Riders on the dragons in the race (RI-04, RI-05) | ⬜ | |
-| 5 | Victory ceremony with riders and king (V-10 to V-12) | ⬜ | |
-| 6 | House of the riders with lettering; riders in front of it (A-50 to A-54) | ⬜ | |
-| 7 | Start sequence (ST-01 to ST-04) | ⬜ | |
-| 8 | Tests, documentation, EXE (D-30, T-10) | ⬜ | |
+| 1 | Camera perspectives with RB (CA-01 to CA-06) | ✅ | four views per player, remembered; 8 tests; screenshots of all four |
+| 2 | Breathing fire and ice with LT (BR-01 to BR-05) | ⚠️ | works and is tested (10 tests); how wide the stream should be and how strongly it should slow down needs a playtest |
+| 3 | Figures: two riders and the king (RI-01 to RI-03) | ⚠️ | simple jointed figures in the style of the game; recognizable by colors, hair and what they carry, but no likeness of the faces |
+| 4 | Riders on the dragons in the race (RI-04, RI-05) | ✅ | each rider on her own render layer; hidden for the VR player |
+| 5 | Victory ceremony with riders and king (V-10 to V-12) | ✅ | winning rider jumps on the podium, losing rider at her dragon's head, king salutes |
+| 6 | House of the riders with lettering; riders in front of it (A-50 to A-54) | ✅ | house at (-98, 16), gate in the fence; the king visits on about 45 % of the visits |
+| 7 | Start sequence (ST-01 to ST-04) | ⚠️ | about 11 seconds; tested step by step; seen only in slow screenshot runs, not yet at full speed |
+| 8 | Tests, documentation, EXE (D-30, T-10) | ✅ | 35 new tests (211 in total); README and test coverage updated; EXE rebuilt |
 
 ## 1. Camera perspectives
 
@@ -79,8 +79,28 @@ Legend: ⬜ open · 🔄 in progress · ✅ done · ⚠️ done with limitations
 - New test files for camera, breath, riders, house and start sequence; README, test coverage and this
   plan are kept up to date.
 
+## Open items
+
+- **Playtest:** nothing of this version has been played by people yet. Open questions for the playtest:
+  is the breath too easy or too hard to land, does being slowed down feel fair, are the two views on the
+  dragon pleasant in curves, is the start sequence too long?
+- **Braking:** LT no longer brakes (it breathes); braking is on B and X. Players who are used to LT have
+  to relearn this.
+- **Figures:** the faces are plain (eyes, nose, glasses); hair, clothes and equipment carry the likeness.
+  Which rider is Berenike and which is Antonia is not fixed anywhere in the game.
+- **Breath seen from behind:** the player looks along their own stream, so it appears as a glowing cloud
+  ahead of the dragon rather than as a long jet. From the side it is a jet.
+- **Start sequence:** the dragons are placed at the gate with a cross-fade, whatever they were doing
+  before. In VR there is no sequence.
+- **King on the meadow:** when he visits he simply stands near the house.
+- **AI dragons in autopilot runs** tend to fly on top of each other; this was so before and is unchanged.
+
 ## Change log
 
 | Date | Change |
 |-------|----------|
 | 2026-12-02 | Plan created |
+| 2026-12-02 | Camera perspectives and breath built |
+| 2026-12-02 | Deviation: the breath stream is fixed to the dragon's head (it does not trail behind in the air), because a free stream was left behind at racing speed |
+| 2026-12-02 | Deviation: the AI opponent breathes only at players, not at other AI opponents – otherwise the automatic races used by the tests and the benchmark would change |
+| 2026-12-02 | Figures, riders in the race and at the ceremony, house, start sequence built |
