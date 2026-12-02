@@ -41,6 +41,9 @@ func _ready() -> void:
 		return (sin(TAU * f * t) + 0.5 * sin(TAU * f * 2.0 * t) + 0.25 * sin(TAU * f * 3.0 * t)) * e * 0.22)
 	# Distant firework bang
 	_streams["bang"] = _noise(0.7, 0.05, func(k: float) -> float: return pow(1.0 - k, 3.0) * 0.9, 70.0, 40.0)
+	# Breath of the dragons: a low roar for fire, a bright hiss for ice
+	_streams["fire"] = _noise(0.7, 0.06, func(k: float) -> float: return sin(PI * minf(k * 1.3, 1.0)) * 0.85, 110.0, 70.0)
+	_streams["ice"] = _noise(0.7, 0.55, func(k: float) -> float: return sin(PI * minf(k * 1.3, 1.0)) * 0.45, 0.0, 0.0)
 	_streams["boost"] = _noise(0.9, 0.12, func(k: float) -> float: return sin(PI * minf(k * 1.4, 1.0)) * 0.8, 240.0, 900.0)
 	_streams["wind_hit"] = _noise(0.8, 0.03, func(k: float) -> float: return sin(PI * k) * 0.9, 60.0, 90.0)
 	_streams["flap"] = _noise(0.3, 0.05, func(k: float) -> float: return pow(sin(PI * k), 2.0) * 0.5, 0.0, 0.0)

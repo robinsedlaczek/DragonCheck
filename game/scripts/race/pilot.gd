@@ -19,3 +19,8 @@ func throttle() -> float:
 
 func brake() -> float:
 	return 0.0
+
+
+## True while the dragon should breathe fire or ice.
+func breath() -> bool:
+	return false

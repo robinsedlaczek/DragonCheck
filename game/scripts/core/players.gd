@@ -83,9 +83,9 @@ func device_label(player: int) -> String:
 		Kind.JOYPAD:
 			return "Controller %d (%s)" % [player + 1, Input.get_joy_name(slot["device"])]
 		Kind.KEYS_A:
-			return "Tastatur (WASD, Leertaste = Gas, Umschalt = Bremse)"
+			return "Tastatur (WASD, Leertaste = Gas, Umschalt = Bremse, F = Speien, C = Ansicht)"
 		Kind.KEYS_B:
-			return "Tastatur (Pfeiltasten, Eingabe = Gas, Rücktaste = Bremse)"
+			return "Tastatur (Pfeiltasten, Eingabe = Gas, Rücktaste = Bremse, Ende = Speien, Bild ab = Ansicht)"
 		Kind.XR:
 			return "VR-Controller"
 	return "-"
@@ -159,8 +159,9 @@ func brake(player: int) -> float:
 	var slot := slots[player]
 	match slot["kind"]:
 		Kind.JOYPAD:
+			# B or X. (LT was the brake up to version 1.5; it now triggers the breath.)
 			var d: int = slot["device"]
-			var t := Input.get_joy_axis(d, JOY_AXIS_TRIGGER_LEFT)
+			var t := 0.0
 			if Input.is_joy_button_pressed(d, JOY_BUTTON_B) or Input.is_joy_button_pressed(d, JOY_BUTTON_X):
 				t = 1.0
 			if slot["also_keys"] and (Input.is_physical_key_pressed(KEY_SHIFT) or Input.is_physical_key_pressed(KEY_BACKSPACE)):
@@ -173,9 +174,57 @@ func brake(player: int) -> float:
 		Kind.XR:
 			var t := float(xr_state.get("brake", 0.0))
 			for pad in Input.get_connected_joypads():
-				t = maxf(t, Input.get_joy_axis(pad, JOY_AXIS_TRIGGER_LEFT))
+				if Input.is_joy_button_pressed(pad, JOY_BUTTON_B) or Input.is_joy_button_pressed(pad, JOY_BUTTON_X):
+					t = 1.0
 			return clampf(t, 0.0, 1.0)
 	return 0.0
+
+
+## Breathing fire or ice: LT on the controller, F or End on the keyboard.
+func breath(player: int) -> bool:
+	if player >= slots.size():
+		return false
+	var slot := slots[player]
+	match slot["kind"]:
+		Kind.JOYPAD:
+			var d: int = slot["device"]
+			if Input.get_joy_axis(d, JOY_AXIS_TRIGGER_LEFT) > 0.3:
+				return true
+			return slot["also_keys"] and (Input.is_physical_key_pressed(KEY_F) or Input.is_physical_key_pressed(KEY_END))
+		Kind.KEYS_A:
+			return Input.is_physical_key_pressed(KEY_F)
+		Kind.KEYS_B:
+			return Input.is_physical_key_pressed(KEY_END)
+		Kind.XR:
+			if bool(xr_state.get("breath", false)):
+				return true
+			for pad in Input.get_connected_joypads():
+				if Input.get_joy_axis(pad, JOY_AXIS_TRIGGER_LEFT) > 0.3:
+					return true
+	return false
+
+
+## Which player an input event asks to change the camera perspective for: RB on that player's
+## controller, C (keyboard layout 1) or Page Down (keyboard layout 2). -1 if the event is none of these.
+func view_player(event: InputEvent) -> int:
+	if event is InputEventJoypadButton:
+		if not event.pressed or event.button_index != JOY_BUTTON_RIGHT_SHOULDER:
+			return -1
+		for i in slots.size():
+			if slots[i]["kind"] == Kind.JOYPAD and slots[i]["device"] == event.device:
+				return i
+		for i in slots.size():
+			if slots[i]["kind"] == Kind.XR:
+				return i
+		return -1
+	if event is InputEventKey and event.pressed and not event.echo:
+		var want := Kind.KEYS_A if event.physical_keycode == KEY_C else (Kind.KEYS_B if event.physical_keycode == KEY_PAGEDOWN else -1)
+		if want == -1:
+			return -1
+		for i in slots.size():
+			if slots[i]["kind"] == want or (slots[i]["kind"] == Kind.JOYPAD and slots[i]["also_keys"]):
+				return i
+	return -1
 
 
 func _keys_a_steer() -> Vector2:

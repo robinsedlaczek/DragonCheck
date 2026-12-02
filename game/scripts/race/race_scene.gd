@@ -20,6 +20,8 @@ var gates: Array[Node3D] = []
 var highlights: Array[Node3D] = []
 var highlight_gate: Array[int] = []
 var watched: Array[Racer] = []
+## The camera of each watched dragon (empty with a fixed test camera or in VR).
+var cameras: Array[ChaseCamera] = []
 var state: State = State.COUNTDOWN
 ## The victory ceremony, once the race is over (null in training and before the finish).
 var ceremony: Ceremony
@@ -184,6 +186,7 @@ func _setup_views() -> void:
 		cam.target = watched[0]
 		add_child(cam)
 		cam.make_current()
+		_register_camera(cam, 0xFFFFF)
 		_add_hud(watched[0], 0.0, 1.0)
 		return
 
@@ -206,9 +209,9 @@ func _setup_views() -> void:
 		var cam := ChaseCamera.new()
 		cam.target = watched[i]
 		# Each camera shows only the ring highlight of its own player (layer 2 or 3).
-		cam.cull_mask = 0xFFFFF & ~(1 << (2 - i))
 		svp.add_child(cam)
 		cam.make_current()
+		_register_camera(cam, 0xFFFFF & ~(1 << (2 - i)))
 		var rect := TextureRect.new()
 		rect.texture = svp.get_texture()
 		rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -228,6 +231,31 @@ func _setup_views() -> void:
 	back.add_child(divider)
 	get_viewport().size_changed.connect(_resize_views)
 	_resize_views()
+
+
+## Remembers the camera of a watched dragon and restores the perspective its player used last.
+func _register_camera(cam: ChaseCamera, mask: int) -> void:
+	var i := cameras.size()
+	cam.base_mask = mask
+	cam.cull_mask = mask
+	cameras.append(cam)
+	var view := int(Save.setting("view_p%d" % (i + 1), ChaseCamera.View.FAR))
+	if Game.opts.has("view"):
+		# Test helper: --view=1..4 starts in that perspective.
+		view = int(Game.opts["view"]) - 1
+	cam.set_view(clampi(view, 0, ChaseCamera.View.size() - 1) as ChaseCamera.View)
+	cam._switching = 0.0
+
+
+## Switches the camera of a watched dragon to the next perspective (RB).
+func cycle_view(index: int) -> void:
+	if index < 0 or index >= cameras.size():
+		return
+	var cam := cameras[index]
+	cam.cycle()
+	Save.set_setting("view_p%d" % (index + 1), int(cam.view))
+	Sfx.play("click")
+	watched[index].message.emit("Ansicht: %s" % cam.view_name(), 1.3, UiKit.CYAN)
 
 
 func _resize_views() -> void:
@@ -338,7 +366,21 @@ func _update_race() -> void:
 		return a.progress > b.progress)
 	for i in order.size():
 		order[i].place = i + 1
+	_update_breath()
 	_update_highlights()
+
+
+## Which dragon is inside the breath of another one right now.
+func _update_breath() -> void:
+	for r in racers:
+		r.chilled = false
+	for a in racers:
+		if not a.breathing:
+			continue
+		for b in racers:
+			if b != a and Breath.hits(a.mouth(), a.forward(), b.global_position):
+				b.chilled = true
+				b.chilled_kind = a.def.breath
 
 
 func _big(text: String, seconds: float, color: Color) -> void:
@@ -521,6 +563,13 @@ func _unhandled_input(event: InputEvent) -> void:
 			_show_results()
 			get_viewport().set_input_as_handled()
 		return
+	if state == State.COUNTDOWN or state == State.RACING or state == State.FINISHED:
+		var who := Players.view_player(event)
+		if who >= 0:
+			# With a single camera (training, single player, autopilot) every such button switches it.
+			cycle_view(mini(who, cameras.size() - 1))
+			get_viewport().set_input_as_handled()
+			return
 	if state == State.RESULTS or _autopilot:
 		return
 	var start: bool = event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_START
@@ -536,7 +585,8 @@ func _set_paused(paused: bool) -> void:
 		Sfx.stop_wind()
 		_pause = Overlay.new("Pause")
 		_pause.add_line("Linker Stick: lenken, steigen, sinken", 26, Color(0.85, 0.88, 0.95))
-		_pause.add_line("RT / A: Gas     LT / B: Bremse", 26, Color(0.85, 0.88, 0.95))
+		_pause.add_line("RT / A: Gas     B: Bremse", 26, Color(0.85, 0.88, 0.95))
+		_pause.add_line("LT: Feuer oder Eis speien     RB: Ansicht wechseln", 26, Color(0.85, 0.88, 0.95))
 		var menu := _pause.add_menu()
 		menu.add_item("resume", "Weiter")
 		menu.add_item("again", "Neu starten")

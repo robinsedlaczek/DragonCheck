@@ -32,6 +32,7 @@ horn_type = 2
 tail_tip = 2
 spike_size = 0.75
 saddle_style = 2
+breath = 1
 leather_color = Color(0.46, 0.3, 0.16, 1)
 bridle = true
 cruise_speed = 40.0

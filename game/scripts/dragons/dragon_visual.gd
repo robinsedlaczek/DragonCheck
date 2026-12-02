@@ -73,6 +73,8 @@ var walk := 0.0
 var walk_phase := 0.0
 ## Head follows the steering (x: left/right, y: up/down), -1..1.
 var look := Vector2.ZERO
+## 0 = mouth closed, 1 = mouth wide open while breathing fire or ice in flight.
+var breath := 0.0
 ## 0 = calm, 1 = cheering on the ground: wings thrown up and fluttering, head high, mouth open.
 var cheer := 0.0
 ## 0 = feet on the ground, 1 = in the air during a hop (legs tucked, wings pulled down).
@@ -90,6 +92,7 @@ var _sleep := 0.0
 var _walk := 0.0
 var _bite := 0.0
 var _cheer := 0.0
+var _breath := 0.0
 var _sad := 0.0
 var _jump := 0.0
 var _glance := 0.0
@@ -131,6 +134,7 @@ func _animate(delta: float) -> void:
 	_walk = move_toward(_walk, walk, delta * 3.0)
 	_bite = lerpf(_bite, bite, clampf(delta * 9.0, 0.0, 1.0))
 	_cheer = move_toward(_cheer, cheer, delta * 2.5)
+	_breath = move_toward(_breath, breath, delta * 7.0)
 	_sad = move_toward(_sad, sad, delta * 1.2)
 	_jump = lerpf(_jump, jump, clampf(delta * 14.0, 0.0, 1.0))
 	_glance = lerpf(_glance, glance, clampf(delta * 2.0, 0.0, 1.0))
@@ -183,7 +187,7 @@ func _frame_fly() -> Frame:
 	f.neck1 = _q(Vector3.UP, -look.x * 0.22) * _q(Vector3.RIGHT, deg_to_rad(-9.0) + look.y * 0.12 + a * 0.02)
 	f.neck2 = _q(Vector3.UP, -look.x * 0.22) * _q(Vector3.RIGHT, deg_to_rad(-9.0) + look.y * 0.12)
 	f.head = _q(Vector3.UP, -look.x * 0.15) * _q(Vector3.RIGHT, deg_to_rad(-5.0) - a * 0.02)
-	f.jaw = 0.04
+	f.jaw = lerpf(0.04, 0.62, _breath)
 	return f
 
 

@@ -7,6 +7,8 @@ enum HornType { NONE, CURVED, ANTLERS }
 enum TailTip { PLAIN, SPIKE, FIN }
 ## RACING: narrow racing saddle with stirrups. TRAIL: wide trail saddle with blanket and roll.
 enum SaddleStyle { NONE, RACING, TRAIL }
+## What the dragon breathes in a race.
+enum BreathKind { FIRE, ICE }
 
 @export var id: StringName
 @export var display_name := ""
@@ -40,6 +42,7 @@ enum SaddleStyle { NONE, RACING, TRAIL }
 @export var leather_color := Color(0.3, 0.18, 0.1)
 ## Bridle: narrow leather straps on the head with short reins.
 @export var bridle := true
+@export var breath: BreathKind = BreathKind.FIRE
 
 @export_group("Flight")
 @export var cruise_speed := 40.0

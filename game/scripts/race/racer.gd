@@ -50,12 +50,22 @@ var bounces := 0
 var penalties := 0
 ## How many treats the dragon has eaten.
 var treats_eaten := 0
+## True while the dragon breathes fire or ice.
+var breathing := false
+## Set by the race every frame: true while the dragon is inside the breath of another dragon,
+## and which kind of breath it is. Seconds spent in a stream are counted in chilled_time.
+var chilled := false
+var chilled_kind: DragonDefinition.BreathKind = DragonDefinition.BreathKind.FIRE
+var chilled_time := 0.0
+var breath_fx: Breath
 
 var _safe_progress := 0.0
 var _wrong_way := 0.0
 var _flap_wait := 0.0
 var _steer := Vector2.ZERO
 var _throttle := 0.0
+var _was_chilled := false
+var _breath_sound := 0.0
 
 
 func setup(definition: DragonDefinition, track: TrackPath, world_node: WorldBase, start_offset: float, lateral: Vector2) -> void:
@@ -66,10 +76,31 @@ func setup(definition: DragonDefinition, track: TrackPath, world_node: WorldBase
 	add_child(visual)
 	visual.setup(def)
 	visual.set_pose(DragonVisual.Pose.FLY)
+	breath_fx = Breath.new()
+	visual.head.add_child(breath_fx)
+	breath_fx.setup(def.breath)
+	# At the front of the mouth
+	breath_fx.position = Vector3(0.0, -0.08, -1.15)
 	progress = start_offset
 	_safe_progress = start_offset
 	_place_on_track(start_offset, lateral)
 	speed = 0.0
+
+
+## Render layer on which the rider of the dragon with this index is drawn. A camera that sits on
+## the dragon leaves this layer out.
+static func rider_layer(racer_index: int) -> int:
+	return 1 << (4 + racer_index)
+
+
+## Direction of flight.
+func forward() -> Vector3:
+	return -Basis.from_euler(Vector3(pitch, yaw, 0.0)).z
+
+
+## Where the breath starts: a little in front of the dragon.
+func mouth() -> Vector3:
+	return global_position + forward() * 4.0
 
 
 func is_finished() -> bool:
@@ -131,6 +162,7 @@ func _step(dt: float) -> void:
 	_steer = pilot.steer()
 	_throttle = pilot.throttle()
 	var brake := pilot.brake()
+	breathing = pilot.breath() and not is_finished()
 
 	# Steering: yaw directly, pitch springs back to level, roll follows the turn.
 	var agility := def.turn_rate * (0.8 if boost > 0.0 else 1.0)
@@ -148,6 +180,20 @@ func _step(dt: float) -> void:
 		accel *= 3.0
 	if speed > target:
 		accel = 20.0
+	# Inside the breath of another dragon: slowed down for as long as the stream hits. A boost
+	# does not protect against it.
+	if chilled:
+		chilled_time += dt
+		var slow := def.cruise_speed * Breath.SLOW_FACTOR
+		if target > slow:
+			target = slow
+			accel = Breath.BRAKE
+	if chilled and not _was_chilled and player >= 0:
+		Sfx.play("wind_hit", -3.0, 1.3)
+		Players.rumble(player, 0.5, 0.6, 0.35)
+		var fire := chilled_kind == DragonDefinition.BreathKind.FIRE
+		message.emit("Feuer! Weich aus!" if fire else "Eis! Weich aus!", 1.2, Color(1.0, 0.6, 0.25) if fire else Color(0.7, 0.9, 1.0))
+	_was_chilled = chilled
 	speed = move_toward(speed, target, accel * dt)
 
 	# Headwind pushes the dragon back
@@ -290,6 +336,15 @@ func _animate(dt: float) -> void:
 	visual.flap_amp = lerpf(visual.flap_amp, want_amp, minf(dt * 3.0, 1.0))
 	visual.flap_rate = lerpf(visual.flap_rate, want_rate, minf(dt * 3.0, 1.0))
 	visual.look = visual.look.lerp(_steer, minf(dt * 5.0, 1.0))
+	visual.breath = 1.0 if breathing else 0.0
+	breath_fx.set_active(breathing)
+	if breathing and player >= 0:
+		_breath_sound -= dt
+		if _breath_sound <= 0.0:
+			_breath_sound = 0.55
+			Sfx.play("fire" if def.breath == DragonDefinition.BreathKind.FIRE else "ice", -5.0)
+	elif not breathing:
+		_breath_sound = 0.0
 	if player >= 0:
 		_flap_wait -= dt * visual.flap_rate
 		if _flap_wait <= 0.0:

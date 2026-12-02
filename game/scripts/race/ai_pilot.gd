@@ -9,6 +9,8 @@ var race: RaceScene
 var skill := 0.8
 
 var _lateral := Vector2.ZERO
+var _burst := 0.0
+var _pause := 0.0
 
 
 func _init(r: Racer, scene: RaceScene, skill_level: float = 0.8) -> void:
@@ -81,3 +83,27 @@ func brake() -> float:
 	if race.human_count() > 0 and gap > 260.0:
 		return 0.5
 	return 0.0
+
+
+## The AI opponent breathes at a player's dragon that is ahead of it within reach - in bursts with
+## pauses. In "Einfach" the bursts are short and the pauses long.
+func breath() -> bool:
+	if Game.opts.has("breath"):
+		# Test helper: --breath makes every AI pilot breathe all the time (for screenshots).
+		return true
+	if _pause > 0.0:
+		_pause -= dt
+		return false
+	var in_reach := false
+	for other in race.racers:
+		if other != racer and other.player >= 0 and not other.is_finished() \
+				and Breath.hits(racer.mouth(), racer.forward(), other.global_position):
+			in_reach = true
+	if not in_reach:
+		_burst = 0.0
+		return false
+	_burst += dt
+	if _burst >= (2.5 if racer.hard else 0.8):
+		_burst = 0.0
+		_pause = 1.5 if racer.hard else 5.0
+	return true

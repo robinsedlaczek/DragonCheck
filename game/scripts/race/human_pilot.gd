@@ -19,3 +19,7 @@ func throttle() -> float:
 
 func brake() -> float:
 	return Players.brake(player)
+
+
+func breath() -> bool:
+	return Players.breath(player)
