@@ -177,6 +177,9 @@ func _setup_views() -> void:
 		return
 
 	if Game.vr_active:
+		# In VR the player sits where the rider would sit, so she is not drawn.
+		if watched[0].rider != null:
+			watched[0].rider.visible = false
 		VrRig.instance.ride(watched[0])
 		_add_hud(watched[0], 0.0, 1.0)
 		return
@@ -495,6 +498,7 @@ func _begin_ceremony() -> void:
 		forward = Vector3.FORWARD
 	ceremony.transform = Transform3D(Basis.looking_at(forward.normalized(), Vector3.UP), ceremony_spot())
 	ceremony.setup(first.def, second.def)
+	# The riders got off: the racing dragons are hidden anyway.
 	ceremony.camera.make_current()
 	print("Ceremony: %s wins, %s looks on" % [first.display_name(), second.display_name()])
 

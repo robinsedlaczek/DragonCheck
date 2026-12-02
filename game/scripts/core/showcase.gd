@@ -1,7 +1,7 @@
 class_name Showcase
 extends Node3D
 ## Showcase for development: shows all dragons in flight and standing.
-## Start: godot --path game -- --showcase [--view=front|side|top|back]
+## Start: godot --path game -- --showcase [--view=front|side|top|back] [--riders[=pose]]
 
 
 func _ready() -> void:
@@ -35,6 +35,19 @@ func _ready() -> void:
 		if Game.opts.has("walk"):
 			stand.walk = 1.0
 			stand.walk_phase = float(Game.opts["walk"])
+
+	if Game.opts.has("riders"):
+		# The three figures in a row: --riders[=stand|talk|walk|ride|cheer|comfort|salute]
+		var poses := {"talk": RiderVisual.Pose.TALK, "walk": RiderVisual.Pose.WALK, "ride": RiderVisual.Pose.RIDE,
+			"cheer": RiderVisual.Pose.CHEER, "comfort": RiderVisual.Pose.COMFORT, "salute": RiderVisual.Pose.SALUTE}
+		var figures := Riders.all()
+		for i in figures.size():
+			var figure := RiderVisual.new()
+			add_child(figure)
+			figure.setup(figures[i])
+			figure.position = Vector3((float(i) - (figures.size() - 1) * 0.5) * 2.2, 0.0, -9.0)
+			figure.walk_phase = 0.9
+			figure.set_pose(poses.get(String(Game.opts["riders"]), RiderVisual.Pose.STAND), true)
 
 	var cam := Camera3D.new()
 	cam.fov = 50.0

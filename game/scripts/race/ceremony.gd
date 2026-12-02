@@ -18,9 +18,19 @@ const LOSER_SPOT := Vector3(5.6, 0.0, 1.0)
 ## One hop cycle: two hops, then a short rest.
 const HOP_CYCLE := 2.6
 const HOP_HEIGHT := 0.7
+## Where the winning rider stands on the podium (in front of her dragon, towards the middle of
+## the stage), where the losing rider stands next to her dragon's lowered head, and the king.
+const WINNER_RIDER_SPOT := Vector3(-0.35, PODIUM_HEIGHT, 1.75)
+const LOSER_RIDER_SPOT := Vector3(3.3, 0.0, 4.6)
+const KING_SPOT := Vector3(-7.4, 0.0, 2.6)
+const RIDER_JUMP := 0.45
 
 var winner: DragonVisual
 var loser: DragonVisual
+## The riders stand next to their dragons; the king stands beside the podium.
+var winner_rider: RiderVisual
+var loser_rider: RiderVisual
+var king: RiderVisual
 var camera: Camera3D
 var fireworks: MultiMeshInstance3D
 var time := 0.0
@@ -64,6 +74,20 @@ func setup(winner_def: DragonDefinition, loser_def: DragonDefinition) -> void:
 		loser.rotation.y = PI - 0.85
 		loser.sad = 1.0
 
+	var winner_rider_def := Riders.for_dragon(winner_def.id)
+	if winner_rider_def != null:
+		winner_rider = _figure(winner_rider_def, WINNER_RIDER_SPOT, RiderVisual.Pose.CHEER, "WinnerRider")
+		winner_rider.rotation.y = PI
+	if loser_def != null and Riders.for_dragon(loser_def.id) != null:
+		loser_rider = _figure(Riders.for_dragon(loser_def.id), LOSER_RIDER_SPOT, RiderVisual.Pose.COMFORT, "LoserRider")
+		# She faces her dragon's lowered head and strokes its neck.
+		var to_dragon := LOSER_SPOT + Vector3(-1.9, 0.0, 1.9) - LOSER_RIDER_SPOT
+		loser_rider.rotation.y = atan2(-to_dragon.x, -to_dragon.z) - 0.35
+	king = _figure(Riders.king(), KING_SPOT, RiderVisual.Pose.SALUTE, "King")
+	# The king looks across to the podium.
+	king.rotation.y = PI - 0.5
+	king.look = 0.6
+
 	camera = Camera3D.new()
 	camera.name = "Camera"
 	camera.fov = 40.0
@@ -86,6 +110,16 @@ func show_wide(share: float = 0.3) -> void:
 		_panel_share = clampf(share, 0.0, 0.6)
 
 
+func _figure(definition: RiderDefinition, spot: Vector3, pose: RiderVisual.Pose, node_name: String) -> RiderVisual:
+	var figure := RiderVisual.new()
+	add_child(figure)
+	figure.setup(definition)
+	figure.name = node_name
+	figure.position = spot
+	figure.set_pose(pose, true)
+	return figure
+
+
 ## Height of the winner's hop at a moment in time (0 = standing on the podium).
 static func hop_at(t: float) -> float:
 	var u := fmod(t, HOP_CYCLE)
@@ -103,6 +137,11 @@ func _process(delta: float) -> void:
 	winner.jump = clampf(hop / 0.35, 0.0, 1.0)
 	# The winner turns to and fro and shows itself off.
 	winner.rotation.y = PI + sin(time * 1.3) * 0.28
+	if winner_rider != null:
+		# The rider is as happy as her dragon and jumps with it (a little later, a little lower).
+		var leap := hop_at(maxf(time - 0.12, 0.0)) / HOP_HEIGHT * RIDER_JUMP
+		winner_rider.position = WINNER_RIDER_SPOT + Vector3(0.0, leap, 0.0)
+		winner_rider.jump = clampf(leap / 0.2, 0.0, 1.0)
 	if loser != null:
 		# Mostly the loser looks at the ground; every few seconds it glances over at the winner.
 		loser.glance = -1.0 if fmod(time, 6.0) > 4.2 else 0.25

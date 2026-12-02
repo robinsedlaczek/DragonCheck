@@ -58,6 +58,8 @@ var chilled := false
 var chilled_kind: DragonDefinition.BreathKind = DragonDefinition.BreathKind.FIRE
 var chilled_time := 0.0
 var breath_fx: Breath
+## The rider on the dragon's back (null if the dragon has none).
+var rider: RiderVisual
 
 var _safe_progress := 0.0
 var _wrong_way := 0.0
@@ -76,6 +78,11 @@ func setup(definition: DragonDefinition, track: TrackPath, world_node: WorldBase
 	add_child(visual)
 	visual.setup(def)
 	visual.set_pose(DragonVisual.Pose.FLY)
+	var rider_def := Riders.for_dragon(def.id)
+	if rider_def != null:
+		rider = visual.mount(rider_def)
+		# On a layer of her own, so that the camera of her own player can leave her out.
+		rider.set_layers(rider_layer(index))
 	breath_fx = Breath.new()
 	visual.head.add_child(breath_fx)
 	breath_fx.setup(def.breath)
@@ -337,6 +344,9 @@ func _animate(dt: float) -> void:
 	visual.flap_rate = lerpf(visual.flap_rate, want_rate, minf(dt * 3.0, 1.0))
 	visual.look = visual.look.lerp(_steer, minf(dt * 5.0, 1.0))
 	visual.breath = 1.0 if breathing else 0.0
+	if rider != null:
+		# The rider looks into the curve.
+		rider.look = lerpf(rider.look, -_steer.x, minf(dt * 4.0, 1.0))
 	breath_fx.set_active(breathing)
 	if breathing and player >= 0:
 		_breath_sound -= dt

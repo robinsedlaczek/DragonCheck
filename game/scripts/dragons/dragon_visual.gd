@@ -56,6 +56,10 @@ var wrist_local := Vector3.ZERO
 var hip_local := Vector3.ZERO
 var leg_length := 1.36
 var skin_materials: Array[ShaderMaterial] = []
+## Top of the saddle in the coordinates of the body (set by the DragonBuilder).
+var seat := Vector3(0.0, 0.6, 0.0)
+## The rider sitting on the dragon (null if nobody rides).
+var rider: RiderVisual
 
 ## Wing beats per second and amplitude (0 = gliding, 1 = powerful).
 var flap_rate := 1.2
@@ -308,6 +312,25 @@ func _solve_shoulder(body_basis: Basis, height: float, yaw: float, wrist_height:
 			best = err
 			result = ang
 	return result
+
+
+## Seats a rider in the saddle. She moves with the body of the dragon.
+func mount(definition: RiderDefinition) -> RiderVisual:
+	dismount()
+	rider = RiderVisual.new()
+	body.add_child(rider)
+	rider.setup(definition)
+	rider.set_pose(RiderVisual.Pose.RIDE, true)
+	# The hips rest on the seat.
+	rider.position = seat - Vector3(0.0, rider.hip_height() - 0.06 * definition.height, 0.0)
+	return rider
+
+
+func dismount() -> void:
+	if rider != null:
+		body.remove_child(rider)
+		rider.queue_free()
+		rider = null
 
 
 ## Point in space where the rider or the VR camera sits.

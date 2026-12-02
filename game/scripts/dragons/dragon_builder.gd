@@ -565,6 +565,8 @@ func _saddle() -> void:
 
 	# Seat and saddle flaps
 	_wrap(seat, sm, front, back, -half, half, 0.075, 7, 10)
+	# Where a rider sits: on top of the seat, in its middle.
+	rig.seat = _surf(sm, (front + back) * 0.5, 0.0, 0.085)
 	for s: float in [1.0, -1.0]:
 		_wrap(seat, sm, front + 0.14, back - 0.2, half * s, flap * s, 0.048, 4, 6)
 	# Pommel and cantle (the raised parts at the front and back)
