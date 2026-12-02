@@ -4,6 +4,8 @@ extends Node3D
 
 var world: MeadowWorld
 var cam: Camera3D
+## The start sequence before a race, while it runs.
+var departure: Departure
 
 var _t := 0.0
 var _focus := -1
@@ -36,10 +38,13 @@ func _ready() -> void:
 		_ui.visible = false
 	_menu = MainMenu.new()
 	_menu.focus_changed.connect(_on_focus)
-	_menu.training_requested.connect(Game.start_race)
+	_menu.training_requested.connect(begin_departure)
 	_menu.race_requested.connect(_on_race_requested)
 	_ui.add_child(_menu)
 	_move_camera(1.0)
+	if Game.opts.has("depart"):
+		# Test helper: --depart starts the start sequence at once (use with --players=2 or --training).
+		begin_departure.call_deferred()
 
 
 ## Race: first show the wheel of fortune that draws the track, then start.
@@ -53,6 +58,37 @@ func _on_race_requested() -> void:
 
 func _on_track_drawn(track_id: StringName) -> void:
 	Game.track_id = track_id
+	begin_departure()
+
+
+## Start sequence: the riders walk to their dragons, mount and fly off; then the race begins.
+## Left out in VR and with the test option --no-intro.
+func begin_departure() -> void:
+	if departure != null:
+		return
+	if Game.opts.has("no-intro") or Game.vr_active or cam == null:
+		Game.start_race()
+		return
+	_focus = -1
+	_menu.visible = false
+	_menu.process_mode = Node.PROCESS_MODE_DISABLED
+	for child in _ui.get_children():
+		if child is TrackRoulette:
+			child.queue_free()
+	var ids: Array[StringName] = [Game.dragon_ids[0]]
+	if Game.mode != Game.Mode.TRAINING:
+		ids.append(Game.dragon_ids[1])
+	Game.cross_fade(0.6)
+	departure = Departure.new()
+	add_child(departure)
+	departure.setup(world, ids)
+	departure.add_hint(_ui)
+	departure.finished.connect(_on_departed)
+	departure.place_camera(cam)
+
+
+func _on_departed() -> void:
+	Game.cross_fade(0.8)
 	Game.start_race()
 
 
@@ -68,6 +104,9 @@ func _process(delta: float) -> void:
 ## The camera sways slowly. When a dragon is selected in the menu, it moves towards it.
 func _move_camera(blend: float) -> void:
 	if cam == null:
+		return
+	if departure != null:
+		departure.place_camera(cam)
 		return
 	if Game.opts.has("cam"):
 		# Test helper: fixed camera, --cam=x,y,z,targetx,targety,targetz

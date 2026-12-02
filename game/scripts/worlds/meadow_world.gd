@@ -22,6 +22,15 @@ const TREE_SPOTS: Array[Vector3] = [
 
 ## Height of the roof ridge above the ground.
 const ROOF_Y := 23.0
+## House of the riders: left of the meadow (seen from the menu camera), outside the fence.
+## Size: depth, height of the walls, length. A little larger than the village houses.
+const RIDERS_HOUSE := Vector3(-98.0, 0.0, 16.0)
+const RIDERS_HOUSE_SIZE := Vector3(12.5, 5.6, 17.0)
+## The door side faces the meadow and is turned a little towards the menu camera.
+const RIDERS_HOUSE_YAW := -0.45
+const FENCE_RADIUS := 78.0
+## Half the width of the gate in the fence in front of the house, as an angle.
+const GATE_HALF_ANGLE := 0.075
 
 var stations: Array[Station] = []
 var dragons: Array[MeadowDragon] = []
@@ -33,6 +42,9 @@ var monster: MeadowMonster
 var buildings: Array[Vector3] = []
 
 var _noise := FastNoiseLite.new()
+## The riders in front of their house (dragon id -> figure) and the king, if he is visiting.
+var riders: Dictionary = {}
+var king: RiderVisual
 ## Snow-capped mountains far behind the village.
 var mountains: MeadowMountains
 
@@ -77,6 +89,7 @@ func build() -> void:
 	_trough()
 	_nest()
 	_fence()
+	_riders_house()
 	_village()
 	mountains = MeadowMountains.new()
 	add_child(mountains)
@@ -84,6 +97,7 @@ func build() -> void:
 	_trees()
 	_grass()
 	_spawn_dragons()
+	_spawn_riders()
 
 
 func height_at(x: float, z: float) -> float:
@@ -440,10 +454,28 @@ static func old_font() -> Font:
 	return f
 
 
+## Direction of the gate as seen from the middle of the meadow (angle in the x-z plane).
+static func gate_angle() -> float:
+	return atan2(RIDERS_HOUSE.z, RIDERS_HOUSE.x)
+
+
+## Middle of the gate in the fence, in front of the riders' house.
+func gate_position() -> Vector3:
+	var a := gate_angle()
+	var p := Vector3(cos(a), 0.0, sin(a)) * FENCE_RADIUS
+	p.y = height_at(p.x, p.z)
+	return p
+
+
+## True if the fence is open at this angle (the gate).
+static func in_gate(angle: float) -> bool:
+	return absf(wrapf(angle - gate_angle(), -PI, PI)) < GATE_HALF_ANGLE
+
+
 func _fence() -> void:
 	var k := MeshKit.new()
 	var n := 110
-	var radius := 78.0
+	var radius := FENCE_RADIUS
 	for i in n:
 		var a0 := TAU * i / n
 		var a1 := TAU * (i + 1) / n
@@ -451,6 +483,12 @@ func _fence() -> void:
 		var p1 := Vector3(cos(a1) * radius, 0, sin(a1) * radius)
 		p0.y = height_at(p0.x, p0.z)
 		p1.y = height_at(p1.x, p1.z)
+		# The gate in front of the riders' house stays open; its posts are taller.
+		if in_gate((a0 + a1) * 0.5):
+			if not in_gate(a0 - 0.02) or not in_gate(a1 + 0.02):
+				var post := p0 if not in_gate(a0 - 0.02) else p1
+				k.box(post + Vector3(0, 1.5, 0), Vector3(0.5, 3.4, 0.5), Basis(Vector3.UP, -a0))
+			continue
 		k.box(p0 + Vector3(0, 0.9, 0), Vector3(0.35, 2.2, 0.35), Basis(Vector3.UP, -a0))
 		var mid := (p0 + p1) * 0.5
 		var dir := p1 - p0
@@ -556,6 +594,135 @@ func _grass() -> void:
 		fx.append(Transform3D(Basis.IDENTITY.scaled(Vector3(s, s, s)), Vector3(x, height_at(x, z), z)))
 		fc.append(flower_colors[rng.randi() % flower_colors.size()])
 	scatter(fmesh, fx, fc, false)
+
+
+# ---------------------------------------------------------------- House of the riders
+
+## Door side of the house: local +x.
+static func riders_house_basis() -> Basis:
+	return Basis(Vector3.UP, RIDERS_HOUSE_YAW)
+
+
+## Middle of the door at ground level.
+func riders_door() -> Vector3:
+	var b := riders_house_basis()
+	var p := RIDERS_HOUSE + b.x * (RIDERS_HOUSE_SIZE.x * 0.5)
+	p.y = height_at(p.x, p.z)
+	return p
+
+
+## Where a rider stands in front of the house: side -1 = left of the door, +1 = right of it
+## (seen from the meadow).
+func riders_spot(side: float) -> Vector3:
+	var b := riders_house_basis()
+	var p := riders_door() + b.x * 2.4 - b.z * side * 2.3
+	p.y = height_at(p.x, p.z)
+	return p
+
+
+## White house with a blue roof, a brown wooden door with a window on each side, and the
+## names of the riders above the door in flowing, slightly rusty letters.
+func _riders_house() -> void:
+	var size := RIDERS_HOUSE_SIZE
+	var b := riders_house_basis()
+	var pos := Vector3(RIDERS_HOUSE.x, height_at(RIDERS_HOUSE.x, RIDERS_HOUSE.z) - 0.5, RIDERS_HOUSE.z)
+	var walls := MeshKit.new()
+	var roof := MeshKit.new()
+	var wood := MeshKit.new()
+	var glass := MeshKit.new()
+	# Base and chimney are white like the walls.
+	_house(pos, b, size.x, size.z, size.y, walls, roof, walls, wood, glass)
+	walls.attach(self, Mat.std(Color(0.95, 0.95, 0.93), 0.9)).name = "RidersHouseWalls"
+	roof.attach(self, Mat.surface(3, Color(0.2, 0.38, 0.75), Color(0.11, 0.22, 0.52), 0.6)).name = "RidersHouseRoof"
+	wood.attach(self, Mat.surface(2, Color(0.46, 0.29, 0.15), Color(0.3, 0.18, 0.09), 0.6)).name = "RidersHouseDoor"
+	glass.attach(self, Mat.std(Color(0.1, 0.14, 0.2), 0.12, 0.35)).name = "RidersHouseWindows"
+	buildings.append(Vector3(RIDERS_HOUSE.x, maxf(size.x, size.z) * 0.72, RIDERS_HOUSE.z))
+
+	# Lettering above the door as real 3D letters, fitted to the width of the wall
+	var text := TextMesh.new()
+	text.text = "Berenike und Antonia"
+	text.font = script_font()
+	text.font_size = 96
+	text.pixel_size = 0.012
+	text.depth = 0.16
+	text.curve_step = 1.5
+	var letters := MeshInstance3D.new()
+	letters.name = "RidersHouseSign"
+	letters.mesh = text
+	letters.material_override = Mat.shader("rust", {"amount": 0.4, "scale": 3.0})
+	var want := size.z * 0.8
+	var fit := want / maxf(text.get_aabb().size.x, 0.01)
+	# The letters face away from the wall: their front (+z) points along the door side (+x).
+	letters.basis = b * Basis(Vector3.UP, PI * 0.5) * Basis.from_scale(Vector3(fit, fit, 1.0))
+	letters.position = pos + Vector3.UP * (1.1 + size.y - 1.35) + b.x * (size.x * 0.5 + 0.08)
+	add_child(letters)
+
+
+## Flowing handwriting; if it is not available on the computer, another script font.
+static func script_font() -> Font:
+	var f := SystemFont.new()
+	f.font_names = PackedStringArray(["Segoe Script", "Lucida Handwriting", "Brush Script MT", "Monotype Corsiva",
+			"Gabriola", "Ink Free", "Comic Sans MS", "cursive"])
+	f.font_italic = true
+	f.font_weight = 700
+	f.allow_system_fallback = true
+	return f
+
+
+## The two riders stand to the left and right of their door and talk; on some visits the king
+## stands with them.
+func _spawn_riders() -> void:
+	var chance := RandomNumberGenerator.new()
+	if Game.opts.has("meadow-seed"):
+		chance.seed = int(Game.opts["meadow-seed"]) + 977
+	else:
+		chance.randomize()
+	var b := riders_house_basis()
+	var side := -1.0
+	for def in DragonRegistry.all():
+		var rider_def := Riders.for_dragon(def.id)
+		if rider_def == null:
+			continue
+		var figure := RiderVisual.new()
+		add_child(figure)
+		figure.setup(rider_def)
+		figure.position = riders_spot(side)
+		# Half turned to the meadow, half to each other.
+		var facing := (b.x + b.z * side * 0.9).normalized()
+		figure.rotation.y = atan2(-facing.x, -facing.z)
+		figure.look = side * 0.8
+		figure.set_pose(RiderVisual.Pose.TALK, true)
+		riders[def.id] = figure
+		side = -side
+	var visiting := chance.randf() < 0.45
+	if Game.opts.has("king"):
+		# Test helper: --king=1 or --king=0
+		visiting = String(Game.opts["king"]) != "0"
+	if visiting:
+		show_king()
+
+
+## Where the king stands when he visits: a few steps in front of the door, towards the gate.
+func king_spot() -> Vector3:
+	var b := riders_house_basis()
+	var p := riders_door() + b.x * 6.5 + b.z * 0.6
+	p.y = height_at(p.x, p.z)
+	return p
+
+
+## Lets the king appear near the riders' house (if he is not there already).
+func show_king() -> RiderVisual:
+	if king != null:
+		return king
+	king = RiderVisual.new()
+	add_child(king)
+	king.setup(Riders.king())
+	king.position = king_spot()
+	# He faces the house and the riders.
+	var to_house := riders_door() - king.position
+	king.rotation.y = atan2(-to_house.x, -to_house.z)
+	king.set_pose(RiderVisual.Pose.STAND, true)
+	return king
 
 
 # ---------------------------------------------------------------- Village

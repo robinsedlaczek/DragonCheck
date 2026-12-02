@@ -17,6 +17,8 @@ const PLANS := ["eat", "drink", "sleep", "stable", "roof", "ball", "swim", "bird
 
 var visual: DragonVisual
 var world: MeadowWorld
+## True while a sequence (the departure for a race) moves the dragon instead of its own plans.
+var scripted := false
 var index := 0
 var station: Station
 ## What the dragon is currently doing (for display and tests).
@@ -80,6 +82,25 @@ func setup(definition: DragonDefinition, meadow: MeadowWorld, dragon_index: int)
 	add_child(_zzz)
 
 
+## Takes the dragon out of its own life and stands it at a spot, looking in a direction. From
+## then on whoever called this moves it.
+func hold_at(pos: Vector3, yaw: float) -> void:
+	scripted = true
+	_release()
+	_steps.clear()
+	_act = Act.IDLE
+	visual.eat = 0.0
+	visual.sleep = 0.0
+	visual.walk = 0.0
+	visual.bite = 0.0
+	visual.set_pose(DragonVisual.Pose.STAND)
+	_zzz.visible = false
+	position = Vector3(pos.x, world.ground_at(pos.x, pos.z), pos.z)
+	_yaw = yaw
+	rotation = Vector3(0.0, yaw, 0.0)
+	activity = "departure"
+
+
 ## Starts at a free spot with a random first activity.
 func start_free(pos: Vector3) -> void:
 	position = Vector3(pos.x, world.ground_at(pos.x, pos.z), pos.z)
@@ -102,6 +123,8 @@ func is_at_lake() -> bool:
 
 ## The lake monster surfaces and snaps: jump back startled and - if fight - fight back.
 func monster_attack(monster: MeadowMonster, fight: bool) -> void:
+	if scripted:
+		return
 	_monster = monster
 	var swimming := _act == Act.SWIM
 	activity = "monster"
@@ -124,6 +147,8 @@ func monster_attack(monster: MeadowMonster, fight: bool) -> void:
 
 ## Can the dragon currently be invited to play ball?
 func is_free_for_play() -> bool:
+	if scripted:
+		return false
 	return activity == "wander" and not is_flying()
 
 
@@ -138,6 +163,8 @@ func invite_to_ball() -> void:
 
 
 func _process(delta: float) -> void:
+	if scripted:
+		return
 	var dt := minf(delta, 0.1)
 	_t += dt
 	_nudge = maxf(_nudge - dt, 0.0)

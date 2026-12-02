@@ -17,6 +17,8 @@ func _run() -> void:
 	if filter == "1":
 		filter = ""
 	Sfx.enabled = false
+	# Races started from the meadow begin at once; the tests of the start sequence switch it on.
+	Game.opts["no-intro"] = "1"
 	var files: Array[String] = []
 	for f in DirAccess.get_files_at(DIR):
 		if f.begins_with("test_") and f.ends_with(".gd") and f != "test_runner.gd" and f != "test_suite.gd":
