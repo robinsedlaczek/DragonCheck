@@ -20,7 +20,7 @@ Legend: ⬜ open · 🔄 in progress · ✅ done · ⚠️ done with limitations
 | 10 | Track Todesstern (S-20 to S-23) | ⚠️ | 4026 m, 1 lap; the AI needs 1:08 – shorter than the targeted 1.5 minutes |
 | 11 | Track Taubenstadt (S-24, S-25) | ✅ | 2724 m, 2 laps, AI 1:31; more than 1500 pigeons, more than 40 market stalls |
 | 12 | Documentation, EXE (D-20) | ✅ | README, test coverage, EXE rebuilt and checked with a simulated A button |
-| 13 | Addendum: slim benchmark for the frame rate (PF-01 to PF-09) | ⚠️ | built, 18 tests, trial run on one track passed; the full run over all scenes is still pending |
+| 13 | Addendum: slim benchmark for the frame rate (PF-01 to PF-09) | ✅ | built, 18 tests; first full run on 2026-12-02: all 16 race scenes meet the target, the dragon meadow is just below it (59.8 fps) – see the [performance concept](../tests/performance-concept.md) |
 | 14 | Addendum: repository language English (D-21) | ✅ | documents, file names, launcher scripts, code comments, console output and test descriptions are in English; in-game texts stay German |
 
 ### Bugs found and fixed
@@ -41,8 +41,8 @@ The new tests uncovered bugs in the previous state (details in the
 - **Frame rate:** No automated test safeguards the frame rate. The key points of the
   [concept for performance tests](../tests/performance-concept.md) have been agreed (target machine,
   60 fps, warn only, slim benchmark first). The benchmark run is built (`run-benchmark.bat`);
-  the full run over all scenes is still pending. Stage A (headless load budgets) and the
-  comparison with earlier states are still missing.
+  the first full run (2026-12-02) shows no problem in the races and the dragon meadow just below the
+  target. Stage A (headless load budgets) and the comparison with earlier states are still missing.
 - **Todesstern:** At a good minute, the race is the shortest. A second loop would lengthen it.
 - **Pigeons:** They fly fixed circular paths and do not avoid the dragons.
 - **Lake monster:** On the meadow a sound of its own is still missing (it uses existing sounds).
@@ -179,3 +179,4 @@ The new tests uncovered bugs in the previous state (details in the
 | 2026-11-29 | Correction: the active screen has 3840 × 1080, not 4K |
 | 2026-11-29 | Addendum item 14: documentation, file names, launcher scripts and benchmark tool switched to English |
 | 2026-11-29 | Addendum item 14: code comments, console output and test descriptions translated (97 files) |
+| 2026-12-02 | First full benchmark run; result recorded in the performance concept |

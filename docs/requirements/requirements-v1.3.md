@@ -1,6 +1,6 @@
 # DragonCheck – Requirements Version 1.3
 
-As of: 2026-11-29 · Status: implemented (for limitations see the implementation plan); addendum section 7 implemented, full benchmark run still pending
+As of: 2026-11-29 · Status: implemented (for limitations see the implementation plan); addendum section 7 implemented, first full benchmark run on 2026-12-02
 
 Basis: [Version 1](requirements.md), [Version 1.1](requirements-v1.1.md) and [Version 1.2](requirements-v1.2.md).
 Implementation: [Implementation plan Version 1.3](../plan/implementation-plan-v1.3.md).

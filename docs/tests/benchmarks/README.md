@@ -13,3 +13,4 @@ table. Rows marked ⚪ (disturbed) do not count.
 | Report | What |
 |---------|-----|
 | [benchmark-2026-11-29-1600.md](benchmark-2026-11-29-1600.md) | Trial run while building the benchmark: only Burg Drachenfels, 6 seconds per scene |
+| [benchmark-2026-12-02-0855.md](benchmark-2026-12-02-0855.md) | First full run (commit 7ce633a, 3840 × 1080, 30 seconds per scene): all 16 race scenes meet the target; the dragon meadow is just below it (59.8 fps on average) |

@@ -1,6 +1,6 @@
 # DragonCheck – Performance Testing Concept
 
-As of: 2026-11-29 · Status: **key points agreed (section 8); the slim benchmark is built, the rest is not yet**
+As of: 2026-11-29 · Status: **key points agreed (section 8); the slim benchmark is built and has run completely once (2026-12-02); stage A and the comparison with earlier runs are not built yet**
 
 ## 1. Starting point
 
@@ -191,6 +191,36 @@ Not yet explicitly decided – my proposal, as long as nobody objects:
 - **Further limits** (loading time, hitches, memory) from section 3: remain proposals until the first
   measured values are available.
 
+### Result of the first full run (2026-12-02)
+
+Report: [benchmark-2026-12-02-0855.md](benchmarks/benchmark-2026-12-02-0855.md). Conditions: this laptop on
+mains power, NVIDIA RTX 4000 Ada, full screen at 3840 × 1080, V-Sync off, engine in the development
+build, commit 7ce633a. No measurement was disturbed, none looks capped.
+
+| What | Full resolution | 3D image at half size |
+|------|----------------:|----------------------:|
+| Races single-player (8 tracks) | 104 to 164 fps | 208 to 444 fps |
+| Races in split screen (8 tracks) | 93 to 147 fps | 186 to 340 fps |
+| Slowest race | Vulkaninsel Feuerschlund in split screen: 93 fps, 1% low 63 | 186 fps |
+| Dragon meadow with menu | **59.8 fps, 1% low 47** | 191 fps |
+| Longest single frame in a race | 16 ms | 80 ms (once, Taubenstadt in split screen) |
+| Loading a scene | 0.2 to 1.3 s | 0.2 to 1.2 s |
+
+What this means:
+
+- **The races have no frame-rate problem on this machine and this screen.** Every race scene is at least
+  50 % above the target, also in split screen.
+- **The dragon meadow is the only scene at the limit.** It narrowly misses the target of 60 fps
+  (59.8 on average); its 1% low of 47 is above the floor of 45. The rating is "close" (yellow).
+- **The graphics card sets the limit, not the scripts.** With a quarter of the pixels the meadow runs more
+  than three times as fast (191 fps). What costs the time there has not been examined yet; candidates
+  are the 110,000 blades of grass and the mountains added in version 1.4, whose shader computes several
+  layers of noise for every pixel of a large part of the picture.
+- **A 4K screen has twice as many pixels** as the screen measured here. The meadow would then clearly miss
+  the target, and the slowest races would come close to it. This has not been measured.
+- The one long frame of 80 ms appeared once in 34 measurements and only in the pass with the reduced
+  image; whether it comes from the game or from the machine is open.
+
 ### First step: slim benchmark
 
 It is meant to answer only one question: is there a problem at all in the real game (full screen)?
@@ -206,8 +236,8 @@ It is meant to answer only one question: is there a problem at all in the real g
 
 **Status: built (2026-11-29).** Start with `run-benchmark.bat` or `tools/run-benchmark.sh`; the reports
 land in [`docs/tests/benchmarks/`](benchmarks/). A trial run on one track (6 seconds per scene)
-ran through: Burg Drachenfels single-player 149, two-player 120 fps at 3840 × 1080. The full run
-over all scenes is still pending.
+ran through: Burg Drachenfels single-player 149, two-player 120 fps at 3840 × 1080. The first full run
+over all scenes followed on 2026-12-02 (see "Result of the first full run" above).
 
 Built in addition to the plan:
 
