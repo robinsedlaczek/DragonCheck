@@ -22,15 +22,13 @@ const TREE_SPOTS: Array[Vector3] = [
 
 ## Height of the roof ridge above the ground.
 const ROOF_Y := 23.0
-## House of the riders: left of the meadow (seen from the menu camera), outside the fence.
+## House of the riders: on the meadow, to the left of the dragon stable (seen from the menu camera).
 ## Size: depth, height of the walls, length. A little larger than the village houses.
-const RIDERS_HOUSE := Vector3(-98.0, 0.0, 16.0)
+const RIDERS_HOUSE := Vector3(-30.0, 0.0, -36.0)
 const RIDERS_HOUSE_SIZE := Vector3(12.5, 5.6, 17.0)
-## The door side faces the meadow and is turned a little towards the menu camera.
-const RIDERS_HOUSE_YAW := -0.45
+## The door side faces the meadow (towards +z, where the menu camera stands).
+const RIDERS_HOUSE_YAW := -PI * 0.5
 const FENCE_RADIUS := 78.0
-## Half the width of the gate in the fence in front of the house, as an angle.
-const GATE_HALF_ANGLE := 0.075
 
 var stations: Array[Station] = []
 var dragons: Array[MeadowDragon] = []
@@ -45,6 +43,8 @@ var _noise := FastNoiseLite.new()
 ## The riders in front of their house (dragon id -> figure) and the king, if he is visiting.
 var riders: Dictionary = {}
 var king: RiderVisual
+## What each rider is doing: talking at the door or visiting her dragon.
+var rider_lives: Array[MeadowRider] = []
 ## Snow-capped mountains far behind the village.
 var mountains: MeadowMountains
 
@@ -117,6 +117,8 @@ func _spawn_dragons() -> void:
 	]
 	for t in TREE_SPOTS:
 		_blocks.append(Vector3(t.x, 3.5, t.z))
+	# The riders' house, including the place in front of the door where the riders stand
+	_blocks.append(Vector3(RIDERS_HOUSE.x, 12.0, RIDERS_HOUSE.z))
 	# Ball, flock of birds and fish
 	var chance := RandomNumberGenerator.new()
 	if Game.opts.has("meadow-seed"):
@@ -454,24 +456,6 @@ static func old_font() -> Font:
 	return f
 
 
-## Direction of the gate as seen from the middle of the meadow (angle in the x-z plane).
-static func gate_angle() -> float:
-	return atan2(RIDERS_HOUSE.z, RIDERS_HOUSE.x)
-
-
-## Middle of the gate in the fence, in front of the riders' house.
-func gate_position() -> Vector3:
-	var a := gate_angle()
-	var p := Vector3(cos(a), 0.0, sin(a)) * FENCE_RADIUS
-	p.y = height_at(p.x, p.z)
-	return p
-
-
-## True if the fence is open at this angle (the gate).
-static func in_gate(angle: float) -> bool:
-	return absf(wrapf(angle - gate_angle(), -PI, PI)) < GATE_HALF_ANGLE
-
-
 func _fence() -> void:
 	var k := MeshKit.new()
 	var n := 110
@@ -483,12 +467,6 @@ func _fence() -> void:
 		var p1 := Vector3(cos(a1) * radius, 0, sin(a1) * radius)
 		p0.y = height_at(p0.x, p0.z)
 		p1.y = height_at(p1.x, p1.z)
-		# The gate in front of the riders' house stays open; its posts are taller.
-		if in_gate((a0 + a1) * 0.5):
-			if not in_gate(a0 - 0.02) or not in_gate(a1 + 0.02):
-				var post := p0 if not in_gate(a0 - 0.02) else p1
-				k.box(post + Vector3(0, 1.5, 0), Vector3(0.5, 3.4, 0.5), Basis(Vector3.UP, -a0))
-			continue
 		k.box(p0 + Vector3(0, 0.9, 0), Vector3(0.35, 2.2, 0.35), Basis(Vector3.UP, -a0))
 		var mid := (p0 + p1) * 0.5
 		var dir := p1 - p0
@@ -630,13 +608,13 @@ func _riders_house() -> void:
 	var roof := MeshKit.new()
 	var wood := MeshKit.new()
 	var glass := MeshKit.new()
-	# Base and chimney are white like the walls.
-	_house(pos, b, size.x, size.z, size.y, walls, roof, walls, wood, glass)
+	# The base is white like the walls; the chimney is built separately (see below).
+	_house(pos, b, size.x, size.z, size.y, walls, roof, walls, wood, glass, MeshKit.new())
 	walls.attach(self, Mat.std(Color(0.95, 0.95, 0.93), 0.9)).name = "RidersHouseWalls"
 	roof.attach(self, Mat.surface(3, Color(0.2, 0.38, 0.75), Color(0.11, 0.22, 0.52), 0.6)).name = "RidersHouseRoof"
 	wood.attach(self, Mat.surface(2, Color(0.46, 0.29, 0.15), Color(0.3, 0.18, 0.09), 0.6)).name = "RidersHouseDoor"
 	glass.attach(self, Mat.std(Color(0.1, 0.14, 0.2), 0.12, 0.35)).name = "RidersHouseWindows"
-	buildings.append(Vector3(RIDERS_HOUSE.x, maxf(size.x, size.z) * 0.72, RIDERS_HOUSE.z))
+	_chimney()
 
 	# Lettering above the door as real 3D letters, fitted to the width of the wall
 	var text := TextMesh.new()
@@ -656,6 +634,93 @@ func _riders_house() -> void:
 	letters.basis = b * Basis(Vector3.UP, PI * 0.5) * Basis.from_scale(Vector3(fit, fit, 1.0))
 	letters.position = pos + Vector3.UP * (1.1 + size.y - 1.35) + b.x * (size.x * 0.5 + 0.08)
 	add_child(letters)
+
+
+## Where the chimney stands on the roof (its foot in the roof) and where its top is.
+func chimney_top() -> Vector3:
+	var size := RIDERS_HOUSE_SIZE
+	var b := riders_house_basis()
+	var eave := Vector3(RIDERS_HOUSE.x, height_at(RIDERS_HOUSE.x, RIDERS_HOUSE.z) - 0.5 + 1.1 + size.y, RIDERS_HOUSE.z)
+	var roof_h := size.x * 0.62
+	return eave + Vector3.UP * (roof_h + 1.7) + b.z * (size.z * 0.24) + b.x * (size.x * 0.12)
+
+
+## Chimney of gray stone with a cap, like those of the village houses, and smoke rising from it.
+func _chimney() -> void:
+	var b := riders_house_basis()
+	var top := chimney_top()
+	var roof_h := RIDERS_HOUSE_SIZE.x * 0.62
+	var stone := MeshKit.new()
+	var shaft_h := roof_h * 0.55 + 1.7
+	stone.box(top - Vector3.UP * (shaft_h * 0.5), Vector3(1.5, shaft_h, 1.5), b, 1.0)
+	# Projecting rim and cap on four little posts
+	stone.box(top - Vector3.UP * 0.25, Vector3(1.9, 0.3, 1.9), b, 1.0)
+	for sx: float in [-1.0, 1.0]:
+		for sz: float in [-1.0, 1.0]:
+			stone.box(top + Vector3.UP * 0.2 + b.x * sx * 0.6 + b.z * sz * 0.6, Vector3(0.22, 0.5, 0.22), b)
+	stone.box(top + Vector3.UP * 0.55, Vector3(2.0, 0.22, 2.0), b, 1.0)
+	stone.attach(self, _stone).name = "RidersHouseChimney"
+
+	# Smoke: soft gray puffs that rise, grow, drift with the wind and dissolve
+	var process := ParticleProcessMaterial.new()
+	process.direction = Vector3(0, 1, 0)
+	process.spread = 14.0
+	process.initial_velocity_min = 1.3
+	process.initial_velocity_max = 2.0
+	# A light wind carries the smoke to the side.
+	process.gravity = Vector3(0.45, 0.25, 0.2)
+	process.damping_min = 0.15
+	process.damping_max = 0.3
+	process.scale_min = 0.7
+	process.scale_max = 1.2
+	process.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+	process.emission_sphere_radius = 0.35
+	var grow := Curve.new()
+	grow.add_point(Vector2(0.0, 0.25))
+	grow.add_point(Vector2(0.4, 0.7))
+	grow.add_point(Vector2(1.0, 1.0))
+	var grow_tex := CurveTexture.new()
+	grow_tex.curve = grow
+	process.scale_curve = grow_tex
+	var ramp := Gradient.new()
+	ramp.offsets = PackedFloat32Array([0.0, 0.12, 0.6, 1.0])
+	ramp.colors = PackedColorArray([Color(0.5, 0.5, 0.52, 0.0), Color(0.6, 0.6, 0.62, 0.55), Color(0.78, 0.78, 0.8, 0.3), Color(0.9, 0.9, 0.92, 0.0)])
+	var ramp_tex := GradientTexture1D.new()
+	ramp_tex.gradient = ramp
+	process.color_ramp = ramp_tex
+	var puff := Gradient.new()
+	puff.offsets = PackedFloat32Array([0.0, 0.5, 1.0])
+	puff.colors = PackedColorArray([Color(1, 1, 1, 1), Color(1, 1, 1, 0.55), Color(1, 1, 1, 0)])
+	var puff_tex := GradientTexture2D.new()
+	puff_tex.gradient = puff
+	puff_tex.fill = GradientTexture2D.FILL_RADIAL
+	puff_tex.fill_from = Vector2(0.5, 0.5)
+	puff_tex.fill_to = Vector2(0.5, 0.0)
+	puff_tex.width = 64
+	puff_tex.height = 64
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.vertex_color_use_as_albedo = true
+	mat.albedo_texture = puff_tex
+	mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	mat.billboard_keep_scale = true
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var quad := QuadMesh.new()
+	quad.size = Vector2(3.4, 3.4)
+	quad.material = mat
+	var smoke := GPUParticles3D.new()
+	smoke.name = "ChimneySmoke"
+	smoke.amount = 46
+	smoke.lifetime = 7.0
+	smoke.preprocess = 7.0
+	smoke.local_coords = false
+	smoke.process_material = process
+	smoke.draw_pass_1 = quad
+	smoke.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	smoke.visibility_aabb = AABB(Vector3(-12, -2, -12), Vector3(30, 26, 26))
+	smoke.position = top + Vector3.UP * 0.4
+	add_child(smoke)
 
 
 ## Flowing handwriting; if it is not available on the computer, another script font.
@@ -693,6 +758,12 @@ func _spawn_riders() -> void:
 		figure.look = side * 0.8
 		figure.set_pose(RiderVisual.Pose.TALK, true)
 		riders[def.id] = figure
+		for d in dragons:
+			if d.visual.def.id == def.id:
+				var life := MeadowRider.new()
+				add_child(life)
+				life.setup(self, figure, d, chance.randi())
+				rider_lives.append(life)
 		side = -side
 	var visiting := chance.randf() < 0.45
 	if Game.opts.has("king"):
@@ -702,10 +773,16 @@ func _spawn_riders() -> void:
 		show_king()
 
 
-## Where the king stands when he visits: a few steps in front of the door, towards the gate.
+## The riders stop their own comings and goings (a sequence takes over).
+func stop_rider_lives() -> void:
+	for life in rider_lives:
+		life.stop()
+
+
+## Where the king stands when he visits: a few steps in front of the door.
 func king_spot() -> Vector3:
 	var b := riders_house_basis()
-	var p := riders_door() + b.x * 6.5 + b.z * 0.6
+	var p := riders_door() + b.x * 6.5 + b.z * 4.5
 	p.y = height_at(p.x, p.z)
 	return p
 
@@ -818,7 +895,7 @@ func _village() -> void:
 ## Half-timbered house: stone base, plastered walls, gable roof, chimney, door and windows.
 ## The door is on the local +x side, the ridge runs along the local z axis.
 func _house(pos: Vector3, b: Basis, w: float, d: float, wall_h: float, plaster: MeshKit, roof: MeshKit,
-		stone: MeshKit, wood: MeshKit, glass: MeshKit) -> void:
+		stone: MeshKit, wood: MeshKit, glass: MeshKit, chimney: MeshKit = null) -> void:
 	var up := Vector3.UP
 	stone.box(pos + up * 0.3, Vector3(w + 0.5, 1.6, d + 0.5), b, 1.0)
 	plaster.box(pos + up * (1.1 + wall_h * 0.5), Vector3(w, wall_h, d), b, 1.0)
@@ -829,7 +906,7 @@ func _house(pos: Vector3, b: Basis, w: float, d: float, wall_h: float, plaster: 
 		# Plastered gable wall, just in front of the roof gable
 		var end := eave + b.z * s * (d * 0.5 + 0.82)
 		plaster.tri_out(end - b.x * w * 0.5, end + up * roof_h * 0.94, end + b.x * w * 0.5, b.z * s)
-	stone.box(eave + up * (roof_h * 0.72) + b.z * (d * 0.24) + b.x * (w * 0.16), Vector3(1.1, roof_h * 0.9, 1.1), b, 1.0)
+	(chimney if chimney != null else stone).box(eave + up * (roof_h * 0.72) + b.z * (d * 0.24) + b.x * (w * 0.16), Vector3(1.1, roof_h * 0.9, 1.1), b, 1.0)
 	wood.box(pos + up * 2.2 + b.x * (w * 0.5 + 0.06), Vector3(0.16, 2.6, 1.5), b)
 	var floors := 2 if wall_h > 6.0 else 1
 	for f in floors:

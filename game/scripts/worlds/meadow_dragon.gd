@@ -19,6 +19,7 @@ var visual: DragonVisual
 var world: MeadowWorld
 ## True while a sequence (the departure for a race) moves the dragon instead of its own plans.
 var scripted := false
+var _visited := false
 var index := 0
 var station: Station
 ## What the dragon is currently doing (for display and tests).
@@ -99,6 +100,47 @@ func hold_at(pos: Vector3, yaw: float) -> void:
 	_yaw = yaw
 	rotation = Vector3(0.0, yaw, 0.0)
 	activity = "departure"
+
+
+## Can its rider come over and stroke it right now? Only when it stands, eats or sleeps on the
+## open meadow - not in the air, in the lake, in the stable or while playing.
+func can_be_visited() -> bool:
+	if scripted or not (_act == Act.IDLE or _act == Act.EAT or _act == Act.SLEEP):
+		return false
+	if position.y > world.height_at(position.x, position.z) + 1.2:
+		return false
+	var in_stable := absf(position.x - MeadowWorld.STABLE.x) < MeadowWorld.STABLE_SIZE.x * 0.5 + 1.5 \
+			and absf(position.z - MeadowWorld.STABLE.z) < MeadowWorld.STABLE_SIZE.z * 0.5 + 1.5
+	var at_lake := Vector2(position.x - MeadowWorld.POND.x, position.z - MeadowWorld.POND.z).length() < MeadowWorld.POND_RADIUS + 3.0
+	return not in_stable and not at_lake
+
+
+## Asks the dragon to stay where it is for this many seconds, because its rider is coming.
+## Returns true if it waits.
+func wait_for_visit(seconds: float) -> bool:
+	if not can_be_visited():
+		return false
+	_timer = maxf(_timer, seconds)
+	if _act == Act.SLEEP:
+		_sleep_total = maxf(_sleep_total, _timer)
+	_visited = true
+	return true
+
+
+## Is it (still) waiting for its rider?
+func is_waiting_for_visit() -> bool:
+	return _visited and not scripted and (_act == Act.IDLE or _act == Act.EAT or _act == Act.SLEEP)
+
+
+func is_awake_and_idle() -> bool:
+	return _act == Act.IDLE
+
+
+## The visit is over: an awake dragon soon goes on with its day.
+func release_visit() -> void:
+	if _visited and (_act == Act.IDLE or _act == Act.EAT):
+		_timer = minf(_timer, 1.5)
+	_visited = false
 
 
 ## Starts at a free spot with a random first activity.
@@ -522,6 +564,7 @@ func _play_ball(dt: float) -> void:
 # ---------------------------------------------------------------- Steps and plans
 
 func _next() -> void:
+	_visited = false
 	if _steps.is_empty():
 		_plan()
 	var step: Dictionary = _steps.pop_front()

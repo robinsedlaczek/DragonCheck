@@ -1,7 +1,7 @@
 class_name Departure
 extends Node3D
 ## Start sequence before a race, played on the dragon meadow: the riders walk from their house
-## through the gate to their dragons, mount them, and the dragons take off and fly away.
+## to their dragons waiting in front of it, mount them, and the dragons take off and fly away.
 ## The king sees them off. A (or Enter) skips the sequence.
 
 signal finished
@@ -34,13 +34,22 @@ var _look := Vector3.ZERO
 var _hint: Label
 
 
-## Sets the scene: the dragons taking part wait inside the gate, side by side.
+## Direction in which the dragons take off: away from the house, across the meadow.
+static func flight_direction() -> Vector3:
+	var b := MeadowWorld.riders_house_basis()
+	return (b.x * 0.9 - b.z * 0.45).normalized()
+
+
+## Sets the scene: the dragons taking part wait in front of the riders' house, side by side.
 func setup(meadow: MeadowWorld, dragon_ids: Array[StringName]) -> void:
 	name = "Departure"
 	world = meadow
-	var gate := world.gate_position()
-	var inward := -Vector3(gate.x, 0.0, gate.z).normalized()
-	var along := inward.cross(Vector3.UP)
+	world.stop_rider_lives()
+	var door := world.riders_door()
+	var b := MeadowWorld.riders_house_basis()
+	var front := b.x
+	var along := b.z
+	var fly := flight_direction()
 	var taking: Array[MeadowDragon] = []
 	for id in dragon_ids:
 		for d in world.dragons:
@@ -50,21 +59,19 @@ func setup(meadow: MeadowWorld, dragon_ids: Array[StringName]) -> void:
 	for i in taking.size():
 		var d := taking[i]
 		var side := (float(i) - (taking.size() - 1) * 0.5) * 2.0
-		var spot := gate + inward * 17.0 + along * side * 7.5
-		# The dragons stand side by side, looking into the meadow - the way they will fly off.
-		var yaw := atan2(-inward.x, -inward.z)
+		var spot := door + front * 10.5 + along * side * 7.5
+		# The dragons look across the meadow - the way they will fly off.
+		var yaw := atan2(-fly.x, -fly.z)
 		d.hold_at(spot, yaw)
 		dragons.append(d)
 		_starts.append(d.position)
 		_yaws.append(yaw)
 		var rider: RiderVisual = world.riders[d.visual.def.id]
 		riders.append(rider)
-		# Route: out of the front garden, through the gate, to the side of the dragon.
+		# Route: from where she stands to the side of her dragon that faces the house.
 		var route := PackedVector3Array()
 		route.append(rider.position)
-		route.append(_on_ground(gate - inward * 4.0 + along * side * 1.2))
-		route.append(_on_ground(gate + inward * 4.0 + along * side * 1.6))
-		route.append(_on_ground(spot - along * signf(side if side != 0.0 else 1.0) * -2.6 - inward * 0.4))
+		route.append(_on_ground(spot - front * 2.7 - fly * 0.3))
 		_routes.append(route)
 		var total := 0.0
 		for k in range(1, route.size()):
@@ -73,11 +80,11 @@ func setup(meadow: MeadowWorld, dragon_ids: Array[StringName]) -> void:
 		_walked.append(0.0)
 		_from.append(Vector3.ZERO)
 	var king := world.show_king()
-	king.position = _on_ground(gate - inward * 2.5 - along * 6.5)
-	var to_gate := gate - king.position
-	king.rotation.y = atan2(-to_gate.x, -to_gate.z)
+	king.position = _on_ground(door + front * 5.0 - along * 13.0)
+	var to_dragons := door + front * 10.5 - king.position
+	king.rotation.y = atan2(-to_dragons.x, -to_dragons.z)
 	king.set_pose(RiderVisual.Pose.SALUTE)
-	_look = gate + Vector3(0, 2.0, 0)
+	_look = door + front * 8.0 + Vector3(0, 2.0, 0)
 
 
 func _on_ground(p: Vector3) -> Vector3:
@@ -236,11 +243,9 @@ func _focus() -> Vector3:
 
 ## Places the camera of the meadow: inside the fence, off to the side, looking at the action.
 func place_camera(cam: Camera3D) -> void:
-	var gate := world.gate_position()
-	var inward := -Vector3(gate.x, 0.0, gate.z).normalized()
-	var along := inward.cross(Vector3.UP)
-	# Between the lake and the tree, so that neither is in the way.
-	var pos := gate + inward * 30.0 - along * 16.0
+	var b := MeadowWorld.riders_house_basis()
+	# In the meadow between the lake and the stable, looking back at the house.
+	var pos := world.riders_door() + b.x * 24.0 - b.z * 20.0
 	pos.y = world.height_at(pos.x, pos.z) + 4.2
 	cam.look_at_from_position(pos, _look)
 	cam.fov = 44.0

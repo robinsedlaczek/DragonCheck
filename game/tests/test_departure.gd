@@ -1,6 +1,6 @@
 extends TestSuite
-## House of the riders on the dragon meadow, the riders in front of it, and the start sequence:
-## walking to the dragons, mounting and flying off.
+## House of the riders on the dragon meadow with its chimney, the riders in front of it and
+## their visits to the dragons, and the start sequence: walking to the dragons, mounting, flying off.
 
 var world: MeadowWorld
 var departure: Departure
@@ -59,27 +59,43 @@ func _run(seconds: float) -> void:
 
 # ---------------------------------------------------------------- house
 
-func test_house_stands_left_of_the_meadow() -> void:
+func test_house_stands_left_of_the_stable() -> void:
 	_build()
 	var house := MeadowWorld.RIDERS_HOUSE
-	ok(house.x < -MeadowWorld.FENCE_RADIUS, "the house stands to the left of the meadow (seen from the menu camera)")
-	ok(house.length() > MeadowWorld.FENCE_RADIUS + 8.0, "outside the fence, next to the meadow")
-	ok(house.length() < MeadowWorld.FENCE_RADIUS + 40.0, "but close to it")
 	var size := MeadowWorld.RIDERS_HOUSE_SIZE
+	var stable := MeadowWorld.STABLE
+	var stable_size := MeadowWorld.STABLE_SIZE
+	# The menu camera looks from +z towards -z, so "left" is the side of smaller x.
+	var house_right := house.x + size.z * 0.5
+	var stable_left := stable.x - stable_size.x * 0.5
+	ok(house_right < stable_left, "the house stands to the left of the dragon stable")
+	between(stable_left - house_right, 1.5, 12.0, "right next to it, with a gap between the two")
+	ok(absf(house.z - stable.z) < stable_size.z * 0.5, "side by side with the stable, not in front of or behind it")
+	ok(house.length() < MeadowWorld.FENCE_RADIUS - 15.0, "on the dragon meadow, inside the fence")
+	ok(_flat(house, MeadowWorld.POND) > MeadowWorld.POND_RADIUS + size.z * 0.5, "not in the lake")
 	# The village houses are 8 to 11 m deep, 10 to 15 m long and 4.4 or 7.4 m high.
 	ok(size.x > 11.0 and size.z > 15.0, "somewhat larger than the village houses")
 	ok(size.x < 11.0 * 1.4 and size.z < 15.0 * 1.4 and size.y < 7.4, "but not much larger")
-	var others := 0
-	for b in world.buildings:
-		if _flat(b, house) < 1.0:
-			others += 1
-		elif _flat(b, house) < 16.0:
-			others += 100
-	eq(others, 1, "no village house or tree stands in the riders' house")
-	# The door side faces the meadow.
+	# The door side faces the meadow and the menu camera.
 	var front := MeadowWorld.riders_house_basis().x
-	ok(front.dot(-house.normalized()) > 0.7, "the door faces the meadow")
-	ok(_flat(world.riders_door(), Vector3.ZERO) < house.length(), "the door is on the side towards the meadow")
+	ok(front.dot(Vector3(0, 0, 1)) > 0.95, "the door faces the meadow, towards the camera")
+	ok(world.riders_door().z > house.z, "the door is on the side towards the meadow")
+	# The dragons walk around the house.
+	var blocked := false
+	for b in world.blocks():
+		if _flat(b, house) < 1.0 and b.y >= size.z * 0.5:
+			blocked = true
+	ok(blocked, "the house is an obstacle for the walking dragons")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4
+	var inside := 0
+	for i in 200:
+		var spot := world.random_spot(rng)
+		if absf(spot.x - house.x) < size.z * 0.5 + 1.0 and absf(spot.z - house.z) < size.x * 0.5 + 1.0:
+			inside += 1
+	eq(inside, 0, "no dragon is sent to a spot inside the house")
+	for tree in MeadowWorld.TREE_SPOTS:
+		ok(absf(tree.x - house.x) > size.z * 0.5 + 2.0 or absf(tree.z - house.z) > size.x * 0.5 + 2.0, "no tree stands in the house")
 
 
 func test_house_colors_door_windows_and_lettering() -> void:
@@ -109,15 +125,33 @@ func test_house_colors_door_windows_and_lettering() -> void:
 	between(width, MeadowWorld.RIDERS_HOUSE_SIZE.z * 0.5, MeadowWorld.RIDERS_HOUSE_SIZE.z * 0.95, "the lettering fits on the wall (%.1f m)" % width)
 
 
-func test_fence_has_a_gate_in_front_of_the_house() -> void:
+func test_chimney_with_moving_smoke() -> void:
 	_build()
-	var gate := world.gate_position()
-	near(_flat(gate, Vector3.ZERO), MeadowWorld.FENCE_RADIUS, 0.01, "the gate lies on the fence")
-	ok(_flat(gate, world.riders_door()) < 25.0, "right in front of the riders' house")
-	ok(MeadowWorld.in_gate(MeadowWorld.gate_angle()), "the fence is open there")
-	ok(not MeadowWorld.in_gate(MeadowWorld.gate_angle() + 0.3), "and closed a few meters further on")
-	ok(not MeadowWorld.in_gate(0.0), "and on the other side of the meadow")
-	between(MeadowWorld.GATE_HALF_ANGLE * 2.0 * MeadowWorld.FENCE_RADIUS, 6.0, 16.0, "the gate is a few meters wide")
+	var chimney := world.get_node_or_null("RidersHouseChimney") as MeshInstance3D
+	ok(chimney != null, "a chimney stands on the roof")
+	var top := world.chimney_top()
+	var size := MeadowWorld.RIDERS_HOUSE_SIZE
+	var ridge := world.height_at(MeadowWorld.RIDERS_HOUSE.x, MeadowWorld.RIDERS_HOUSE.z) - 0.5 + 1.1 + size.y + size.x * 0.62
+	between(top.y - ridge, 0.8, 3.0, "it rises a little above the ridge of the roof")
+	ok(absf(top.x - MeadowWorld.RIDERS_HOUSE.x) < size.z * 0.5 and absf(top.z - MeadowWorld.RIDERS_HOUSE.z) < size.x * 0.5, "it stands on the house")
+	eq(chimney.mesh.surface_get_material(0), world._stone, "it is built of the same gray stone as the village chimneys")
+	var box := chimney.mesh.get_aabb()
+	ok(box.size.y > 4.0 and box.size.x < 2.6 and box.size.z < 2.6, "a slender chimney with a cap")
+	near(box.position.y + box.size.y, top.y + 0.66, 0.2, "the cap sits on top")
+	# Smoke
+	var smoke := world.get_node_or_null("ChimneySmoke") as GPUParticles3D
+	ok(smoke != null and smoke.emitting, "smoke comes out of the chimney")
+	ok(_flat(smoke.position, top) < 0.5 and smoke.position.y >= top.y, "it starts at the top of the chimney")
+	var process := smoke.process_material as ParticleProcessMaterial
+	ok(process.direction.y > 0.9 and process.initial_velocity_min > 0.5, "the smoke rises")
+	ok(Vector2(process.gravity.x, process.gravity.z).length() > 0.2, "and drifts sideways with the wind")
+	ok(smoke.lifetime >= 4.0 and smoke.amount >= 20, "many puffs that stay in the air for a while")
+	ok(not smoke.local_coords, "the puffs move freely through the air")
+	var colors := (process.color_ramp as GradientTexture1D).gradient
+	var mid := colors.sample(0.3)
+	ok(absf(mid.r - mid.b) < 0.08 and mid.r > 0.4, "the smoke is gray")
+	near(colors.sample(1.0).a, 0.0, 0.01, "and dissolves")
+	ok((process.scale_curve as CurveTexture).curve.sample(1.0) > (process.scale_curve as CurveTexture).curve.sample(0.0) * 2.0, "the puffs grow as they rise")
 
 
 func test_riders_stand_talking_next_to_the_door() -> void:
@@ -132,23 +166,20 @@ func test_riders_stand_talking_next_to_the_door() -> void:
 		eq(r.def, Riders.for_dragon(id), "the rider of %s is at the house" % id)
 		eq(r.pose, RiderVisual.Pose.TALK, "she is busy talking")
 		ok(_flat(r.position, door) < 4.5 and _flat(r.position, door) > 1.2, "she stands next to the door")
-		ok(_flat(r.position, MeadowWorld.RIDERS_HOUSE) > MeadowWorld.RIDERS_HOUSE_SIZE.x * 0.5, "in front of the house, not inside it")
+		ok(r.position.z > MeadowWorld.RIDERS_HOUSE.z + MeadowWorld.RIDERS_HOUSE_SIZE.x * 0.5, "in front of the house, not inside it")
 		sides += signf((r.position - door).dot(along))
 	near(sides, 0.0, 0.01, "one to the left and one to the right of the door")
-	# They do not walk around, even over a long time.
-	var first: RiderVisual = world.riders[&"ember"]
-	var start := first.position
-	for i in 600:
-		first._animate(0.1)
-	near(first.position.distance_to(start), 0.0, 0.001, "the riders stay where they are")
-	ok(world.get_node_or_null("SpeechBubble") == null, "no speech bubbles")
+	eq(world.rider_lives.size(), 2, "each rider has a life of her own")
+	for life in world.rider_lives:
+		eq(life.state, MeadowRider.State.HOME, "at first she is at home")
+		ok(life.wait > 5.0, "she does not set off at once")
+		eq(life.dragon.visual.def.id == &"ember", life.figure.def == Riders.for_dragon(&"ember"), "she belongs to her own dragon")
 	var labels := 0
 	for id: StringName in world.riders:
 		for child in (world.riders[id] as RiderVisual).get_children():
 			if child is Label3D:
 				labels += 1
-	eq(labels, 0, "they talk without any text")
-	# The dragons of the meadow carry nobody.
+	eq(labels, 0, "they talk without any text or speech bubbles")
 	for d in world.dragons:
 		ok(d.visual.rider == null, "%s is not ridden on the meadow" % d.visual.def.display_name)
 
@@ -158,6 +189,137 @@ func test_king_visits_now_and_then() -> void:
 	ok(world.king != null and world.king.def == Riders.king(), "sometimes the king stands at the riders' house")
 	ok(_flat(world.king.position, world.riders_door()) < 12.0, "near the door")
 	eq(world.show_king(), world.king, "asking for him again does not create a second king")
+
+
+# ---------------------------------------------------------------- stroking
+
+## Puts a dragon on the open meadow and lets it stand there for a long time.
+func _park(d: MeadowDragon, spot: Vector3) -> void:
+	d._release()
+	d._steps.clear()
+	d._steps.append({"act": MeadowDragon.Act.IDLE, "time": 300.0})
+	d._next()
+	d.visual.sleep = 0.0
+	d.visual.eat = 0.0
+	d.position = Vector3(spot.x, world.ground_at(spot.x, spot.z), spot.z)
+	d.rotation = Vector3(0.0, 0.6, 0.0)
+	d._yaw = 0.6
+
+
+func _life_of(id: StringName) -> MeadowRider:
+	for life in world.rider_lives:
+		if life.dragon.visual.def.id == id:
+			return life
+	return null
+
+
+func _step_life(life: MeadowRider, seconds: float, until: int = -1) -> float:
+	var t := 0.0
+	while t < seconds and life.state != until:
+		life.step(TestSuite.STEP)
+		life.figure._animate(TestSuite.STEP)
+		t += TestSuite.STEP
+	return t
+
+
+func test_rider_walks_to_her_dragon_strokes_it_and_walks_back() -> void:
+	_build()
+	var life := _life_of(&"azur")
+	var d := life.dragon
+	var home := life.figure.position
+	_park(d, Vector3(8.0, 0.0, 14.0))
+	ok(d.can_be_visited(), "a dragon standing on the meadow can be visited")
+	life.wait = 0.0
+	life.step(TestSuite.STEP)
+	eq(life.state, MeadowRider.State.GO, "the rider sets off to her dragon")
+	eq(life.figure.pose, RiderVisual.Pose.WALK, "walking")
+	ok(d.is_waiting_for_visit(), "the dragon waits for her")
+	var walk := _step_life(life, 60.0, MeadowRider.State.STROKE)
+	eq(life.state, MeadowRider.State.STROKE, "she arrives at her dragon")
+	between(walk, 5.0, 45.0, "after a walk across the meadow (%.0f s)" % walk)
+	ok(_flat(life.figure.position, d.position) < 4.0, "she stands right next to it")
+	ok(_flat(life.figure.position, d.position) > 1.0, "not inside it")
+	eq(life.figure.pose, RiderVisual.Pose.COMFORT, "she strokes it")
+	near(life.figure.position.y, world.height_at(life.figure.position.x, life.figure.position.z), 0.05, "standing on the ground")
+	near(_flat(d.position, Vector3(8.0, 0.0, 14.0)), 0.0, 0.05, "the dragon has stayed where it was")
+	ok(d.visual.eat > 0.1, "it lowers its head to her")
+	var stroke := _step_life(life, 30.0, MeadowRider.State.BACK)
+	eq(life.state, MeadowRider.State.BACK, "after a while she walks back")
+	between(stroke, 4.0, 9.0, "she strokes for a few seconds (%.1f s)" % stroke)
+	eq(life.visits, 1, "the visit is counted")
+	near(d.visual.eat, 0.0, 0.001, "the dragon raises its head again")
+	ok(not d.is_waiting_for_visit(), "and goes on with its day")
+	_step_life(life, 60.0, MeadowRider.State.HOME)
+	eq(life.state, MeadowRider.State.HOME, "she is back home")
+	near(life.figure.position.distance_to(home), 0.0, 0.01, "at her place next to the door")
+	eq(life.figure.pose, RiderVisual.Pose.TALK, "talking again")
+	ok(life.wait > 30.0, "the next visit is a while away")
+
+
+func test_rider_only_visits_when_the_dragon_can_be_visited() -> void:
+	_build()
+	var life := _life_of(&"ember")
+	var d := life.dragon
+	# In the air
+	_park(d, Vector3(8.0, 0.0, 14.0))
+	d._act = MeadowDragon.Act.FLY
+	ok(not d.can_be_visited(), "a flying dragon cannot be visited")
+	life.wait = 0.0
+	life.step(TestSuite.STEP)
+	eq(life.state, MeadowRider.State.HOME, "so the rider stays at home")
+	ok(life.wait > 3.0, "and looks again a little later")
+	# In the lake and in the stable
+	_park(d, MeadowWorld.POND)
+	ok(not d.can_be_visited(), "not while it is in the lake")
+	_park(d, MeadowWorld.STABLE)
+	ok(not d.can_be_visited(), "not while it is in the stable")
+	# Too far away
+	_park(d, Vector3(40.0, 0.0, 40.0))
+	ok(d.can_be_visited(), "a dragon far away could be visited")
+	life.wait = 0.0
+	life.step(TestSuite.STEP)
+	eq(life.state, MeadowRider.State.HOME, "but the way is too long for her")
+	# The dragon walks away while she is on her way: she turns back.
+	_park(d, Vector3(2.0, 0.0, 6.0))
+	life.wait = 0.0
+	life.step(TestSuite.STEP)
+	eq(life.state, MeadowRider.State.GO, "she sets off")
+	_step_life(life, 2.0)
+	d._act = MeadowDragon.Act.WALK
+	life.step(TestSuite.STEP)
+	eq(life.state, MeadowRider.State.BACK, "when the dragon leaves, she turns back")
+	eq(life.visits, 0, "that does not count as a visit")
+	# A sequence stops her.
+	world.stop_rider_lives()
+	var before := life.figure.position
+	life.wait = 0.0
+	_step_life(life, 3.0)
+	near(life.figure.position.distance_to(before), 0.0, 0.001, "once stopped she does nothing on her own")
+
+
+func test_riders_visit_now_and_then_in_a_long_stay() -> void:
+	_build()
+	var home_time := 0.0
+	var total := 0.0
+	var away_from_ground := 0
+	while total < 900.0:
+		for d in world.dragons:
+			d._process(0.1)
+		for life in world.rider_lives:
+			life.step(0.1)
+			if life.state == MeadowRider.State.HOME:
+				home_time += 0.1
+			var p := life.figure.position
+			if absf(p.y - world.height_at(p.x, p.z)) > 0.1 or p.length() > MeadowWorld.FENCE_RADIUS:
+				away_from_ground += 1
+		total += 0.1
+	var visits := 0
+	for life in world.rider_lives:
+		visits += life.visits
+	ok(visits >= 1, "in 15 minutes the riders stroke their dragons at least once (%d times)" % visits)
+	ok(visits <= 30, "but not all the time")
+	ok(home_time / (total * world.rider_lives.size()) > 0.5, "most of the time they stand at their door")
+	eq(away_from_ground, 0, "they always walk on the ground, inside the fence")
 
 
 # ---------------------------------------------------------------- start sequence
@@ -170,22 +332,23 @@ func test_riders_walk_to_their_dragons_mount_and_fly_off() -> void:
 	eq(departure.riders.size(), 2, "and both riders")
 	ok(world.king != null, "the king sees them off")
 	eq(world.king.pose, RiderVisual.Pose.SALUTE, "with a salute")
-	var gate := world.gate_position()
+	var door := world.riders_door()
 	for i in 2:
 		var d := departure.dragons[i]
 		ok(d.scripted, "%s waits instead of following its own plans" % d.visual.def.display_name)
-		ok(_flat(d.position, gate) < 25.0 and d.position.length() < MeadowWorld.FENCE_RADIUS, "it waits inside the gate")
+		ok(_flat(d.position, door) < 20.0 and _flat(d.position, door) > 6.0, "it waits in front of the riders' house")
+		ok(_flat(d.position, MeadowWorld.POND) > MeadowWorld.POND_RADIUS + 2.0, "not in the lake")
 		eq(departure.riders[i].def, Riders.for_dragon(d.visual.def.id), "its own rider will come to it")
 	ok(_flat(departure.dragons[0].position, departure.dragons[1].position) > 8.0, "the dragons stand apart")
 	eq(departure.phase, Departure.Phase.WAIT, "at first the riders still stand at the house")
-	between(departure.duration(), 8.0, 16.0, "the whole sequence takes about ten seconds (%.1f s)" % departure.duration())
+	between(departure.duration(), 6.0, 14.0, "the whole sequence takes less than a quarter of a minute (%.1f s)" % departure.duration())
 	# Walking
 	var at_house := departure.riders[0].position
-	_run(Departure.WAIT + 1.5)
+	_run(Departure.WAIT + 1.0)
 	eq(departure.phase, Departure.Phase.WALK, "then they set off")
 	eq(departure.riders[0].pose, RiderVisual.Pose.WALK, "walking")
-	ok(_flat(departure.riders[0].position, at_house) > 4.0, "away from the house")
-	ok(_flat(departure.riders[0].position, world.gate_position()) < _flat(at_house, world.gate_position()), "towards the gate")
+	ok(_flat(departure.riders[0].position, at_house) > 2.5, "away from the house")
+	ok(_flat(departure.riders[0].position, departure.dragons[0].position) < _flat(at_house, departure.dragons[0].position), "towards her dragon")
 	near(departure.riders[0].position.y, world.height_at(departure.riders[0].position.x, departure.riders[0].position.z), 0.05, "on the ground")
 	# Arriving and mounting
 	var guard := 0.0
@@ -195,7 +358,7 @@ func test_riders_walk_to_their_dragons_mount_and_fly_off() -> void:
 	eq(departure.phase, Departure.Phase.MOUNT, "when both have arrived, they mount")
 	for i in 2:
 		ok(_flat(departure.riders[i].position, departure.dragons[i].position) < 4.0, "the rider stands at her own dragon")
-		ok(departure.riders[i].position.length() < MeadowWorld.FENCE_RADIUS, "inside the meadow - she came through the gate")
+		ok(departure.riders[i].position.z > MeadowWorld.RIDERS_HOUSE.z + MeadowWorld.RIDERS_HOUSE_SIZE.x * 0.5, "in front of the house")
 	_run(Departure.MOUNT + 0.2)
 	eq(departure.phase, Departure.Phase.FLY, "then the dragons take off")
 	for i in 2:
@@ -228,6 +391,7 @@ func test_training_takes_only_one_rider() -> void:
 	var start := other.position
 	_run(6.0)
 	near(other.position.distance_to(start), 0.0, 0.001, "the other rider stays at the house")
+	ok(world.rider_lives[0].stopped and world.rider_lives[1].stopped, "during the sequence nobody wanders off to stroke a dragon")
 	var free_dragon: MeadowDragon = null
 	for d in world.dragons:
 		if d.visual.def.id == &"ember":
