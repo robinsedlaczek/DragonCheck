@@ -8,7 +8,7 @@ Legend: ⬜ open · 🔄 in progress · ✅ done · ⚠️ done with limitations
 
 | No. | Requirement | Status | Notes |
 |-----|-------------|--------|-------|
-| 1 | Throttle accelerates to the former treat speed; treat adds on top (R-20 to R-23) | ⚠️ | built and tested; AI races on all tracks in all difficulty levels finish without missed rings. Races are now clearly shorter than 1.5 minutes (see below); how the speed feels needs a playtest |
+| 1 | Throttle accelerates to the former treat speed; treat adds on top (R-20 to R-23) | ⚠️ | built and tested; AI races on all tracks in all difficulty levels finish without missed rings. Races are now clearly shorter than 1.5 minutes (see below), which is accepted; how the speed feels needs a playtest |
 | 2 | House next to the dragon stable (A-60) | ✅ | at (-30, -36), 4.5 m left of the stable, door towards the meadow; the gate in the fence is gone |
 | 3 | Chimney with moving smoke (A-62, A-63) | ✅ | gray stone with a cap; 46 soft puffs that rise, drift and dissolve |
 | 4 | Riders walk to their dragons, stroke them and walk back (A-61) | ✅ | first visit after 12 to 40 seconds, then every 45 to 100 seconds if the dragon can be visited |
@@ -77,8 +77,11 @@ AI opponents, difficulty "Einfach", from the automated tests:
 | Todesstern | 1:08 | 0:53 |
 | Taubenstadt | 1:31 | 1:11 |
 
-A player who holds the throttle all the time is faster than that. If races should again take about
-1.5 minutes, the tracks need more laps (e.g. Todesstern two instead of one).
+A player who holds the throttle all the time is faster than that.
+
+**Decided on 2026-12-03:** the races stay as short as they are; the tracks are not lengthened. (More
+laps, e.g. Todesstern two instead of one, would bring back the 1.5 minutes of version 1 if that is
+wanted later.)
 
 ## Open items
 
@@ -86,7 +89,6 @@ A player who holds the throttle all the time is faster than that. If races shoul
 - **Listening:** the string music was written as notes and checked by the tests (key, slow tempo, soft
   attack, stereo, seamless repeat), but it has not been heard by anyone. Loudness and character may need
   adjusting.
-- **Race length:** see the table above.
 - **Higher speed and tight curves:** a player at full throttle flies wider curves than before. Whether the
   rings on the tight tracks (Vulkaninsel) are still fun at full throttle is a question for the playtest;
   letting go of the throttle or braking helps.
@@ -103,3 +105,4 @@ A player who holds the throttle all the time is faster than that. If races shoul
 | 2026-12-03 | Speed model, house, chimney, stroking, start sequence and string music built |
 | 2026-12-03 | Deviation: the deliberately offset test flight (`--ai-offset`) flies without throttle, so that the ring tests stay exact |
 | 2026-12-03 | Deviation: string music at 16 kHz instead of 22 kHz – its overtones end at 4 kHz anyway, and rendering is faster |
+| 2026-12-03 | Decision: the shorter races are accepted, the tracks are not lengthened |

@@ -50,6 +50,8 @@ These points were open and are settled as follows:
    the throttle before tight curves so that it still passes through the rings.
 4. **Length of a race:** the tracks stay as they are, so races are shorter than the 1.5 minutes aimed at
    in version 1. How much shorter is measured and recorded in the implementation plan.
+   **Decided on 2026-12-03:** the shorter races (about 0:53 to 1:14 minutes) are accepted; the tracks
+   are not lengthened.
 5. **Where the house stands:** inside the fence, to the left of the dragon stable as seen from the menu
    camera, with the door towards the meadow. The gate in the fence from version 1.6 is no longer needed
    and is closed again. The dragons walk around the house.
