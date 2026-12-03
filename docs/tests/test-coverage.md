@@ -1,6 +1,6 @@
 # DragonCheck – Test coverage
 
-As of: 2026-12-02 · 211 tests in 23 files, about 3250 individual checks, run time roughly one minute.
+As of: 2026-12-03 · 221 tests in 23 files, about 3400 individual checks, run time roughly one minute.
 
 ## Running
 
@@ -36,7 +36,7 @@ Script errors in the output also count as a failure.
 | `test_players` | 5 | A/B button in the menu, device assignment, stick per player |
 | `test_dragons` | 8 | dragon data, model, poses, standing on wing claws, saddles and bridle |
 | `test_tracks` | 8 | all tracks: data, length, gradient, curves, clearance at crossings, treats, winds |
-| `test_race` | 16 | countdown, flight physics, boost, headwind, reset, ring rules, placing, result, training, split screen, pause, HUD |
+| `test_race` | 19 | countdown, flight physics, speeds (cruising, throttle, treat, both together, time to top speed), AI easing off before curves, headwind, reset, ring rules, placing, result, training, split screen, pause, HUD |
 | `test_treat` | 6 | treat back after 42 ms, the following dragon gets it, the same dragon only once per pass |
 | `test_rings` | 13 | three difficulty levels, alternating ring sizes, bouncing off and penalty in "Schwer", highlight of the next ring per player |
 | `test_ai` | 2 | AI opponent behaves the same at 20 to 144 fps and never gets stuck in the headwind |
@@ -49,14 +49,27 @@ Script errors in the output also count as a failure.
 | `test_camera` | 8 | four camera perspectives in the right order, where each one sits, following the dragon, own rider hidden on the dragon, RB / keys per player, split screen, remembered choice, training |
 | `test_breath` | 10 | shape of the stream, fire for Glut and ice for Azur, visible stream, slowing down while hit and recovering, who is hit and who is not, boost does not protect, LT instead of brake, AI opponent breathes at players only and in bursts |
 | `test_riders` | 8 | the three figures and their look after the picture, the things they carry, poses, riders on the dragons in the race, riders and king at the victory ceremony |
-| `test_departure` | 9 | riders' house (place, size, colors, door, lettering), gate in the fence, riders talking at the door, king visiting, start sequence (walking, mounting, flying off), training with one rider, skipping, start from the menu |
-| `test_music` | 10 | 8-bit music: note names and chords, notation of every piece (complete bars, playable notes, melody fits key and chords), structure of the title music, one piece of its own per track, rendering to 8-bit sound (length, loudness, pitch, loop), which piece plays when, switching the music off |
+| `test_departure` | 12 | riders' house (place next to the stable, size, colors, door, lettering), chimney and moving smoke, riders talking at the door, riders walking to their dragons, stroking them and walking back (and when they do not), king visiting, start sequence (walking, mounting, flying off), training with one rider, skipping, start from the menu |
+| `test_music` | 14 | 8-bit music: note names and chords, notation of every piece (complete bars, playable notes, melody fits key and chords), one piece of its own per track, spare piece, rendering to 8-bit sound (length, loudness, pitch, loop). String music of the meadow: notation, key, slow and full writing, soft and wide sound, seamless repeat, mellow tone, cache file. Which piece plays when, switching the music off |
 | `test_result_banner` | 8 | result banner: right edge over the full height, no darkening, order and tidiness of the contents, emphasis of the winner, new best time, dragon look, real result after a race, training |
 | `test_benchmark` | 18 | benchmark run for the frame rate: metrics from frame times, traffic-light rating, detecting a cap, scene list, report, split screen with AI pilots, reduced 3D image, headless mini benchmark run |
 
 `test_tracks` and `test_worlds` automatically apply to every track that is added in `tracks.gd`.
 
 ## Requirements and tests
+
+### Version 1.7
+
+| Requirement | Tests |
+|-------------|-------|
+| R-20, R-21 throttle accelerates to the former treat speed | `test_race.test_throttle_accelerates_to_the_former_treat_speed`, `test_dragon_flies_forward_and_levels_out` |
+| R-22, R-23 treat faster than throttle, both add up | `test_race.test_treat_is_faster_than_throttle_and_both_add_up`, `test_treat_gives_boost` |
+| Assumption: AI opponent copes with the speed | `test_race.test_ai_eases_off_before_tight_curves`, `test_worlds` (complete races on every track in all difficulty levels), `test_ai` |
+| A-60 house next to the stable | `test_departure.test_house_stands_left_of_the_stable`, `test_house_colors_door_windows_and_lettering` |
+| A-61 riders stroke their dragons | `test_departure.test_rider_walks_to_her_dragon_strokes_it_and_walks_back`, `test_rider_only_visits_when_the_dragon_can_be_visited`, `test_riders_visit_now_and_then_in_a_long_stay` |
+| A-62, A-63 chimney with moving smoke | `test_departure.test_chimney_with_moving_smoke` |
+| MU-10 calm music on the meadow | `test_music.test_title_music_on_the_meadow`, `test_meadow_piece_is_calm_and_written_for_many_strings`, `test_string_sound_is_soft_wide_and_repeats_without_a_break`; how it sounds: by ear |
+| MU-11 many strings | `test_music.test_meadow_piece_is_calm_and_written_for_many_strings`, `test_string_tone_is_mellow` |
 
 ### Version 1.6
 
@@ -191,7 +204,7 @@ Script errors in the output also count as a failure.
 | VR / Quest 3 (P-02, M-04) | No device, no Android build | open |
 | Look of the mountains and the ceremony (A-43, V-04 to V-07) | Whether the mountains look "a little frightening" and the dragons happy or crestfallen can only be judged by a human; the tests check positions, poses and parts. | Screenshots via `--shot`, `--ceremony`, playtest |
 | Cross-fade (V-02) | The test run has no picture to fade. | Screenshot shortly after the start of the ceremony |
-| How the music sounds (MU-02, MU-03, MU-05) | Whether a piece is catchy, appealing or fits its track can only be judged by ear. The tests check that the notation is correct, that the melodies stay in their key and that sound is produced. | Listening while playing |
+| How the music sounds (MU-02, MU-03, MU-05, MU-10) | Whether a piece is catchy, beautiful, calm or fits its track can only be judged by ear. The tests check that the notation is correct, that the melodies stay in their key and that sound is produced. | Listening while playing |
 | Beauty of the result banner (U-11, U-12) | A matter of taste | Screenshots, playtest |
 | Likeness of the figures (RI-02) | Whether the figures resemble the picture can only be judged by a human; the tests check colors, hair, and the things each figure carries. | Screenshots via `--showcase --riders` |
 | Feel of the breath and of the camera views (BR-04, CA-03 to CA-05) | Whether hitting an opponent is fun and the views are pleasant is a matter of play. | Playtest with controllers |

@@ -8,13 +8,13 @@ Legend: ⬜ open · 🔄 in progress · ✅ done · ⚠️ done with limitations
 
 | No. | Requirement | Status | Notes |
 |-----|-------------|--------|-------|
-| 1 | Throttle accelerates to the former treat speed; treat adds on top (R-20 to R-23) | ⬜ | |
-| 2 | House next to the dragon stable (A-60) | ⬜ | |
-| 3 | Chimney with moving smoke (A-62, A-63) | ⬜ | |
-| 4 | Riders walk to their dragons, stroke them and walk back (A-61) | ⬜ | |
-| 5 | Start sequence adapted to the new place of the house | ⬜ | |
-| 6 | Soft string music on the dragon meadow (MU-10, MU-11) | ⬜ | |
-| 7 | Tests, documentation, EXE | ⬜ | |
+| 1 | Throttle accelerates to the former treat speed; treat adds on top (R-20 to R-23) | ⚠️ | built and tested; AI races on all tracks in all difficulty levels finish without missed rings. Races are now clearly shorter than 1.5 minutes (see below); how the speed feels needs a playtest |
+| 2 | House next to the dragon stable (A-60) | ✅ | at (-30, -36), 4.5 m left of the stable, door towards the meadow; the gate in the fence is gone |
+| 3 | Chimney with moving smoke (A-62, A-63) | ✅ | gray stone with a cap; 46 soft puffs that rise, drift and dissolve |
+| 4 | Riders walk to their dragons, stroke them and walk back (A-61) | ✅ | first visit after 12 to 40 seconds, then every 45 to 100 seconds if the dragon can be visited |
+| 5 | Start sequence adapted to the new place of the house | ✅ | now about 8 seconds; seen at full speed running through into the race |
+| 6 | Soft string music on the dragon meadow (MU-10, MU-11) | ⚠️ | 72 seconds, twelve bars in D major, at least ten string voices at any time, stereo with hall; **nobody has listened to it yet** |
+| 7 | Tests, documentation, EXE | ✅ | 10 new tests (221 in total); README and test coverage updated; EXE rebuilt |
 
 ## 1. Flight speed
 
@@ -62,8 +62,44 @@ Legend: ⬜ open · 🔄 in progress · ✅ done · ⚠️ done with limitations
 - Tests for speeds, house, chimney, stroking, start sequence and string music; README, test coverage and
   this plan are kept up to date.
 
+## Measured: duration of a race with the new speed
+
+AI opponents, difficulty "Einfach", from the automated tests:
+
+| Track | Until now | Now |
+|-------|----------:|----:|
+| Burg Drachenfels | 1:19 | 1:02 |
+| Neonstadt Orbit 7 | 1:36 | 1:14 |
+| Berlin | 1:14 | 0:58 |
+| Silvesternacht | 1:30 | 1:10 |
+| Vulkaninsel Feuerschlund | 1:25 | 1:08 |
+| Wolkenreich | 1:24 | 1:05 |
+| Todesstern | 1:08 | 0:53 |
+| Taubenstadt | 1:31 | 1:11 |
+
+A player who holds the throttle all the time is faster than that. If races should again take about
+1.5 minutes, the tracks need more laps (e.g. Todesstern two instead of one).
+
+## Open items
+
+- **Playtest:** the new speed, the stroking and the start sequence at the new place have not been played.
+- **Listening:** the string music was written as notes and checked by the tests (key, slow tempo, soft
+  attack, stereo, seamless repeat), but it has not been heard by anyone. Loudness and character may need
+  adjusting.
+- **Race length:** see the table above.
+- **Higher speed and tight curves:** a player at full throttle flies wider curves than before. Whether the
+  rings on the tight tracks (Vulkaninsel) are still fun at full throttle is a question for the playtest;
+  letting go of the throttle or braking helps.
+- **First start:** the string music is rendered once (about 3 seconds in the background) and then kept
+  in a file; the meadow is silent for those seconds on the very first start.
+- **Stroking:** the rider stands at the dragon's shoulder and moves her hand; hand and dragon do not
+  touch exactly.
+
 ## Change log
 
 | Date | Change |
 |-------|----------|
 | 2026-12-03 | Plan created |
+| 2026-12-03 | Speed model, house, chimney, stroking, start sequence and string music built |
+| 2026-12-03 | Deviation: the deliberately offset test flight (`--ai-offset`) flies without throttle, so that the ring tests stay exact |
+| 2026-12-03 | Deviation: string music at 16 kHz instead of 22 kHz – its overtones end at 4 kHz anyway, and rendering is faster |

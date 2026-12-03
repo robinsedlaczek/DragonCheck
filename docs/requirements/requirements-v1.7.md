@@ -1,6 +1,6 @@
 # DragonCheck – Requirements Version 1.7
 
-As of: 2026-12-03 · Status: in progress
+As of: 2026-12-03 · Status: implemented; checked with tests and screenshots, not yet playtested, the music not yet listened to
 
 Basis: versions [1](requirements.md) to [1.6](requirements-v1.6.md).
 Implementation: [Implementation plan Version 1.7](../plan/implementation-plan-v1.7.md).
