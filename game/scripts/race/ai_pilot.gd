@@ -8,6 +8,11 @@ var race: RaceScene
 ## 0..1: how well the opponent flies.
 var skill := 0.8
 
+## Length of track over which the curve is measured, and how much of the turning circle the AI
+## dares to use.
+const CURVE_SPAN := 30.0
+const CURVE_MARGIN := 0.62
+
 var _lateral := Vector2.ZERO
 var _burst := 0.0
 var _pause := 0.0
@@ -71,11 +76,33 @@ func steer() -> Vector2:
 
 
 func throttle() -> float:
+	if racer.index == 0 and Game.opts.has("ai-offset"):
+		# Test helper: the deliberately offset flight is flown at cruising speed, so that it stays exact.
+		return 0.0
+	var limit := curve_limit()
 	# Rubber banding: if the opponent is far ahead of the players, it eases off; if it is behind, it speeds up.
 	var gap := racer.progress - race.human_progress()
 	if race.human_count() == 0:
-		return skill
-	return clampf(skill - gap / 180.0, 0.0, 1.0)
+		return minf(skill, limit)
+	return minf(clampf(skill - gap / 180.0, 0.0, 1.0), limit)
+
+
+## How much throttle the curve ahead allows (0..1). A faster dragon flies wider curves; the AI
+## looks at how sharply the track turns ahead and only goes as fast as its turning circle permits.
+func curve_limit() -> float:
+	var path := race.path
+	var s := racer.offset
+	var tightest := 1e9
+	# Radius of the curve from the change of direction over a stretch of track, at several distances.
+	for ahead: float in [8.0, 35.0, 65.0, 95.0]:
+		var a := path.tan_at(s + ahead)
+		var b := path.tan_at(s + ahead + CURVE_SPAN)
+		var angle := a.angle_to(b)
+		if angle > 0.001:
+			tightest = minf(tightest, CURVE_SPAN / angle)
+	var def := racer.def
+	var safe := def.turn_rate * tightest * CURVE_MARGIN
+	return clampf((safe - def.cruise_speed) / (def.top_speed() - def.cruise_speed), 0.0, 1.0)
 
 
 func brake() -> float:

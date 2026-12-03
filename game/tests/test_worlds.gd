@@ -57,7 +57,7 @@ func _check_course(id: StringName) -> void:
 
 func _check_race(id: StringName, seconds: float) -> void:
 	var n := "'%s'" % id
-	between(seconds, 55.0, 140.0, n + ": race duration about 1.5 minutes")
+	between(seconds, 40.0, 140.0, n + ": race duration about a minute")
 	var eaten := 0
 	for r in scene.racers:
 		ok(r.is_finished(), n + ": %s reaches the finish" % r.display_name())
@@ -98,6 +98,6 @@ func test_every_track_with_ring_rules() -> void:
 				ok(r.is_finished(), "'%s' %s: %s reaches the finish" % [t.id, name, r.display_name()])
 				eq(r.penalties, 0, "'%s' %s: %s misses no ring" % [t.id, name, r.display_name()])
 				ok(r.bounces <= 3, "'%s' %s: %s bounces off rarely at most (%d)" % [t.id, name, r.display_name(), r.bounces])
-			between(time, 55.0, 150.0, "'%s' %s: race duration" % [t.id, name])
+			between(time, 40.0, 150.0, "'%s' %s: race duration" % [t.id, name])
 			free_scene(scene)
 			scene = null

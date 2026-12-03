@@ -7,6 +7,13 @@ signal finished(racer: Racer)
 signal message(text: String, seconds: float, color: Color)
 
 const BOOST_SECONDS := 2.4
+## A treat is faster than throttle: its speed as a multiple of the top speed without throttle
+## and with full throttle (the two add up).
+const BOOST_ALONE := 1.08
+const BOOST_WITH_THROTTLE := 1.25
+## Under throttle the dragon accelerates this much faster, so that it reaches its top speed
+## in about one and a half seconds.
+const THROTTLE_ACCEL := 1.4
 const CORRIDOR := 48.0
 const MAX_PITCH := 0.84
 
@@ -178,13 +185,15 @@ func _step(dt: float) -> void:
 	roll = lerpf(roll, -_steer.x * deg_to_rad(54.0), minf(dt * 4.5, 1.0))
 
 	# Speed
-	var target := def.cruise_speed + _throttle * (def.max_speed - def.cruise_speed) - brake * def.cruise_speed * 0.55
+	var top := def.top_speed()
+	var target := def.cruise_speed + _throttle * (top - def.cruise_speed) - brake * def.cruise_speed * 0.55
 	target -= sin(pitch) * 9.0
-	var accel := def.acceleration
+	var accel := def.acceleration * lerpf(1.0, THROTTLE_ACCEL, _throttle)
 	if boost > 0.0:
+		# A treat: a little faster than full throttle, and faster still together with throttle.
 		boost -= dt
-		target = def.max_speed * def.boost_factor
-		accel *= 3.0
+		target = top * lerpf(BOOST_ALONE, BOOST_WITH_THROTTLE, _throttle)
+		accel = def.acceleration * 3.0
 	if speed > target:
 		accel = 20.0
 	# Inside the breath of another dragon: slowed down for as long as the stream hits. A boost

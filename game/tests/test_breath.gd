@@ -192,7 +192,7 @@ func test_boost_does_not_protect_and_player_is_told() -> void:
 	var texts: Array[String] = []
 	prey.message.connect(func(text: String, _s: float, _c: Color) -> void: texts.append(text))
 	prey.boost = Racer.BOOST_SECONDS
-	prey.speed = prey.def.max_speed
+	prey.speed = prey.def.top_speed()
 	pilots[0].breath_v = true
 	_hunt(2.2)
 	ok(prey.boost > 0.0, "the boost is still running")
