@@ -1,13 +1,19 @@
 extends Node
-## Background music (autoload "Music"): 8-bit pieces from ChipSongs, rendered by the ChipSynth.
+## Background music (autoload "Music"): the calm piece for strings on the dragon meadow
+## (StringPieces, rendered by the StringSynth) and the 8-bit pieces for the races and the victory
+## ceremony (ChipSongs, rendered by the ChipSynth).
 ##
-## play(id) fades from the running piece to the new one. Rendering a piece takes about a second,
-## so it happens in a background thread; a piece that is not ready yet starts as soon as it is.
+## play(id) fades from the running piece to the new one. Rendering takes about a second for an
+## 8-bit piece and several seconds for the strings, so it happens in a background thread; a piece
+## that is not ready yet starts as soon as it is. The strings are kept in a file after rendering.
 ## In test runs without sound nothing is rendered or played, but "wanted" still says which piece
 ## should be playing.
 
 const VOLUME_DB := -9.0
 const SILENT_DB := -60.0
+## Loudness of the string music and where its rendered sound is kept.
+const STRINGS_DB := -5.0
+const CACHE_DIR := "user://music"
 
 ## Switched by the player in the settings ("Musik").
 var enabled := true
@@ -36,19 +42,24 @@ func _ready() -> void:
 		add_child(p)
 		_players.append(p)
 	if not _silent and enabled:
-		# Title music first, then all other pieces one after another in the background.
-		var order: Array[StringName] = [ChipSongs.TITLE]
-		for id in ChipSongs.ids():
-			if id != ChipSongs.TITLE:
-				order.append(id)
+		# The music of the meadow first, then all other pieces one after another in the background.
+		var order: Array[StringName] = [StringPieces.MEADOW]
+		order.append_array(ChipSongs.ids())
 		_render_later(order)
 
 
 func _exit_tree() -> void:
 	ChipSynth.abort = true
+	StringSynth.abort = true
 	for task in _tasks:
 		WorkerThreadPool.wait_for_task_completion(task)
 	ChipSynth.abort = false
+	StringSynth.abort = false
+
+
+## Is there a piece with this id?
+func has_piece(id: StringName) -> bool:
+	return id == StringPieces.MEADOW or ChipSongs.has(id)
 
 
 ## True if music can be heard at all (not in test runs, not when switched off).
@@ -56,10 +67,10 @@ func audible() -> bool:
 	return enabled and not _silent and Sfx.enabled
 
 
-## Fades to the piece with this id. Unknown ids fall back to the title music.
+## Fades to the piece with this id. Unknown ids fall back to the spare piece.
 func play(id: StringName, fade: float = 1.2) -> void:
-	if not ChipSongs.has(id):
-		id = ChipSongs.TITLE
+	if not has_piece(id):
+		id = ChipSongs.SPARE
 	wanted = id
 	if not audible() or playing == id:
 		return
@@ -78,7 +89,7 @@ func stop(fade: float = 0.8) -> void:
 
 ## Makes sure a piece is rendered soon (e.g. the piece of the track that was just drawn).
 func prepare(id: StringName) -> void:
-	if audible() and ChipSongs.has(id) and not _streams.has(id):
+	if audible() and has_piece(id) and not _streams.has(id):
 		_render_one(id)
 
 
@@ -101,14 +112,15 @@ func _start(id: StringName, fade: float) -> void:
 	var p := _players[_active]
 	if _fades[_active] != null:
 		_fades[_active].kill()
+	var loud := STRINGS_DB if id == StringPieces.MEADOW else VOLUME_DB
 	p.stream = _streams[id]
-	p.volume_db = SILENT_DB if fade > 0.0 else VOLUME_DB
+	p.volume_db = SILENT_DB if fade > 0.0 else loud
 	p.play()
 	playing = id
 	if fade > 0.0:
 		var tween := create_tween()
 		tween.set_ignore_time_scale(true)
-		tween.tween_property(p, "volume_db", VOLUME_DB, fade)
+		tween.tween_property(p, "volume_db", loud, fade)
 		_fades[_active] = tween
 
 
@@ -157,13 +169,17 @@ func _render_job(ids: Array[StringName]) -> void:
 		_mutex.unlock()
 		if taken or ChipSynth.abort:
 			continue
-		var bytes := ChipSynth.render(ChipSongs.by_id(id))
+		var bytes: PackedByteArray
+		if id == StringPieces.MEADOW:
+			bytes = StringSynth.cached(StringPieces.meadow(), CACHE_DIR)
+		else:
+			bytes = ChipSynth.render(ChipSongs.by_id(id))
 		if bytes.is_empty():
 			continue
 		_rendered.call_deferred(id, bytes)
 
 
 func _rendered(id: StringName, bytes: PackedByteArray) -> void:
-	_streams[id] = ChipSynth.stream(bytes)
+	_streams[id] = StringSynth.stream(bytes) if id == StringPieces.MEADOW else ChipSynth.stream(bytes)
 	if wanted == id and playing != id and audible():
 		_start(id, 0.6)

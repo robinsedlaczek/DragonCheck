@@ -1,12 +1,14 @@
 class_name ChipSongs
 extends RefCounted
-## The pieces of music of the game as data for the ChipSynth: the title music of the dragon
-## meadow, one piece per track and the victory tune. All melodies are original.
+## The 8-bit pieces of music of the game as data for the ChipSynth: one piece per track, the
+## victory tune, and a spare piece for tracks that have none of their own. All melodies are
+## original. (The dragon meadow has its own music for strings, see StringPieces.)
 ##
 ## Notation: see ChipSynth. Per section: chords per bar and the melody per bar; optionally settings
 ## that differ from the rest of the piece (quiet middle part, other bass ...).
 
-const TITLE := &"title"
+## Plays on tracks that have no piece of their own. (Up to version 1.6 it was the title music.)
+const SPARE := &"spare"
 const VICTORY := &"victory"
 
 static var _songs: Dictionary = {}
@@ -30,24 +32,24 @@ static func by_id(id: StringName) -> Dictionary:
 	return _songs.get(id, {})
 
 
-## The piece that belongs to a track (the title music if a track has none).
+## The piece that belongs to a track (the spare piece if a track has none).
 static func for_track(track_id: StringName) -> StringName:
-	return track_id if has(track_id) and track_id != TITLE and track_id != VICTORY else TITLE
+	return track_id if has(track_id) and track_id != SPARE and track_id != VICTORY else SPARE
 
 
 static func _build() -> void:
 	if not _songs.is_empty():
 		return
-	for song: Dictionary in [_title(), _victory(), _medieval(), _scifi(), _berlin(), _silvester(),
+	for song: Dictionary in [_spare(), _victory(), _medieval(), _scifi(), _berlin(), _silvester(),
 			_volcano(), _clouds(), _deathstar(), _pigeons()]:
 		_songs[StringName(song["id"])] = song
 
 
-## Title music of the dragon meadow: adventurous and cheerful. Main theme, variation, quiet middle
-## part in the minor key, a build-up, and the theme again.
-static func _title() -> Dictionary:
+## Spare piece: adventurous and cheerful. Main theme, variation, quiet middle part in the minor
+## key, a build-up, and the theme again.
+static func _spare() -> Dictionary:
 	return {
-		"id": "title", "name": "Drachenwiese", "bpm": 132.0, "key": "C", "scale": "major",
+		"id": "spare", "name": "Abenteuer", "bpm": 132.0, "key": "C", "scale": "major",
 		"bass": "r.r.o.r.5.r.o.r.", "drums": "k.h.s.h.k.k.s.h.",
 		"order": ["intro", "theme", "variation", "quiet", "rise", "theme", "variation"],
 		"sections": {

@@ -55,7 +55,7 @@ func test_note_names_and_chords() -> void:
 
 func test_every_piece_is_written_correctly() -> void:
 	var ids := ChipSongs.ids()
-	ok(ids.size() >= 10, "title music, victory tune and eight race pieces")
+	ok(ids.size() >= 10, "spare piece, victory tune and eight race pieces")
 	for id in ids:
 		var song := ChipSongs.by_id(id)
 		var problems := ChipSynth.check(song)
@@ -75,9 +75,9 @@ func test_every_piece_is_written_correctly() -> void:
 	ok(ChipSynth.in_key_share(broken) < 1.0, "notes outside the key are noticed")
 
 
-func test_title_music_is_sophisticated() -> void:
-	var title := ChipSongs.by_id(ChipSongs.TITLE)
-	ok(ChipSynth.length_seconds(title) > 60.0, "the title music runs for more than a minute before it repeats")
+func test_spare_piece_has_several_parts() -> void:
+	var title := ChipSongs.by_id(ChipSongs.SPARE)
+	ok(ChipSynth.length_seconds(title) > 60.0, "the spare piece runs for more than a minute before it repeats")
 	ok(title["sections"].size() >= 4, "it has several different parts")
 	var used := {}
 	for part: String in title["order"]:
@@ -102,8 +102,8 @@ func test_every_track_has_its_own_piece() -> void:
 		var first := str(song["sections"][song["order"][0]]["lead"])
 		ok(not seen.has(first), "%s: its melody is not used by another track" % def.display_name)
 		seen[first] = true
-		ok(first != str(ChipSongs.by_id(ChipSongs.TITLE)["sections"]["theme"]["lead"]), "%s: differs from the title music" % def.display_name)
-	eq(ChipSongs.for_track(&"unknown_track"), ChipSongs.TITLE, "a track without a piece gets the title music")
+		ok(first != str(ChipSongs.by_id(ChipSongs.SPARE)["sections"]["theme"]["lead"]), "%s: differs from the spare piece" % def.display_name)
+	eq(ChipSongs.for_track(&"unknown_track"), ChipSongs.SPARE, "a track without a piece gets the spare piece")
 	# The characters differ: slow and dreamy in the clouds, fast in the neon city, minor on the Death Star.
 	ok(float(ChipSongs.by_id(&"clouds")["bpm"]) < float(ChipSongs.by_id(&"scifi")["bpm"]) - 30.0, "Wolkenreich is much slower than Neonstadt")
 	eq(String(ChipSongs.by_id(&"deathstar")["scale"]), "minor", "Todesstern is in a minor key")
@@ -172,14 +172,18 @@ func test_title_music_on_the_meadow() -> void:
 	Music.stop(0.0)
 	eq(Music.wanted, &"", "nothing is asked for after stop")
 	Game.show_meadow()
-	eq(Music.wanted, ChipSongs.TITLE, "on the dragon meadow the title music plays")
+	eq(Music.wanted, StringPieces.MEADOW, "on the dragon meadow the music for strings plays")
+	ok(not ChipSongs.has(StringPieces.MEADOW), "it is not one of the 8-bit pieces")
+	ok(Music.has_piece(StringPieces.MEADOW) and Music.has_piece(&"deathstar") and not Music.has_piece(&"nothing"), "the music knows the string piece and the 8-bit pieces")
+	Music.play(&"nothing")
+	eq(Music.wanted, ChipSongs.SPARE, "an unknown piece falls back to the spare piece")
 
 
 func test_race_music_follows_the_track() -> void:
 	for id: StringName in [&"deathstar", &"clouds"]:
-		Music.play(ChipSongs.TITLE)
+		Music.play(StringPieces.MEADOW)
 		scene = make_race(id)
-		eq(Music.wanted, ChipSongs.TITLE, "before the start the piece of the track is not playing yet")
+		eq(Music.wanted, StringPieces.MEADOW, "before the start the piece of the track is not playing yet")
 		start_race(scene)
 		eq(Music.wanted, id, "from the start signal the piece of the track plays (%s)" % id)
 		free_scene(scene)
@@ -212,8 +216,8 @@ func test_music_can_be_switched_off() -> void:
 	ok(not Music.enabled, "music is off")
 	ok(not bool(Save.setting("music", true)), "the choice is saved")
 	ok(not Music.audible(), "nothing can be heard")
-	Music.play(ChipSongs.TITLE)
-	eq(Music.wanted, ChipSongs.TITLE, "the game still knows which piece belongs here")
+	Music.play(StringPieces.MEADOW)
+	eq(Music.wanted, StringPieces.MEADOW, "the game still knows which piece belongs here")
 	eq(Music.playing, &"", "but nothing plays")
 	Music.set_enabled(true)
 	ok(Music.enabled and bool(Save.setting("music", false)), "music is on again and saved")
@@ -230,3 +234,150 @@ func test_music_can_be_switched_off() -> void:
 	eq(Music.enabled, was, "and back again")
 	remove_child(menu)
 	menu.free()
+
+
+# ---------------------------------------------------------------- strings on the dragon meadow
+
+## A very short piece in the notation of the string music (for quick rendering in tests).
+func _small_piece() -> Dictionary:
+	return {
+		"id": "small", "name": "Test", "key": "D", "bar_seconds": 2.0,
+		"bars": [
+			{"bass": ["D2"], "pad": ["F#3", "A3"], "melody": [["F#5", 0, 6]]},
+			{"bass": ["A1"], "pad": ["E3", "A3"], "melody": [["E5", 2, 4]]},
+		],
+	}
+
+
+## Loudness (root mean square) of a stretch of 16-bit stereo sound, both ears together.
+func _rms(bytes: PackedByteArray, from_frame: int, frames: int) -> float:
+	var sum := 0.0
+	for i in range(from_frame, from_frame + frames):
+		var l := bytes.decode_s16(i * 4)
+		var r := bytes.decode_s16(i * 4 + 2)
+		sum += float(l) * l + float(r) * r
+	return sqrt(sum / (frames * 2))
+
+
+func test_meadow_piece_is_calm_and_written_for_many_strings() -> void:
+	var piece := StringPieces.meadow()
+	eq(StringPieces.check(piece).size(), 0, "the notation of the piece has no errors")
+	ok(StringSynth.length_seconds(piece) >= 60.0, "it runs for at least a minute before it repeats")
+	ok(float(piece["bar_seconds"]) >= 4.0, "calm: every chord sounds for several seconds")
+	var bars: Array = piece["bars"]
+	ok(bars.size() >= 8, "it has many bars")
+	# Many strings: in every bar low strings, a chord of middle strings and a melody play together.
+	var fewest := 999
+	var thin := 0
+	var fast := 0
+	for bar: Dictionary in bars:
+		fewest = mini(fewest, StringSynth.players_in_bar(bar))
+		if (bar["bass"] as Array).is_empty() or (bar["pad"] as Array).size() < 3 or (bar["melody"] as Array).is_empty():
+			thin += 1
+		for m: Array in bar["melody"]:
+			if int(m[2]) < 2:
+				fast += 1
+	eq(thin, 0, "every bar has low strings, a full chord and a melody")
+	ok(fewest >= 10, "at least ten string instruments play at any time (fewest: %d)" % fewest)
+	eq(fast, 0, "calm: the melody has no quick notes")
+	# All notes belong to D major.
+	var scale := [2, 4, 6, 7, 9, 11, 1]
+	var outside := 0
+	var lowest := 200
+	var highest := 0
+	for midi in StringPieces.all_notes(piece):
+		if not scale.has(midi % 12):
+			outside += 1
+		lowest = mini(lowest, midi)
+		highest = maxi(highest, midi)
+	eq(outside, 0, "all notes belong to the key of D major")
+	ok(highest - lowest >= 36, "full: the notes span more than three octaves, from deep to high strings")
+	# Soft: slow fading in and out, a long reverb.
+	ok(float(StringSynth.VOICES["pad"]["attack"]) >= 1.0 and float(StringSynth.VOICES["bass"]["attack"]) >= 1.0, "soft: the chords fade in over more than a second")
+	ok(float(StringSynth.VOICES["pad"]["release"]) >= 2.0, "and fade out slowly")
+	ok(StringSynth.FEEDBACK > 0.8 and StringSynth.WET > 0.3, "spherical: a large hall with a long reverb")
+	# The check finds mistakes.
+	var broken := piece.duplicate(true)
+	broken["bars"][0]["pad"][0] = "X9"
+	ok(StringPieces.check(broken).size() > 0, "an unknown note is reported")
+	broken = piece.duplicate(true)
+	broken["bars"][1]["melody"] = [["F#5", 0, 5], ["D5", 3, 3]]
+	ok(StringPieces.check(broken).size() > 0, "overlapping melody notes are reported")
+
+
+func test_string_sound_is_soft_wide_and_repeats_without_a_break() -> void:
+	var piece := _small_piece()
+	var bytes := StringSynth.render(piece)
+	var frames := bytes.size() / 4
+	eq(frames, int(round(4.0 * StringSynth.RATE)), "two bars of two seconds, four bytes per moment (16 bit, two ears)")
+	var peak := 0
+	var differ := 0
+	for i in range(0, frames, 3):
+		var l := bytes.decode_s16(i * 4)
+		var r := bytes.decode_s16(i * 4 + 2)
+		peak = maxi(peak, maxi(absi(l), absi(r)))
+		if absi(l - r) > 200:
+			differ += 1
+	between(float(peak), 20000.0, 32000.0, "loud enough, but nothing is cut off")
+	ok(differ > frames / 3 / 4, "wide: the left and the right ear hear different things")
+	# Soft: no hard beginning of a note anywhere - neighbouring moments never jump far apart.
+	var biggest_step := 0
+	var before := bytes.decode_s16(0)
+	for i in range(1, frames):
+		var v := bytes.decode_s16(i * 4)
+		biggest_step = maxi(biggest_step, absi(v - before))
+		before = v
+	ok(biggest_step < 6000, "soft: the sound never jumps (largest step %d of 32767)" % biggest_step)
+	var seam := absi(bytes.decode_s16(0) - bytes.decode_s16((frames - 1) * 4))
+	ok(seam <= biggest_step, "it repeats without a click: the end runs smoothly into the beginning")
+	# The second bar starts softly (its notes fade in), yet the hall still carries the first bar.
+	var half := StringSynth.RATE / 10
+	ok(_rms(bytes, 0, half) > 50.0, "the beginning is not silent: the end of the piece still sounds in the hall")
+	# The same piece gives the same sound; another piece sounds different.
+	eq(StringSynth.render(piece), bytes, "the same piece gives the same sound every time")
+	var other := piece.duplicate(true)
+	other["bars"][0]["melody"] = [["A5", 0, 6]]
+	ok(StringSynth.render(other) != bytes, "another melody sounds different")
+	var stream := StringSynth.stream(bytes)
+	eq(stream.format, AudioStreamWAV.FORMAT_16_BITS, "16-bit sound")
+	ok(stream.stereo, "in stereo")
+	eq(stream.loop_mode, AudioStreamWAV.LOOP_FORWARD, "it repeats")
+	eq(stream.loop_end, frames, "from the very end back to the beginning")
+
+
+func test_string_tone_is_mellow() -> void:
+	# One period of the tone: a saw wave without sharp overtones.
+	var low := StringSynth._table(110.0)
+	var high := StringSynth._table(1760.0)
+	eq(low.size(), StringSynth.TABLE, "one period of the tone")
+	var peak := 0.0
+	for v in low:
+		peak = maxf(peak, absf(v))
+	near(peak, 1.0, 0.001, "at full level")
+	# A high note has only a few overtones, so its wave is nearly round: small steps.
+	var step_low := 0.0
+	var step_high := 0.0
+	for i in range(1, StringSynth.TABLE):
+		step_low = maxf(step_low, absf(low[i] - low[i - 1]))
+		step_high = maxf(step_high, absf(high[i] - high[i - 1]))
+	ok(step_high < step_low, "high notes are rounder than low ones (no overtones above 4 kHz)")
+	ok(step_low < 0.25, "even low notes have no hard edge")
+
+
+func test_rendered_strings_are_kept_in_a_file() -> void:
+	var dir := "user://music_test"
+	var piece := _small_piece()
+	var path := StringSynth.cache_path(piece, dir)
+	if FileAccess.file_exists(path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	var first := StringSynth.cached(piece, dir)
+	ok(FileAccess.file_exists(path), "after rendering the sound is written to a file")
+	eq(FileAccess.get_file_as_bytes(path), first, "the file holds exactly the rendered sound")
+	var second := StringSynth.cached(piece, dir)
+	eq(second, first, "the next time the same sound comes from the file")
+	var other := piece.duplicate(true)
+	other["bar_seconds"] = 1.5
+	ok(StringSynth.cache_path(other, dir) != path, "a changed piece gets another file")
+	StringSynth.cached(other, dir)
+	ok(not FileAccess.file_exists(path), "and the file of the old version is removed")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(StringSynth.cache_path(other, dir)))

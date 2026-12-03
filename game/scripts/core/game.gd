@@ -131,7 +131,7 @@ func show_meadow() -> void:
 	get_tree().paused = false
 	Players.assign(1)
 	_swap(MeadowScene.new())
-	Music.play(ChipSongs.TITLE)
+	Music.play(StringPieces.MEADOW)
 
 
 func start_race() -> void:
