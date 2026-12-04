@@ -66,15 +66,34 @@ func test_timeline_ring_dragon_title() -> void:
 	ok(late.distance_to(SplashScreen.CAMERA_POSITION) > 4.0, "without flying into the camera")
 	splash.set_time(SplashScreen.FLIGHT_TO)
 	ok(not splash.dragon.visible, "then it is gone")
+	# The second dragon follows through the same ring and leaves on the other side.
+	var follow := SplashScreen.FOLLOW
+	eq(splash.dragons.size(), 2, "both dragons of the game fly")
+	between(follow, 0.25, 0.8, "the second follows closely")
+	ok(splash.second.visible, "it is still there when the first is gone")
+	splash.set_time(SplashScreen.FLIGHT_FROM + 0.1)
+	ok(not splash.second.visible, "and appears a moment after the first")
+	splash.set_time(SplashScreen.PASS)
+	ok(splash.second.visible and splash.second.position.z > 10.0, "when the first passes the ring, the second is still behind it")
+	near(splash.dragon_position(SplashScreen.PASS + follow, 1).distance_to(SplashScreen.RING_CENTER), 0.0, 0.001, "it passes through the middle of the ring too")
+	var late_second := splash.dragon_position(SplashScreen.PASS + follow + 0.7, 1)
+	ok(late_second.y > 3.0 and late_second.x > 3.0, "and sweeps past on the other side, to the left of the viewer")
+	near(late_second.x, -late.x, 0.001, "mirrored")
+	for i: int in 40:
+		var t := SplashScreen.FLIGHT_FROM + i * 0.07
+		ok(splash.dragon_position(t, 0).distance_to(splash.dragon_position(t, 1)) > 8.0, "the two never come close to each other (second %.2f)" % t)
+	splash.set_time(SplashScreen.FLIGHT_TO + follow)
+	ok(not splash.second.visible, "then it is gone as well")
+	near(splash.ring_flare(SplashScreen.PASS + follow), 1.0, 0.001, "the ring flares again for the second dragon")
 	# The ring flares as the dragon passes.
 	near(splash.ring_flare(SplashScreen.PASS - 0.5), 0.0, 0.001, "before the dragon the ring glows quietly")
 	near(splash.ring_flare(SplashScreen.PASS), 1.0, 0.001, "it flares when the dragon passes")
-	ok(splash.ring_flare(SplashScreen.PASS + 0.6) < 0.5, "and calms down again")
+	ok(splash.ring_flare(SplashScreen.PASS + 1.1) < 0.5, "and calms down again")
 	near(splash.ring_flare(SplashScreen.READY), 0.0, 0.001, "completely")
 	splash.set_time(SplashScreen.PASS + 0.4)
 	ok(splash.pulse.visible and splash.pulse.scale.x > 1.0, "a second ring spreads from it")
 	# The title follows the dragon.
-	ok(SplashScreen.TITLE_FROM > SplashScreen.PASS, "the title comes after the dragon has passed")
+	ok(SplashScreen.TITLE_FROM > SplashScreen.PASS + SplashScreen.FOLLOW, "the title comes after both dragons have passed")
 	splash.set_time((SplashScreen.TITLE_FROM + SplashScreen.TITLE_TO) * 0.5)
 	between(splash.title.visible_ratio, 0.3, 0.7, "it appears letter by letter")
 	near(splash.caption.modulate.a, 0.0, 0.001, "the small lines wait")
@@ -175,8 +194,8 @@ func test_when_the_splash_screen_is_shown() -> void:
 
 
 func test_a_still_picture_for_screenshots() -> void:
-	Game.opts = {"splash": "5.0"}
+	Game.opts = {"splash": "6.0"}
 	var splash := _splash()
-	near(splash.time, 5.0, 0.001, "--splash=<second> shows that moment")
+	near(splash.time, 6.0, 0.001, "--splash=<second> shows that moment")
 	ok(not splash.is_processing(), "standing still")
 	near(splash.title.visible_ratio, 1.0, 0.001, "with the title")

@@ -1,7 +1,7 @@
 class_name SplashScreen
 extends Node3D
-## The splash screen at the start of the game: night blue, a slim golden ring, a dragon that flies
-## through it towards the viewer, then the title in gold.
+## The splash screen at the start of the game: night blue, a slim golden ring, the two dragons of the
+## game fly through it towards the viewer one after the other, then the title in gold.
 ##
 ## Everything follows one clock ("time", in seconds): set_time() shows any moment, so the screen can
 ## be tested and photographed. The finished picture stays and asks for a key: only when a key or
@@ -11,18 +11,20 @@ extends Node3D
 signal finished
 
 ## From this moment on the picture is finished and asks for a key.
-const READY := 5.0
+const READY := 5.3
 ## The ring appears.
 const RING_FROM := 0.25
 const RING_TO := 1.5
-## The dragon appears in the distance, passes the ring, and is gone.
+## The first dragon appears in the distance, passes the ring, and is gone.
 const FLIGHT_FROM := 0.9
 const PASS := 2.5
 const FLIGHT_TO := 3.4
+## The second dragon follows this much later; it sweeps past on the other side.
+const FOLLOW := 0.42
 ## The title appears letter by letter, then the line and the two small lines.
-const TITLE_FROM := 2.75
-const TITLE_TO := 3.7
-const LINES_TO := 4.5
+const TITLE_FROM := 3.1
+const TITLE_TO := 4.0
+const LINES_TO := 4.8
 ## Keys and buttons count from this moment on (a key still held from starting the game does not).
 const SKIP_AFTER := 0.5
 
@@ -41,7 +43,10 @@ const LINE_WIDTH := 520.0
 
 var time := 0.0
 var done := false
+## The dragons of both players; "dragon" is the first, "second" the one that follows.
+var dragons: Array[DragonVisual] = []
 var dragon: DragonVisual
+var second: DragonVisual
 var ring: Node3D
 var pulse: MeshInstance3D
 var title: Label
@@ -55,6 +60,7 @@ var _ring_material: StandardMaterial3D
 var _pulse_material: StandardMaterial3D
 var _ring_light: OmniLight3D
 var _rushed := false
+var _rushed_again := false
 
 
 func _ready() -> void:
@@ -84,6 +90,7 @@ func confirm() -> void:
 		return
 	if time < READY:
 		_rushed = true
+		_rushed_again = true
 		set_time(READY)
 		return
 	Sfx.play("click", -4.0, 1.4)
@@ -98,6 +105,9 @@ func advance(delta: float) -> void:
 	if time >= PASS and not _rushed:
 		_rushed = true
 		Sfx.play("boost", -12.0, 0.75)
+	if time >= PASS + FOLLOW and not _rushed_again:
+		_rushed_again = true
+		Sfx.play("boost", -13.0, 0.85)
 
 
 ## Ends the screen (once).
@@ -127,12 +137,15 @@ func set_time(seconds: float) -> void:
 	pulse.visible = spread > 0.0 and spread < 1.0
 	pulse.scale = Vector3.ONE * (1.0 + 0.9 * _ease(spread))
 	_pulse_material.albedo_color = Color(UiKit.GOLD.r, UiKit.GOLD.g, UiKit.GOLD.b, 0.55 * (1.0 - spread) * (1.0 - spread))
-	# Dragon
-	dragon.visible = time >= FLIGHT_FROM and time < FLIGHT_TO
-	var at := dragon_position(time)
-	var ahead := dragon_position(time + 0.05)
-	dragon.look_at_from_position(at, ahead, Vector3.UP)
-	dragon.rotate_object_local(Vector3.BACK, -0.55 * _ease(_span(time, PASS, FLIGHT_TO)))
+	# Dragons: the second follows the first and leans to the other side.
+	for i: int in dragons.size():
+		var own := time - FOLLOW * i
+		var side := -1.0 if i == 0 else 1.0
+		dragons[i].visible = own >= FLIGHT_FROM and own < FLIGHT_TO
+		var at := dragon_position(time, i)
+		var ahead := dragon_position(time + 0.05, i)
+		dragons[i].look_at_from_position(at, ahead, Vector3.UP)
+		dragons[i].rotate_object_local(Vector3.BACK, side * 0.55 * _ease(_span(own, PASS, FLIGHT_TO)))
 	# Title: letter by letter, then the line, then the small lines.
 	var written := _span(time, TITLE_FROM, TITLE_TO)
 	title.visible_ratio = written
@@ -152,19 +165,27 @@ func prompt_glow(seconds: float) -> float:
 	return 0.7 + 0.3 * cos((seconds - READY) * 2.4)
 
 
-## Where the dragon is at a moment: it comes straight out of the distance, passes the middle of the
-## ring at PASS and then rises to the right, past the viewer.
-func dragon_position(seconds: float) -> Vector3:
-	var z := (PASS - seconds) * SPEED
+## Where a dragon is at a moment: it comes straight out of the distance, passes the middle of the
+## ring and then rises past the viewer. The first dragon (which = 0) passes the ring at PASS and
+## leaves to the right of the viewer; the second (which = 1) follows FOLLOW later on the mirrored
+## path and leaves to the left.
+func dragon_position(seconds: float, which: int = 0) -> Vector3:
+	var side := 1.0 if which == 0 else -1.0
+	var z := (PASS + FOLLOW * which - seconds) * SPEED
 	if z >= 0.0:
-		# Out of the distance, from a little to the left and below.
-		return RING_CENTER + Vector3(z * 0.05, -z * 0.035, z)
+		# Out of the distance, from a little to the side and below.
+		return RING_CENTER + Vector3(side * z * 0.05, -z * 0.035, z)
 	var k := -z / absf(CAMERA_POSITION.z)
-	return RING_CENTER + Vector3(-5.2 * k * k, 4.6 * k * k, z)
+	return RING_CENTER + Vector3(side * -5.2 * k * k, 4.6 * k * k, z)
 
 
-## How strongly the ring flares (0..1): it rises quickly as the dragon passes and dies away.
+## How strongly the ring flares (0..1): it rises quickly as a dragon passes and dies away; the
+## second dragon makes it flare once more.
 func ring_flare(seconds: float) -> float:
+	return maxf(_flare(seconds), _flare(seconds - FOLLOW))
+
+
+static func _flare(seconds: float) -> float:
 	if seconds < PASS - 0.15:
 		return 0.0
 	if seconds < PASS:
@@ -295,11 +316,15 @@ func _build_world() -> void:
 	sparks.position = RING_CENTER + Vector3(0.0, 0.0, 2.0)
 	add_child(sparks)
 
-	dragon = DragonVisual.new()
-	add_child(dragon)
-	dragon.setup(DragonRegistry.by_id(Game.dragon_ids[0]))
-	dragon.set_pose(DragonVisual.Pose.FLY)
-	dragon.flap_rate = 1.5
+	for i: int in 2:
+		var visual := DragonVisual.new()
+		add_child(visual)
+		visual.setup(DragonRegistry.by_id(Game.dragon_ids[i]))
+		visual.set_pose(DragonVisual.Pose.FLY)
+		visual.flap_rate = 1.5 + 0.2 * i
+		dragons.append(visual)
+	dragon = dragons[0]
+	second = dragons[1]
 
 	var camera := Camera3D.new()
 	camera.fov = 50.0

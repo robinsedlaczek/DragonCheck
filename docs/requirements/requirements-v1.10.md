@@ -14,19 +14,21 @@ Tests: [Test coverage](../tests/test-coverage.md).
 | SP-02 | The splash screen is animated. | Should |
 | SP-03 | Its design is elegant and fits the game. | Must |
 | SP-04 | The splash screen stays until it is confirmed with a key or button; only then the dragon meadow comes, with a cross-fade. (Added on request, 2026-12-04.) | Must |
+| SP-05 | Both dragons come flying in the splash screen. (Added on request, 2026-12-04.) | Must |
 
 ## 2. Assumptions
 
 These points were open and are settled as follows:
 
 1. **Picture:** night blue, a slim golden ring (the rings are what the races are about), fine golden
-   sparks in the air. A dragon of the game comes out of the distance, flies through the ring towards
-   the viewer and sweeps past; the ring flares up as it passes. Then the title "DragonCheck" appears in
+   sparks in the air. The two dragons of the game come out of the distance one after the other, fly through the
+   ring towards the viewer and sweep past, the first to the right and the second to the left; the ring
+   flares up as each of them passes. Then the title "DragonCheck" appears in
    gold letter by letter, a fine line draws itself below it, and two quiet lines follow:
    "DRACHENRENNEN AM HIMMEL" and "Produziert von Berenike und Papi" (the two lines of the main menu).
-2. **Made of the game itself:** the dragon is the 3D figure of the game (the dragon of player 1), the
+2. **Made of the game itself:** the dragons are the 3D figures of the game (the dragons of player 1 and 2), the
    colors and the font are those of the menus. No pictures or fonts from elsewhere, so no license notes.
-3. **Length and confirming:** the animation takes about five seconds. Then the finished picture stays
+3. **Length and confirming:** the animation takes a good five seconds. Then the finished picture stays
    and asks for a key ("Drücke eine Taste", quietly breathing); it does not end by itself. Any key,
    controller button or mouse button confirms it. A key during the animation jumps to the finished
    picture, a second one confirms (keys do not count in the first half second, so that a key still

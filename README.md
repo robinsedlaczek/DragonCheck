@@ -87,8 +87,8 @@ cards and stops on one of them.
   the result appears.
 - The **result** is a tall banner of dragon leather at the right edge of the screen: place, name and time
   of each dragon, best time, and the menu. The middle of the picture stays free.
-- **Splash screen:** the game opens with a short animation – a golden ring in the night, a dragon
-  flies through it towards the viewer, then the title appears. The finished picture waits for a key or button
+- **Splash screen:** the game opens with a short animation – a golden ring in the night, the two
+  dragons fly through it towards the viewer one after the other, then the title appears. The finished picture waits for a key or button
   ("Drücke eine Taste") and then fades over to the dragon meadow.
 - **Music:** all music was composed for the game, written as notes and played by recorded instruments
   (sound files). On the dragon meadow a calm, wide piece for string ensemble plays. In a race every
@@ -282,8 +282,8 @@ tools/godot.sh -- --no-menu --meadow-plan=drink --monster=fight --meadow-log
 tools/godot.sh -- --no-menu --rider-visit --cam=14,16,34,-12,1,-8
 # The page with the licenses
 tools/godot.sh -- --page=licenses
-# The splash screen: one moment as a still picture (second 5), or the start without it
-tools/godot.sh -- --splash=5
+# The splash screen: one moment as a still picture (second 6), or the start without it
+tools/godot.sh -- --splash=6
 tools/godot.sh -- --no-splash
 # Start sequence on the meadow at once (with --training: one rider); --no-intro leaves it out
 tools/godot.sh -- --depart --king=1
