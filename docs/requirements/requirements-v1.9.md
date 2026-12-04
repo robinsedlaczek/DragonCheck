@@ -1,6 +1,6 @@
 # DragonCheck – Requirements Version 1.9
 
-As of: 2026-12-04 · Status: in progress
+As of: 2026-12-04 · Status: implemented as drafts – **nobody has listened to the pieces yet**; they are to be judged by ear and refined
 
 Basis: versions [1](requirements.md) to [1.8](requirements-v1.8.md).
 Implementation: [Implementation plan Version 1.9](../plan/implementation-plan-v1.9.md).
@@ -37,12 +37,12 @@ These points were open and are settled as follows:
    | Track | Idea |
    |-------|------|
    | Burg Drachenfels | a dance in an old church mode: flute and oboe over harp, drone and hand drums |
-   | Neonstadt Orbit 7 | a pulsing pattern of marimba and plucked strings, shimmering high strings, flute and glockenspiel |
+   | Neonstadt Orbit 7 | a pulsing pattern of marimba and plucked strings, shimmering high strings, flute and glockenspiel (the collection has no synthesizers; the future is told by the pattern and the bright bars) |
    | Berlin | a cheerful brass band: tuba, horns, clarinet and trumpet, snare drum |
    | Silvesternacht | a festive waltz with bells, glockenspiel and harp |
-   | Vulkaninsel Feuerschlund | dark and heavy: low brass, hammering low strings, big drum, gong and anvil |
+   | Vulkaninsel Feuerschlund | dark and heavy: low brass (horns and trombones carry the tune), hammering low strings, big drum, gong and anvil |
    | Wolkenreich | floating: harp waves, flute, high strings, hardly any drums |
-   | Todesstern | a threatening march in a minor key: snare drum, low brass, trumpets |
+   | Todesstern | a threatening march in a minor key: snare drum, low brass, trumpets – a tune of its own that quotes no film music |
    | Taubenstadt | playful: plucked strings, xylophone, clarinet and bassoon |
    | Victory ceremony | a fanfare of trumpets and horns with drums and cymbals |
 

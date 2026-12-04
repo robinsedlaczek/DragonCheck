@@ -21,6 +21,7 @@ computer, with two players in split screen, or in training. The game is played w
 | 1.6 Riders and king, riders' house, start sequence, camera perspectives, breathing fire and ice | [requirements-v1.6.md](docs/requirements/requirements-v1.6.md) | [implementation-plan-v1.6.md](docs/plan/implementation-plan-v1.6.md) |
 | 1.7 House next to the stable, stroking, chimney smoke, string music (the faster flight under throttle was withdrawn) | [requirements-v1.7.md](docs/requirements/requirements-v1.7.md) | [implementation-plan-v1.7.md](docs/plan/implementation-plan-v1.7.md) |
 | 1.8 Music played by recorded string instruments, license notes | [requirements-v1.8.md](docs/requirements/requirements-v1.8.md) | [implementation-plan-v1.8.md](docs/plan/implementation-plan-v1.8.md) |
+| 1.9 Composed music for every track and the victory ceremony (drafts) | [requirements-v1.9.md](docs/requirements/requirements-v1.9.md) | [implementation-plan-v1.9.md](docs/plan/implementation-plan-v1.9.md) |
 
 Tests: [Test coverage](docs/tests/test-coverage.md) · Draft: [Performance testing concept](docs/tests/performance-concept.md) ·
 Licenses: [Components from others](docs/licenses.md)
@@ -85,9 +86,11 @@ cards and stops on one of them.
   the result appears.
 - The **result** is a tall banner of dragon leather at the right edge of the screen: place, name and time
   of each dragon, best time, and the menu. The middle of the picture stays free.
-- **Music:** on the dragon meadow a calm, wide piece for string ensemble plays, written as notes in the
-  game and played by recorded string instruments (a sound file). In a race every track has an 8-bit piece
-  of its own from the start signal on, computed by the game itself, and a victory tune follows at the end.
+- **Music:** all music was composed for the game, written as notes and played by recorded instruments
+  (sound files). On the dragon meadow a calm, wide piece for string ensemble plays. In a race every
+  track has a piece of its own from the start signal on – a dance with flute and harp at the castle, a
+  brass band in Berlin, a waltz with bells on New Year's Eve and so on – and a fanfare follows at the
+  victory ceremony. The pieces of the tracks and the fanfare are drafts of version 1.9.
   Music can be switched off under "Einstellungen" → "Musik".
 - **Licenses:** "Einstellungen" → "Lizenzen" shows which components from others are in the game (the
   engine and the recorded instruments) with their license texts; the stick scrolls the text.
@@ -197,21 +200,25 @@ On another machine: start `Editor.bat`, *Editor → Manage Export Templates → 
 
 ## Music
 
-A piece is written as notes in the game (`scripts/audio/string_pieces.gd`). The game plays the sound
-file `game/audio/music/<id>.ogg` if there is one; a piece without a file is computed by the game
-(the 8-bit pieces always, the strings as a fallback).
+A piece is written as notes in the game: the meadow in `scripts/audio/string_pieces.gd`, the pieces of
+the tracks and the fanfare of the victory ceremony in `scripts/audio/scores.gd` (the notation is
+explained at the top of that file: instruments, chords, melody, patterns such as harp waves, and
+percussion). The game plays the sound file `game/audio/music/<id>.ogg` if there is one; a piece
+without a file is computed by the game (8-bit pieces, or the computed strings for the meadow).
 
-The sound files are rendered from the notes with recorded string instruments of the
-VSCO-2 Community Edition (CC0):
+The sound files are rendered from the notes with recorded instruments of the VSCO-2 Community Edition
+(CC0): strings, harp, woodwinds, brass, mallets and percussion.
 
 ```sh
-tools/music/setup.sh         # once: Python environment and the recordings (about 330 MB, into external/)
-tools/render-music.sh        # renders all pieces and prints a report with checks by numbers
+tools/music/setup.sh              # once: Python environment and the recordings (about 2.8 GB, into external/)
+tools/render-music.sh             # renders all pieces and prints a report with checks by numbers
+tools/render-music.sh berlin      # only one piece (or several ids)
 ```
 
 After changing the notes, render again – the test `test_music` fails as long as a sound file does not
-fit the notes. How the voices are spread over the instruments, their levels and the hall are set at the
-top of `tools/music/render.py`.
+fit the notes. For a piece of a track, instruments, levels and the place of each part are written in
+the piece itself (`parts`); for the meadow they are set at the top of `tools/music/render.py`.
+`tools/music/samples.py` lists the instruments and percussion that can be named.
 
 To use music from elsewhere, put an Ogg file named after the piece into `game/audio/music/`
 (`meadow.ogg`, or the id of a track such as `medieval.ogg`, or `victory.ogg`) and note its source and
@@ -230,7 +237,7 @@ The project is prepared (the mobile renderer and OpenXR are enabled for Android,
 ## Automated tests
 
 ```sh
-tools/run-tests.sh           # all 226 tests, about one minute
+tools/run-tests.sh           # all 229 tests, about one minute
 tools/run-tests.sh meadow    # only test files whose name contains "meadow"
 ```
 

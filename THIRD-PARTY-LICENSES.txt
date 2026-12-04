@@ -7,7 +7,7 @@ It is written by tools/write-licenses.sh; do not edit it by hand.
 Music
 ==============================================================================
 
-The string instruments are recordings from the
+The instruments of the music are recordings from the
 VSCO 2: Community Edition by Versilian Studios LLC / Sam Gossner,
 http://vis.versilstudios.net/vsco-community.html
 https://github.com/sgossner/VSCO-2-CE

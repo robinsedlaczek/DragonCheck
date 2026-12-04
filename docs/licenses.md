@@ -20,11 +20,12 @@ what that license demands and how the project meets it. It is a careful summary,
 |-----------|---------|--------------------------|---------------|
 | **Godot Engine 4.7.2** – the EXE is the engine with the game packed into it | MIT (called "Expat" in the engine's own list) | The copyright notice and the license text go with every copy. | Complete text in the game ("Lizenzen") and in `THIRD-PARTY-LICENSES.txt` |
 | **Components built into the engine** – about 100, e.g. FreeType and HarfBuzz (text), Mbed TLS, zlib, Jolt Physics, the decoders for Ogg music, the fonts of the engine | permissive licenses: mostly MIT, BSD, Apache-2.0, Zlib; also FTL, OFL-1.1, MPL-2.0, BSL-1.0, CC-BY-4.0 and a few others | Their notices and license texts go with every copy. None of them demands that the game's own code be published. | Same places: the list of components and all license texts are asked from the engine itself, so they fit the engine version exactly |
-| **Recorded string instruments** – VSCO 2: Community Edition, Versilian Studios LLC / Sam Gossner. The game contains only the finished music (`game/audio/music/*.ogg`), not the recordings themselves | CC0 1.0 (public domain dedication) | Nothing. The makers ask for a credit and a link. | Credit and link at the top of the same text |
+| **Recorded instruments** (strings, harp, woodwinds, brass, mallets, percussion) – VSCO 2: Community Edition, Versilian Studios LLC / Sam Gossner. The game contains only the finished music (`game/audio/music/*.ogg`), not the recordings themselves | CC0 1.0 (public domain dedication) | Nothing. The makers ask for a credit and a link. | Credit and link at the top of the same text |
 | **Fonts** | – | – | The game ships no fonts of its own. Texts use fonts of the player's computer or the fonts inside the engine (covered above). |
 
 Everything else – program code, dragons, tracks, worlds, sound effects, the 8-bit music and the notes of
-the string music – was made for this project.
+all pieces of music – was made for this project. The music was composed for the game; no piece quotes
+music by others.
 
 ## What is only used to make the game
 
@@ -39,7 +40,9 @@ the files produced with them.
 | Git | version control, downloading the recordings | GPL-2.0 |
 
 The recordings of the VSCO-2 Community Edition are downloaded into `external/` (ignored by git) and
-are not part of the repository.
+are not part of the repository. Since version 1.9 more instruments of the same collection are used
+(woodwinds, brass, harp, mallets, percussion); no further library was added, so the license notes
+stay as they are.
 
 ## Rules for the future
 

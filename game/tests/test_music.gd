@@ -400,11 +400,12 @@ func test_meadow_music_comes_from_a_sound_file() -> void:
 
 
 func test_piece_without_a_sound_file_is_computed() -> void:
-	eq(Music.file_for(ChipSongs.VICTORY), "", "the victory tune has no sound file")
-	ok(Music.file_stream(ChipSongs.VICTORY) == null, "so there is no stream from a file")
-	near(Music.loudness(ChipSongs.VICTORY), Music.VOLUME_DB, 0.001, "it is played at the level of the 8-bit pieces")
+	# The spare piece (for a future track without music of its own) is the one that is still computed.
+	eq(Music.file_for(ChipSongs.SPARE), "", "the spare piece has no sound file")
+	ok(Music.file_stream(ChipSongs.SPARE) == null, "so there is no stream from a file")
+	near(Music.loudness(ChipSongs.SPARE), Music.VOLUME_DB, 0.001, "it is played at the level of the 8-bit pieces")
 	eq(Music.file_for(&"no_such_piece"), "", "an unknown piece has no file either")
-	ok(Music.has_piece(ChipSongs.VICTORY), "the piece is still there and computed by the game")
+	ok(Music.has_piece(ChipSongs.SPARE), "the piece is still there and computed by the game")
 	ok(not StringSynth.render(_small_piece()).is_empty(), "the computed strings still work as the fallback")
 
 
@@ -420,6 +421,113 @@ func test_sound_file_was_rendered_from_the_current_notes() -> void:
 		var rendered: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
 		var current: Variant = JSON.parse_string(JSON.stringify(StringPieces.as_numbers(StringPieces.by_id(id))))
 		ok(rendered == current, "the sound file of '%s' matches the notes in the game (else run tools/render-music.sh)" % id)
+	for id in Scores.ids():
+		var path := folder.path_join("%s.json" % id)
+		ok(FileAccess.file_exists(path), "the notes the file of '%s' was rendered from are kept" % id)
+		var rendered: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+		var current: Variant = JSON.parse_string(JSON.stringify(Scores.as_numbers(Scores.by_id(id))))
+		ok(rendered == current, "the sound file of '%s' matches the notes in the game (else run tools/render-music.sh %s)" % [id, id])
+
+
+func test_every_track_and_the_ceremony_have_composed_music() -> void:
+	var wanted: Array[StringName] = [ChipSongs.VICTORY]
+	for track in Tracks.all():
+		wanted.append(ChipSongs.for_track(track.id))
+		ok(Scores.ids().has(track.id), "the track '%s' has a piece written for it" % track.id)
+	ok(Scores.ids().has(Scores.VICTORY) and Scores.VICTORY == ChipSongs.VICTORY, "and so has the victory ceremony")
+	var names := {}
+	for id in wanted:
+		var piece := Scores.by_id(id)
+		eq(Music.file_for(id), "res://audio/music/%s.ogg" % id, "'%s' has a sound file" % id)
+		var ogg := Music.file_stream(id) as AudioStreamOggVorbis
+		ok(ogg != null and ogg.loop, "it is an Ogg Vorbis file that repeats")
+		if ogg == null:
+			continue
+		near(ogg.get_length(), Scores.length_seconds(piece), 0.05, "it is as long as the written piece (%.1f s)" % Scores.length_seconds(piece))
+		between(ogg.get_length(), 15.0, 40.0, "a draft is short and repeats")
+		near(Music.loudness(id), Music.FILE_DB, 0.001, "it is played at the level of files")
+		names[String(piece["key"])] = true
+	ok(names.size() >= 7, "the pieces are in different keys (%d)" % names.size())
+	eq(ChipSongs.for_track(&"a_future_track"), ChipSongs.SPARE, "a track without a piece gets the spare one")
+
+
+func test_notation_of_the_composed_pieces() -> void:
+	var samples := FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://").path_join("../tools/music/samples.py"))
+	for id in Scores.ids():
+		var piece := Scores.by_id(id)
+		var problems := Scores.check(piece)
+		eq(problems.size(), 0, "'%s': the notation has no errors (%s)" % [id, ", ".join(problems)])
+		eq(String(piece["id"]), String(id), "it carries its id")
+		var numbers := Scores.as_numbers(piece)
+		var beats := float(numbers["beats"]) * int(numbers["bar_count"])
+		var voices: Dictionary = numbers["voices"]
+		ok(voices.has("melody") and voices.has("pad") and voices.has("bass"), "it has a melody, chords and a bass")
+		var sustained := 0
+		for part: Dictionary in numbers["parts"]:
+			var instrument := String(part["instrument"])
+			if instrument == Scores.PERCUSSION_PART:
+				ok((numbers["hits"] as Dictionary).has(part["voice"]), "percussion part '%s' has hits" % part["voice"])
+				continue
+			ok(voices.has(part["voice"]), "part '%s' has notes" % part["voice"])
+			if String(part["voice"]) == "pad" and ["violins", "violas", "cellos", "violins_trem"].has(instrument):
+				sustained += 1
+			if not samples.is_empty():
+				ok(samples.contains("\"%s\": _i(" % instrument), "the rendering script knows the instrument '%s'" % instrument)
+		ok(sustained >= 1, "a soft layer of sustained strings lies under it")
+		var in_time := true
+		for voice: String in voices:
+			for note: Array in voices[voice]:
+				if float(note[1]) < 0.0 or float(note[1]) >= beats or float(note[2]) <= 0.0 or int(note[0]) < 21 or int(note[0]) > 108:
+					in_time = false
+		ok(in_time, "every note lies within the piece and within the range of an orchestra")
+		var unknown := PackedStringArray()
+		for voice: String in numbers["hits"]:
+			for hit: Array in numbers["hits"][voice]:
+				if not samples.is_empty() and not samples.contains("\"%s\": {\"prefix\"" % hit[0]) and not unknown.has(hit[0]):
+					unknown.append(hit[0])
+		eq(unknown.size(), 0, "the rendering script knows all its percussion (%s)" % ", ".join(unknown))
+		eq((numbers["roots"] as Array).size(), int(numbers["bar_count"]), "the bass note of every bar is written down")
+		ok(not (numbers["roots"] as Array).has(-1), "every bar begins with a bass note")
+
+
+func test_voices_of_the_notation() -> void:
+	var piece := {
+		"id": "t", "beats": 8, "bar_seconds": 2.0,
+		"parts": [{"voice": "melody", "instrument": "flute"}, {"voice": "wave", "instrument": "harp"}, {"voice": "drum", "instrument": "percussion"}],
+		"chords": {"C": {"pad": "C3 E3 G3", "bass": "C2"}},
+		"every_bar": {"wave": "@pad+12:0 2 c 3", "drum": "bd/0 snare/4/0.5"},
+		"bars": [{"chord": "C", "melody": "G5/0/2 Bb5/2/1.5 E5/6"}, {"chord": "C", "melody": "C5", "drum": "swell/8"}],
+	}
+	eq(Scores.check(piece).size(), 0, "the example can be read")
+	var numbers := Scores.as_numbers(piece)
+	var voices: Dictionary = numbers["voices"]
+	eq((voices["melody"] as Array)[0], [79, 0.0, 2.0], "note / first beat / beats")
+	eq((voices["melody"] as Array)[1], [82, 2.0, 1.5], "flats and half beats")
+	eq((voices["melody"] as Array)[2], [76, 6.0, 1.0], "a note without a length lasts one beat")
+	eq((voices["melody"] as Array)[3], [72, 8.0, 8.0], "a bare note fills its bar; beats are counted from the beginning")
+	eq((voices["pad"] as Array).size(), 6, "the voices of the chord are in every bar with that chord")
+	var wave: Array = voices["wave"]
+	eq(wave[0], [60, 0.0, 2.0], "a pattern step: the lowest note of the chord, an octave higher as asked")
+	eq(wave[1], [67, 2.0, 2.0], "the third note of the chord")
+	eq([wave[2][0], wave[3][0], wave[4][0]], [60, 64, 67], "'c' plays the whole chord")
+	eq(wave[5], [72, 6.0, 2.0], "a step beyond the highest note goes on an octave higher")
+	var hits: Dictionary = numbers["hits"]
+	eq((hits["drum"] as Array)[0], ["bd", 0.0, 1.0], "a percussion hit at full loudness")
+	eq((hits["drum"] as Array)[1], ["snare", 4.0, 0.5], "and a softer one")
+	eq((hits["drum"] as Array)[2], ["swell", 16.0, 1.0], "a bar can replace the pattern; the beat after the last one is allowed")
+	eq(numbers["roots"], [0, 0], "the bass note of each bar")
+	var broken := piece.duplicate(true)
+	broken["bars"][0]["melody"] = "H5/0/2"
+	ok(Scores.check(broken).size() > 0, "an unknown note is reported")
+	broken = piece.duplicate(true)
+	broken["bars"][0]["chord"] = "Dm"
+	ok(Scores.check(broken).size() > 0, "an unknown chord is reported")
+	broken = piece.duplicate(true)
+	broken["parts"][0]["instrument"] = "kazoo"
+	ok(Scores.check(broken).size() > 0, "an unknown instrument is reported")
+	broken = piece.duplicate(true)
+	broken["every_bar"]["wave"] = "@nothing:0 1"
+	ok(Scores.check(broken).size() > 0, "a pattern over a missing voice is reported")
 
 
 func test_notes_are_written_as_numbers_for_the_rendering_script() -> void:
@@ -435,7 +543,7 @@ func test_notes_are_written_as_numbers_for_the_rendering_script() -> void:
 	eq((first["melody"] as Array)[0], [78, 0, 4], "a melody note: F#5 from the first beat for four beats")
 	var dir := ProjectSettings.globalize_path("user://music_notes_test")
 	var written := StringPieces.dump(dir)
-	eq(written.size(), StringPieces.ids().size(), "one file per piece is written")
+	eq(written.size(), StringPieces.ids().size() + Scores.ids().size(), "one file per piece is written")
 	var back: Variant = JSON.parse_string(FileAccess.get_file_as_string(written[0]))
 	ok(back is Dictionary and (back as Dictionary).has("bars"), "the file can be read again")
 	for path in written:

@@ -1,6 +1,6 @@
 # DragonCheck – Test coverage
 
-As of: 2026-12-04 · 226 tests in 24 files, about 3450 individual checks, run time roughly one minute.
+As of: 2026-12-04 · 229 tests in 24 files, about 3750 individual checks, run time roughly one minute.
 
 ## Running
 
@@ -51,13 +51,24 @@ Script errors in the output also count as a failure.
 | `test_riders` | 8 | the three figures and their look after the picture, the things they carry, poses, riders on the dragons in the race, riders and king at the victory ceremony |
 | `test_departure` | 12 | riders' house (place next to the stable, size, colors, door, lettering), chimney and moving smoke, riders talking at the door, riders walking to their dragons, stroking them and walking back (and when they do not), king visiting, start sequence (walking, mounting, flying off), training with one rider, skipping, start from the menu |
 | `test_licenses` | 3 | license text: written for the engine version in use, names every component built into the engine, contains every license text, credits the recorded instruments; the file is exactly the text the game builds; German headings in the game; no recordings in the game |
-| `test_music` | 18 | sound file of the meadow music (Ogg, repeats, as long as the written piece, rendered from the current notes), fallback without a file, notes as numbers for the rendering script. 8-bit music: note names and chords, notation of every piece (complete bars, playable notes, melody fits key and chords), one piece of its own per track, spare piece, rendering to 8-bit sound (length, loudness, pitch, loop). String music of the meadow: notation, key, slow and full writing, soft and wide sound, seamless repeat, mellow tone, cache file. Which piece plays when, switching the music off |
+| `test_music` | 21 | composed pieces of the tracks and the ceremony: a sound file each (Ogg, repeats, as long as the written piece, rendered from the current notes), notation (instruments, chords, patterns, percussion, errors are reported). sound file of the meadow music (Ogg, repeats, as long as the written piece, rendered from the current notes), fallback without a file, notes as numbers for the rendering script. 8-bit music: note names and chords, notation of every piece (complete bars, playable notes, melody fits key and chords), one piece of its own per track, spare piece, rendering to 8-bit sound (length, loudness, pitch, loop). String music of the meadow: notation, key, slow and full writing, soft and wide sound, seamless repeat, mellow tone, cache file. Which piece plays when, switching the music off |
 | `test_result_banner` | 8 | result banner: right edge over the full height, no darkening, order and tidiness of the contents, emphasis of the winner, new best time, dragon look, real result after a race, training |
 | `test_benchmark` | 18 | benchmark run for the frame rate: metrics from frame times, traffic-light rating, detecting a cap, scene list, report, split screen with AI pilots, reduced 3D image, headless mini benchmark run |
 
 `test_tracks` and `test_worlds` automatically apply to every track that is added in `tracks.gd`.
 
 ## Requirements and tests
+
+### Version 1.9
+
+| Requirement | Tests |
+|-------------|-------|
+| MU-20 all music composed, played by recorded instruments, stored as sound files | `test_music.test_every_track_and_the_ceremony_have_composed_music` (a sound file for every track and the ceremony), `test_sound_file_was_rendered_from_the_current_notes`, `test_notation_of_the_composed_pieces`, `test_voices_of_the_notation` |
+| MU-21 a piece of its own for every track | `test_music.test_every_track_and_the_ceremony_have_composed_music` (one piece per track, different keys) |
+| MU-22 expressive and spherical | `test_music.test_notation_of_the_composed_pieces` (a layer of sustained strings in every piece); how it sounds: by ear |
+| MU-23 recognizable for the world | by ear |
+| MU-24 a draft of every piece | `test_music.test_every_track_and_the_ceremony_have_composed_music` (length of a draft, repeats) |
+| LI-03 license notes when a library is added | no library was added; `test_licenses` still checks the credit for the collection |
 
 ### Version 1.8
 

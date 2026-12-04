@@ -35,10 +35,10 @@ static func text(german: bool = false) -> String:
 		lines.append("It is written by tools/write-licenses.sh; do not edit it by hand.")
 	_heading(lines, "Musik" if german else "Music")
 	if german:
-		lines.append("Die Streichinstrumente sind Aufnahmen aus der")
+		lines.append("Die Instrumente der Musik sind Aufnahmen aus der")
 		lines.append("%s von %s," % [MUSIC_CREDIT[0], MUSIC_CREDIT[1]])
 	else:
-		lines.append("The string instruments are recordings from the")
+		lines.append("The instruments of the music are recordings from the")
 		lines.append("%s by %s," % [MUSIC_CREDIT[0], MUSIC_CREDIT[1]])
 	lines.append(MUSIC_CREDIT[2])
 	lines.append(MUSIC_CREDIT[3])
