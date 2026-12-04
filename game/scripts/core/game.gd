@@ -75,6 +75,12 @@ func boot(host: Node) -> void:
 		var runner: Node = load("res://tests/test_runner.gd").new()
 		host.add_child(runner)
 		return
+	if opts.has("dump-music"):
+		# Writes the notes of the pieces as files for the rendering script (tools/render-music.sh).
+		for path in StringPieces.dump(opts["dump-music"]):
+			print("Music notes written: ", path)
+		quit.call_deferred()
+		return
 	if opts.has("bench"):
 		# Frame-rate benchmark (tools/run-benchmark.sh).
 		var bench := Benchmark.new()

@@ -1,7 +1,10 @@
 extends Node
 ## Background music (autoload "Music"): the calm piece for strings on the dragon meadow
-## (StringPieces, rendered by the StringSynth) and the 8-bit pieces for the races and the victory
-## ceremony (ChipSongs, rendered by the ChipSynth).
+## (StringPieces) and the 8-bit pieces for the races and the victory ceremony (ChipSongs).
+##
+## A piece that has a sound file in res://audio/music (<id>.ogg, played by recorded instruments,
+## see tools/render-music.sh) is played from that file. A piece without a file is computed by the
+## game itself: the strings by the StringSynth, the 8-bit pieces by the ChipSynth.
 ##
 ## play(id) fades from the running piece to the new one. Rendering takes about a second for an
 ## 8-bit piece and several seconds for the strings, so it happens in a background thread; a piece
@@ -14,6 +17,9 @@ const SILENT_DB := -60.0
 ## Loudness of the string music and where its rendered sound is kept.
 const STRINGS_DB := -5.0
 const CACHE_DIR := "user://music"
+## Where the finished sound files of pieces lie, and how loud they are played.
+const FILE_DIR := "res://audio/music"
+const FILE_DB := -3.0
 
 ## Switched by the player in the settings ("Musik").
 var enabled := true
@@ -24,6 +30,7 @@ var playing: StringName = &""
 
 var _silent := false
 var _streams: Dictionary = {}
+var _from_file: Dictionary = {}
 var _claimed: Dictionary = {}
 var _mutex := Mutex.new()
 var _tasks: Array[int] = []
@@ -43,8 +50,12 @@ func _ready() -> void:
 		_players.append(p)
 	if not _silent and enabled:
 		# The music of the meadow first, then all other pieces one after another in the background.
-		var order: Array[StringName] = [StringPieces.MEADOW]
-		order.append_array(ChipSongs.ids())
+		var all: Array[StringName] = [StringPieces.MEADOW]
+		all.append_array(ChipSongs.ids())
+		var order: Array[StringName] = []
+		for id in all:
+			if not _load_file(id):
+				order.append(id)
 		_render_later(order)
 
 
@@ -62,6 +73,30 @@ func has_piece(id: StringName) -> bool:
 	return id == StringPieces.MEADOW or ChipSongs.has(id)
 
 
+## The path of the sound file of a piece, or "" if the piece has none (then it is computed).
+func file_for(id: StringName) -> String:
+	var path := "%s/%s.ogg" % [FILE_DIR, id]
+	return path if ResourceLoader.exists(path) else ""
+
+
+## The sound file of a piece as a stream that repeats, or null if the piece has no file.
+func file_stream(id: StringName) -> AudioStream:
+	var path := file_for(id)
+	if path == "":
+		return null
+	var stream := load(path) as AudioStream
+	if stream is AudioStreamOggVorbis:
+		(stream as AudioStreamOggVorbis).loop = true
+	return stream
+
+
+## How loud a piece is played, in dB.
+func loudness(id: StringName) -> float:
+	if _from_file.has(id) or file_for(id) != "":
+		return FILE_DB
+	return STRINGS_DB if id == StringPieces.MEADOW else VOLUME_DB
+
+
 ## True if music can be heard at all (not in test runs, not when switched off).
 func audible() -> bool:
 	return enabled and not _silent and Sfx.enabled
@@ -74,7 +109,7 @@ func play(id: StringName, fade: float = 1.2) -> void:
 	wanted = id
 	if not audible() or playing == id:
 		return
-	if _streams.has(id):
+	if _streams.has(id) or _load_file(id):
 		_start(id, fade)
 	else:
 		_render_one(id)
@@ -89,7 +124,7 @@ func stop(fade: float = 0.8) -> void:
 
 ## Makes sure a piece is rendered soon (e.g. the piece of the track that was just drawn).
 func prepare(id: StringName) -> void:
-	if audible() and has_piece(id) and not _streams.has(id):
+	if audible() and has_piece(id) and not _streams.has(id) and not _load_file(id):
 		_render_one(id)
 
 
@@ -112,11 +147,13 @@ func _start(id: StringName, fade: float) -> void:
 	var p := _players[_active]
 	if _fades[_active] != null:
 		_fades[_active].kill()
-	var loud := STRINGS_DB if id == StringPieces.MEADOW else VOLUME_DB
+	var loud := loudness(id)
 	p.stream = _streams[id]
 	p.volume_db = SILENT_DB if fade > 0.0 else loud
 	p.play()
 	playing = id
+	if OS.is_debug_build():
+		print("Music: '%s' (%s, %.1f dB)" % [id, "sound file" if _from_file.has(id) else "computed", loud])
 	if fade > 0.0:
 		var tween := create_tween()
 		tween.set_ignore_time_scale(true)
@@ -138,6 +175,23 @@ func _fade_out(index: int, fade: float) -> void:
 	tween.tween_property(p, "volume_db", SILENT_DB, fade)
 	tween.tween_callback(p.stop)
 	_fades[index] = tween
+
+
+# ---------------------------------------------------------------- Sound files
+
+## Takes the sound file of a piece if there is one. Returns false if the piece has to be computed.
+func _load_file(id: StringName) -> bool:
+	if _from_file.has(id):
+		return true
+	var stream := file_stream(id)
+	if stream == null:
+		return false
+	_mutex.lock()
+	_claimed[id] = true
+	_mutex.unlock()
+	_streams[id] = stream
+	_from_file[id] = true
+	return true
 
 
 # ---------------------------------------------------------------- Rendering in the background

@@ -13,3 +13,8 @@ Thumbs.db
 .DS_Store
 .vscode/
 .claude/
+
+# Downloaded sample library and Python environment for rendering the music (see tools/music)
+external/
+tools/music/.venv/
+__pycache__/

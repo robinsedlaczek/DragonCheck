@@ -44,6 +44,49 @@ static func meadow() -> Dictionary:
 	}
 
 
+## The ids of all pieces written in this notation.
+static func ids() -> Array[StringName]:
+	return [MEADOW]
+
+
+static func by_id(id: StringName) -> Dictionary:
+	return meadow() if id == MEADOW else {}
+
+
+## The piece with all notes as MIDI numbers instead of names: what the script that plays it with
+## recorded instruments reads (tools/music/render.py). A melody note is [midi, first beat, beats].
+static func as_numbers(piece: Dictionary) -> Dictionary:
+	var bars: Array = []
+	for bar: Dictionary in piece.get("bars", []):
+		var numbers := {"bass": [], "pad": [], "melody": []}
+		for voice: String in ["bass", "pad"]:
+			for note: String in bar.get(voice, []):
+				(numbers[voice] as Array).append(ChipSynth.note_midi(note))
+		for m: Array in bar.get("melody", []):
+			(numbers["melody"] as Array).append([ChipSynth.note_midi(String(m[0])), int(m[1]), int(m[2])])
+		bars.append(numbers)
+	return {
+		"id": String(piece.get("id", "")), "name": String(piece.get("name", "")),
+		"bar_seconds": float(piece.get("bar_seconds", 0.0)), "beats": BEATS, "bars": bars,
+	}
+
+
+## Writes every piece as a JSON file into a folder (test helper --dump-music=<folder>).
+## Returns the paths of the files written.
+static func dump(folder: String) -> PackedStringArray:
+	var written := PackedStringArray()
+	DirAccess.make_dir_recursive_absolute(folder)
+	for id in ids():
+		var path := folder.path_join("%s.json" % id)
+		var file := FileAccess.open(path, FileAccess.WRITE)
+		if file == null:
+			continue
+		file.store_string(JSON.stringify(as_numbers(by_id(id)), "\t"))
+		file.close()
+		written.append(path)
+	return written
+
+
 ## Checks the notation of a piece. Returns a list of problems (empty = everything is fine).
 static func check(piece: Dictionary) -> PackedStringArray:
 	var problems := PackedStringArray()

@@ -381,3 +381,63 @@ func test_rendered_strings_are_kept_in_a_file() -> void:
 	StringSynth.cached(other, dir)
 	ok(not FileAccess.file_exists(path), "and the file of the old version is removed")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(StringSynth.cache_path(other, dir)))
+
+
+# ---------------------------------------------------------------- pieces played by recorded instruments
+
+func test_meadow_music_comes_from_a_sound_file() -> void:
+	var path := Music.file_for(StringPieces.MEADOW)
+	eq(path, "res://audio/music/meadow.ogg", "the piece of the meadow has a sound file")
+	var stream := Music.file_stream(StringPieces.MEADOW)
+	ok(stream is AudioStreamOggVorbis, "it is an Ogg Vorbis file")
+	var ogg := stream as AudioStreamOggVorbis
+	ok(ogg.loop, "it repeats")
+	near(ogg.loop_offset, 0.0, 0.0001, "from the very beginning")
+	var written := StringSynth.length_seconds(StringPieces.meadow())
+	near(ogg.get_length(), written, 0.05, "the file is as long as the written piece (%.1f s)" % written)
+	ok(not ogg.is_monophonic(), "several notes sound at once")
+	near(Music.loudness(StringPieces.MEADOW), Music.FILE_DB, 0.001, "a file is played at the level of files")
+
+
+func test_piece_without_a_sound_file_is_computed() -> void:
+	eq(Music.file_for(ChipSongs.VICTORY), "", "the victory tune has no sound file")
+	ok(Music.file_stream(ChipSongs.VICTORY) == null, "so there is no stream from a file")
+	near(Music.loudness(ChipSongs.VICTORY), Music.VOLUME_DB, 0.001, "it is played at the level of the 8-bit pieces")
+	eq(Music.file_for(&"no_such_piece"), "", "an unknown piece has no file either")
+	ok(Music.has_piece(ChipSongs.VICTORY), "the piece is still there and computed by the game")
+	ok(not StringSynth.render(_small_piece()).is_empty(), "the computed strings still work as the fallback")
+
+
+func test_sound_file_was_rendered_from_the_current_notes() -> void:
+	# tools/render-music.sh keeps the notes a file was rendered from. If the piece is changed in
+	# the game, the file has to be rendered again - otherwise the game plays the old music.
+	var folder := ProjectSettings.globalize_path("res://").path_join("../tools/music/rendered")
+	for id in StringPieces.ids():
+		if Music.file_for(id) == "":
+			continue
+		var path := folder.path_join("%s.json" % id)
+		ok(FileAccess.file_exists(path), "the notes the file of '%s' was rendered from are kept" % id)
+		var rendered: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+		var current: Variant = JSON.parse_string(JSON.stringify(StringPieces.as_numbers(StringPieces.by_id(id))))
+		ok(rendered == current, "the sound file of '%s' matches the notes in the game (else run tools/render-music.sh)" % id)
+
+
+func test_notes_are_written_as_numbers_for_the_rendering_script() -> void:
+	var numbers := StringPieces.as_numbers(StringPieces.meadow())
+	eq(String(numbers["id"]), "meadow", "the piece keeps its id")
+	near(float(numbers["bar_seconds"]), 6.0, 0.001, "and the length of its bars")
+	eq(int(numbers["beats"]), StringPieces.BEATS, "the beats of a bar are written down")
+	var bars: Array = numbers["bars"]
+	eq(bars.size(), (StringPieces.meadow()["bars"] as Array).size(), "every bar is there")
+	var first: Dictionary = bars[0]
+	eq(first["bass"], [38, 45], "bass notes as numbers: D2 and A2")
+	eq(first["pad"], [54, 57, 61, 64], "the chord as numbers")
+	eq((first["melody"] as Array)[0], [78, 0, 4], "a melody note: F#5 from the first beat for four beats")
+	var dir := ProjectSettings.globalize_path("user://music_notes_test")
+	var written := StringPieces.dump(dir)
+	eq(written.size(), StringPieces.ids().size(), "one file per piece is written")
+	var back: Variant = JSON.parse_string(FileAccess.get_file_as_string(written[0]))
+	ok(back is Dictionary and (back as Dictionary).has("bars"), "the file can be read again")
+	for path in written:
+		DirAccess.remove_absolute(path)
+	DirAccess.remove_absolute(dir)
