@@ -1,0 +1,50 @@
+# DragonCheck – Implementation Plan Version 1.10
+
+Basis: [Requirements Version 1.10](../requirements/requirements-v1.10.md)
+
+Legend: ⬜ open · 🔄 in progress · ✅ done · ⚠️ done with limitations
+
+## Progress
+
+| No. | Requirement | Status | Notes |
+|-----|-------------|--------|-------|
+| 1 | Splash screen: scene, animation, title (SP-01 to SP-03) | ✅ | 6.2 seconds; checked with screenshots of five moments |
+| 2 | Start of the game: splash first, skipping, transition, test helpers (SP-01) | ✅ | |
+| 3 | Tests, documentation, EXE | ✅ | 6 new tests in `test_splash` (235 in total); README, test coverage; EXE rebuilt |
+
+## 1. Splash screen
+
+- `SplashScreen` (script `ui/splash_screen.gd`): a small 3D scene (ring, dragon, sparks, lights) with
+  the title drawn over it. Everything follows one clock (`time`), so that any moment can be shown and
+  tested: `set_time(seconds)`.
+- Ring: a slim torus of `MeshKit` with a glowing golden material; a second ring spreads and fades when
+  the dragon passes.
+- Dragon: `DragonVisual` of the dragon of player 1, moved along a fixed path at the flight speed of
+  the game.
+- Title: labels of `UiKit` on a `CanvasLayer`.
+
+## 2. Start of the game
+
+- `Game.boot` shows the splash screen at a normal start (`Game.wants_splash()`), then the meadow.
+- `--splash[=<second>]`, `--no-splash`.
+- Project settings: no picture of the engine at the start.
+
+## 3. Tests and documentation
+
+- Tests: the timeline (ring, dragon before and behind the ring, title), skipping, when it is shown.
+- README, test coverage.
+
+## Open items
+
+- **Watching it:** single moments were checked as screenshots, the whole run only by a live start that
+  ended on the meadow without errors. How the movement and the rush of air feel is to be judged by eye
+  and ear.
+- **Dragon:** the splash screen shows the dragon of player 1 as set at the start (the red one). Showing the
+  dragon chosen last would need the choice to be saved.
+
+## Change log
+
+| Date | Change |
+|-------|----------|
+| 2026-12-04 | Plan created |
+| 2026-12-04 | Items 1 to 3 done. The two small lines use the wording of the main menu |

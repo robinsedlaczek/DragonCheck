@@ -1,6 +1,6 @@
 # DragonCheck – Test coverage
 
-As of: 2026-12-04 · 229 tests in 24 files, about 3750 individual checks, run time roughly one minute.
+As of: 2026-12-04 · 235 tests in 25 files, about 3850 individual checks, run time roughly one minute.
 
 ## Running
 
@@ -32,6 +32,7 @@ Script errors in the output also count as a failure.
 |-------|------:|------------------|
 | `test_track_path` | 6 | track curve: length, distance along the track, nearest point, coordinate system |
 | `test_mesh_kit` | 7 | construction kit for models, all shaders load, materials |
+| `test_splash` | 6 | splash screen: shown first and followed by the meadow, the music of the meadow begins under it; timeline (dark beginning, ring, dragon through the middle of the ring towards the viewer at flight speed, flaring ring, title letter by letter, line and small lines); skipping with a button or key (not in the first moment, not by a stick or F11, only once); when it is shown (normal start, not with test helpers, not in VR, `--splash`, `--no-splash`); no picture of the engine before it |
 | `test_save` | 6 | separate test file, best times, settings persist after a restart |
 | `test_players` | 5 | A/B button in the menu, device assignment, stick per player |
 | `test_dragons` | 8 | dragon data, model, poses, standing on wing claws, saddles and bridle |
@@ -58,6 +59,14 @@ Script errors in the output also count as a failure.
 `test_tracks` and `test_worlds` automatically apply to every track that is added in `tracks.gd`.
 
 ## Requirements and tests
+
+### Version 1.10
+
+| Requirement | Tests |
+|-------------|-------|
+| SP-01 splash screen before the meadow | `test_splash.test_game_shows_the_splash_screen_and_then_the_meadow`, `test_when_the_splash_screen_is_shown`, `test_a_button_skips_the_splash_screen`, `test_a_key_skips_it_too` |
+| SP-02 animated | `test_splash.test_timeline_ring_dragon_title`, `test_a_still_picture_for_screenshots` |
+| SP-03 elegant, fits the game | `test_splash.test_timeline_ring_dragon_title` (the gold of the menus, the dragon and the flight speed of the game); how it looks: by eye |
 
 ### Version 1.9
 

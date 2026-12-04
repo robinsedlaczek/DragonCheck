@@ -6,6 +6,9 @@ extends Node
 enum Mode { SINGLE, TWO_PLAYER, TRAINING }
 
 const DIFFICULTY_NAMES := ["Einfach", "Normal", "Schwer"]
+## Options that leave the start of the game as it is; with any other one (a test helper) the game
+## starts without the splash screen.
+const SPLASH_OPTIONS: Array[String] = ["splash", "windowed", "easy", "hard", "expert", "difficulty", "render-scale"]
 
 var mode: Mode = Mode.SINGLE
 ## Chosen dragon per player slot. In single player, slot 2 flies along as the opponent.
@@ -102,6 +105,8 @@ func boot(host: Node) -> void:
 	elif opts.has("race"):
 		track_id = StringName(opts["race"])
 		start_race()
+	elif wants_splash():
+		show_splash()
 	else:
 		show_meadow()
 	if opts.has("shot"):
@@ -140,6 +145,37 @@ func set_difficulty(value: int) -> void:
 func set_render_scale(value: float) -> void:
 	render_scale = clampf(value, 0.25, 1.0)
 	get_tree().root.scaling_3d_scale = render_scale
+
+
+## Whether the game opens with the splash screen: at every normal start, but not in VR and not in
+## runs with test helpers (a screenshot, a chosen menu page ...). --splash shows it anyway,
+## --no-splash leaves it out.
+func wants_splash() -> bool:
+	if opts.has("no-splash") or vr_active:
+		return false
+	if opts.has("splash"):
+		return true
+	for option: String in opts:
+		if not SPLASH_OPTIONS.has(option):
+			return false
+	return true
+
+
+## The splash screen, then the dragon meadow. The music of the meadow begins under it.
+func show_splash() -> void:
+	get_tree().paused = false
+	Players.assign(1)
+	var splash := SplashScreen.new()
+	_swap(splash)
+	Music.play(StringPieces.MEADOW)
+	splash.finished.connect(func() -> void:
+		cross_fade(1.2)
+		show_meadow())
+	if opts.get("splash", "1") != "1":
+		# Test helper --splash=<second>: the picture of that moment, standing still.
+		splash.set_process(false)
+		splash.set_process_unhandled_input(false)
+		splash.set_time(float(opts["splash"]))
 
 
 func show_meadow() -> void:

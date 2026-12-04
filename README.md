@@ -22,6 +22,7 @@ computer, with two players in split screen, or in training. The game is played w
 | 1.7 House next to the stable, stroking, chimney smoke, string music (the faster flight under throttle was withdrawn) | [requirements-v1.7.md](docs/requirements/requirements-v1.7.md) | [implementation-plan-v1.7.md](docs/plan/implementation-plan-v1.7.md) |
 | 1.8 Music played by recorded string instruments, license notes | [requirements-v1.8.md](docs/requirements/requirements-v1.8.md) | [implementation-plan-v1.8.md](docs/plan/implementation-plan-v1.8.md) |
 | 1.9 Composed music for every track and the victory ceremony (drafts) | [requirements-v1.9.md](docs/requirements/requirements-v1.9.md) | [implementation-plan-v1.9.md](docs/plan/implementation-plan-v1.9.md) |
+| 1.10 Animated splash screen | [requirements-v1.10.md](docs/requirements/requirements-v1.10.md) | [implementation-plan-v1.10.md](docs/plan/implementation-plan-v1.10.md) |
 
 Tests: [Test coverage](docs/tests/test-coverage.md) · Draft: [Performance testing concept](docs/tests/performance-concept.md) ·
 Licenses: [Components from others](docs/licenses.md)
@@ -86,6 +87,8 @@ cards and stops on one of them.
   the result appears.
 - The **result** is a tall banner of dragon leather at the right edge of the screen: place, name and time
   of each dragon, best time, and the menu. The middle of the picture stays free.
+- **Splash screen:** the game opens with a short animation – a golden ring in the night, a dragon
+  flies through it towards the viewer, then the title appears. Any key or button skips it.
 - **Music:** all music was composed for the game, written as notes and played by recorded instruments
   (sound files). On the dragon meadow a calm, wide piece for string ensemble plays. In a race every
   track has a piece of its own from the start signal on – a dance with flute and harp at the castle, a
@@ -237,7 +240,7 @@ The project is prepared (the mobile renderer and OpenXR are enabled for Android,
 ## Automated tests
 
 ```sh
-tools/run-tests.sh           # all 229 tests, about one minute
+tools/run-tests.sh           # all 235 tests, about one minute
 tools/run-tests.sh meadow    # only test files whose name contains "meadow"
 ```
 
@@ -278,6 +281,9 @@ tools/godot.sh -- --no-menu --meadow-plan=drink --monster=fight --meadow-log
 tools/godot.sh -- --no-menu --rider-visit --cam=14,16,34,-12,1,-8
 # The page with the licenses
 tools/godot.sh -- --page=licenses
+# The splash screen: one moment as a still picture (second 5), or the start without it
+tools/godot.sh -- --splash=5
+tools/godot.sh -- --no-splash
 # Start sequence on the meadow at once (with --training: one rider); --no-intro leaves it out
 tools/godot.sh -- --depart --king=1
 # Race in camera perspective 1..4, with all AI dragons breathing all the time
