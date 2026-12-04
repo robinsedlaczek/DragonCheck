@@ -13,7 +13,7 @@ import numpy as np
 import soundfile as sf
 
 RATE = 44100
-CACHE_VERSION = 5
+CACHE_VERSION = 6
 
 # Kinds of instruments:
 #   sustain  held notes; the steady part of a recording can be repeated for long notes
@@ -316,7 +316,10 @@ def scan_instrument(library, name):
     usual = max(set(offsets), key=offsets.count) if offsets else 0
     for s in samples:
         offset = int(round((s["midi"] - s["name_midi"]) / 12.0))
-        if not s["measured"] or offset != usual:
+        # The pitch of a short note is hard to measure: a result far from the named note is a
+        # mistake of the measurement, not of the player.
+        far = info["kind"] != SUSTAIN and abs(s["midi"] - round(s["midi"])) > 0.2
+        if not s["measured"] or offset != usual or far:
             s["midi"] = float(s["name_midi"] + 12 * usual)
             s["measured"] = False
     samples.sort(key=lambda s: s["midi"])

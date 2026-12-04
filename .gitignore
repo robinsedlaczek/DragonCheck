@@ -18,3 +18,4 @@ Thumbs.db
 external/
 tools/music/.venv/
 __pycache__/
+tools/music/.fresh/

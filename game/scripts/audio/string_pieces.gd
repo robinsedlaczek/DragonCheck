@@ -76,12 +76,18 @@ static func as_numbers(piece: Dictionary) -> Dictionary:
 static func dump(folder: String) -> PackedStringArray:
 	var written := PackedStringArray()
 	DirAccess.make_dir_recursive_absolute(folder)
+	var pieces := {}
 	for id in ids():
+		pieces[id] = as_numbers(by_id(id))
+	# The pieces of the tracks and of the victory ceremony, written for more instruments.
+	for id in Scores.ids():
+		pieces[id] = Scores.as_numbers(Scores.by_id(id))
+	for id: StringName in pieces:
 		var path := folder.path_join("%s.json" % id)
 		var file := FileAccess.open(path, FileAccess.WRITE)
 		if file == null:
 			continue
-		file.store_string(JSON.stringify(as_numbers(by_id(id)), "\t"))
+		file.store_string(JSON.stringify(pieces[id], "\t"))
 		file.close()
 		written.append(path)
 	return written
