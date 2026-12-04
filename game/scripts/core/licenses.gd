@@ -1,0 +1,102 @@
+class_name Licenses
+extends RefCounted
+## The components from others that the game contains, and their license texts: the credit for
+## the recorded instruments of the music, the license of the Godot engine, and the licenses of
+## everything built into the engine. The engine itself knows which components it contains, so
+## the text always fits the engine version the game is built with.
+##
+## The same text is shown in the game (settings, "Lizenzen", German headings) and written to
+## THIRD-PARTY-LICENSES.txt (tools/write-licenses.sh, English headings). The license texts
+## themselves are always in their original wording.
+
+const RULE_WIDTH := 78
+
+## The recorded instruments the music is played with.
+const MUSIC_CREDIT := [
+	"VSCO 2: Community Edition",
+	"Versilian Studios LLC / Sam Gossner",
+	"http://vis.versilstudios.net/vsco-community.html",
+	"https://github.com/sgossner/VSCO-2-CE",
+	"CC0 1.0 Universal",
+	"https://creativecommons.org/publicdomain/zero/1.0/",
+]
+
+
+## The complete text. german = headings and explanations for the players.
+static func text(german: bool = false) -> String:
+	var lines := PackedStringArray()
+	if german:
+		lines.append("DragonCheck enthält Bestandteile anderer. Hier stehen sie mit ihren Lizenzen.")
+		lines.append("Die Lizenztexte selbst sind im englischen Original wiedergegeben.")
+	else:
+		lines.append("DragonCheck - components from others and their licenses")
+		lines.append("")
+		lines.append("This file belongs to every copy of the game that is passed on.")
+		lines.append("It is written by tools/write-licenses.sh; do not edit it by hand.")
+	_heading(lines, "Musik" if german else "Music")
+	if german:
+		lines.append("Die Streichinstrumente sind Aufnahmen aus der")
+		lines.append("%s von %s," % [MUSIC_CREDIT[0], MUSIC_CREDIT[1]])
+	else:
+		lines.append("The string instruments are recordings from the")
+		lines.append("%s by %s," % [MUSIC_CREDIT[0], MUSIC_CREDIT[1]])
+	lines.append(MUSIC_CREDIT[2])
+	lines.append(MUSIC_CREDIT[3])
+	if german:
+		lines.append("freigegeben unter %s (Verzicht auf alle Rechte)," % MUSIC_CREDIT[4])
+	else:
+		lines.append("released under %s (public domain dedication)," % MUSIC_CREDIT[4])
+	lines.append(MUSIC_CREDIT[5])
+	_heading(lines, "Spiel-Engine" if german else "Engine")
+	if german:
+		lines.append("Dieses Spiel verwendet die Godot Engine unter folgender Lizenz:")
+	else:
+		lines.append("This game uses Godot Engine, available under the following license:")
+	lines.append("")
+	lines.append("Godot Engine %s" % Engine.get_version_info()["string"])
+	lines.append("https://godotengine.org")
+	lines.append("")
+	lines.append(Engine.get_license_text())
+	_heading(lines, "In die Godot Engine eingebaute Bestandteile" if german else "Components built into the Godot Engine", false)
+	for component: Dictionary in Engine.get_copyright_info():
+		lines.append("")
+		lines.append(String(component["name"]))
+		for part: Dictionary in component["parts"]:
+			for copyright: String in part["copyright"]:
+				lines.append("    (c) %s" % copyright)
+			lines.append("    %s: %s" % ["Lizenz" if german else "License", part["license"]])
+	_heading(lines, "Lizenztexte" if german else "License texts", false)
+	var texts := Engine.get_license_info()
+	var names := texts.keys()
+	names.sort()
+	for name: String in names:
+		lines.append("")
+		lines.append("-".repeat(RULE_WIDTH))
+		lines.append(name)
+		lines.append("-".repeat(RULE_WIDTH))
+		lines.append(String(texts[name]))
+	return "\n".join(lines) + "\n"
+
+
+## Writes the text with English headings to a file. Returns true if that worked.
+static func write(path: String) -> bool:
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		return false
+	file.store_string(text(false))
+	file.close()
+	return true
+
+
+## How many components and license texts the engine lists (for messages).
+static func counts() -> Vector2i:
+	return Vector2i(Engine.get_copyright_info().size(), Engine.get_license_info().size())
+
+
+static func _heading(lines: PackedStringArray, title: String, blank_after: bool = true) -> void:
+	lines.append("")
+	lines.append("=".repeat(RULE_WIDTH))
+	lines.append(title)
+	lines.append("=".repeat(RULE_WIDTH))
+	if blank_after:
+		lines.append("")

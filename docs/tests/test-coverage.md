@@ -1,6 +1,6 @@
 # DragonCheck – Test coverage
 
-As of: 2026-12-04 · 224 tests in 24 files, about 3400 individual checks, run time roughly one minute.
+As of: 2026-12-04 · 226 tests in 24 files, about 3450 individual checks, run time roughly one minute.
 
 ## Running
 
@@ -43,14 +43,14 @@ Script errors in the output also count as a failure.
 | `test_worlds` | 2 | **every** track: build the world, course clear of ground and obstacles, complete race in "Einfach", "Normal" and "Schwer" |
 | `test_new_tracks` | 9 | Todesstern (trenches, exhaust port, dish, gloomy) and Taubenstadt (pigeons, market, fountain) |
 | `test_meadow` | 20 | layout, pathfinding, 15 to 60 game minutes of meadow life, ball, fish, birds, lake monster, village, lake, stable sign |
-| `test_ui` | 13 | menu list, all menu pages, wheel of fortune, overlays, track map, design |
+| `test_ui` | 14 | menu list, all menu pages, wheel of fortune, overlays, track map, design; page with the licenses (text, scrolling, way back) |
 | `test_game` | 4 | game modes, scene change meadow ↔ race, menu starts race and training |
 | `test_ceremony` | 15 | victory ceremony: race flow with cross-fade and result panel, skipping, podium, hopping and cheering winner with crown and garland, crestfallen loser, fireworks, split screen taken down, platform free of obstacles on every track, cases without a ceremony (training, VR) |
 | `test_camera` | 8 | four camera perspectives in the right order, where each one sits, following the dragon, own rider hidden on the dragon, RB / keys per player, split screen, remembered choice, training |
 | `test_breath` | 10 | shape of the stream, fire for Glut and ice for Azur, visible stream, slowing down while hit and recovering, who is hit and who is not, boost does not protect, LT instead of brake, AI opponent breathes at players only and in bursts |
 | `test_riders` | 8 | the three figures and their look after the picture, the things they carry, poses, riders on the dragons in the race, riders and king at the victory ceremony |
 | `test_departure` | 12 | riders' house (place next to the stable, size, colors, door, lettering), chimney and moving smoke, riders talking at the door, riders walking to their dragons, stroking them and walking back (and when they do not), king visiting, start sequence (walking, mounting, flying off), training with one rider, skipping, start from the menu |
-| `test_licenses` | 2 | license file: written for the engine version in use, names every component built into the engine, contains every license text, credits the recorded instruments; no recordings in the game |
+| `test_licenses` | 3 | license text: written for the engine version in use, names every component built into the engine, contains every license text, credits the recorded instruments; the file is exactly the text the game builds; German headings in the game; no recordings in the game |
 | `test_music` | 18 | sound file of the meadow music (Ogg, repeats, as long as the written piece, rendered from the current notes), fallback without a file, notes as numbers for the rendering script. 8-bit music: note names and chords, notation of every piece (complete bars, playable notes, melody fits key and chords), one piece of its own per track, spare piece, rendering to 8-bit sound (length, loudness, pitch, loop). String music of the meadow: notation, key, slow and full writing, soft and wide sound, seamless repeat, mellow tone, cache file. Which piece plays when, switching the music off |
 | `test_result_banner` | 8 | result banner: right edge over the full height, no darkening, order and tidiness of the contents, emphasis of the winner, new best time, dragon look, real result after a race, training |
 | `test_benchmark` | 18 | benchmark run for the frame rate: metrics from frame times, traffic-light rating, detecting a cap, scene list, report, split screen with AI pilots, reduced 3D image, headless mini benchmark run |
@@ -69,6 +69,7 @@ Script errors in the output also count as a failure.
 | MU-15 file if there is one, else computed | `test_music.test_meadow_music_comes_from_a_sound_file`, `test_piece_without_a_sound_file_is_computed` |
 | MU-16 repeats without a break | `test_music.test_meadow_music_comes_from_a_sound_file` (repeats from the beginning, exact length); that the seam cannot be heard is checked by the script by numbers and otherwise by ear |
 | LI-01 licenses recorded | `test_licenses.test_license_file_fits_the_engine_in_use`, `test_recorded_instruments_are_credited` |
+| LI-02 licenses shown in the game | `test_ui.test_licenses_page` (entry in the settings, page, complete text, scrolling slow and fast, way back), `test_ui.test_settings_page`, `test_licenses.test_license_file_is_the_text_the_game_builds` |
 
 ### Version 1.7
 

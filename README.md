@@ -89,6 +89,8 @@ cards and stops on one of them.
   game and played by recorded string instruments (a sound file). In a race every track has an 8-bit piece
   of its own from the start signal on, computed by the game itself, and a victory tune follows at the end.
   Music can be switched off under "Einstellungen" → "Musik".
+- **Licenses:** "Einstellungen" → "Lizenzen" shows which components from others are in the game (the
+  engine and the recorded instruments) with their license texts; the stick scrolls the text.
 
 | Difficulty level | Rules |
 |---------------|--------|
@@ -186,9 +188,9 @@ After the build, the finished EXE is at `build/windows/DragonCheck.exe` – a si
 tools/build-windows.sh
 ```
 
-The script also puts `THIRD-PARTY-LICENSES.txt` next to the EXE. **Whoever gets the EXE has to get this
-file too** – it holds the license texts of the engine and the credit for the recorded instruments
-(see [Components from others](docs/licenses.md)).
+The script also puts `THIRD-PARTY-LICENSES.txt` next to the EXE; pass it on together with the EXE. It
+holds the license texts of the engine and the credit for the recorded instruments. The game shows the
+same text under "Einstellungen" → "Lizenzen" (see [Components from others](docs/licenses.md)).
 
 This requires the export templates for Godot 4.7.2 in `%APPDATA%\Godot\export_templates\4.7.2.stable\`.
 On another machine: start `Editor.bat`, *Editor → Manage Export Templates → Download*.
@@ -228,7 +230,7 @@ The project is prepared (the mobile renderer and OpenXR are enabled for Android,
 ## Automated tests
 
 ```sh
-tools/run-tests.sh           # all 224 tests, about one minute
+tools/run-tests.sh           # all 226 tests, about one minute
 tools/run-tests.sh meadow    # only test files whose name contains "meadow"
 ```
 
@@ -267,6 +269,8 @@ tools/godot.sh -- --page=race1 --menu=2 --press-a=2 --roulette-track=pigeons
 tools/godot.sh -- --no-menu --meadow-plan=drink --monster=fight --meadow-log
 # Dragon meadow where the riders set off to stroke their dragons almost at once
 tools/godot.sh -- --no-menu --rider-visit --cam=14,16,34,-12,1,-8
+# The page with the licenses
+tools/godot.sh -- --page=licenses
 # Start sequence on the meadow at once (with --training: one rider); --no-intro leaves it out
 tools/godot.sh -- --depart --king=1
 # Race in camera perspective 1..4, with all AI dragons breathing all the time

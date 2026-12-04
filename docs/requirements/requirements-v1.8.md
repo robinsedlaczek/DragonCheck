@@ -21,6 +21,7 @@ Tests: [Test coverage](../tests/test-coverage.md).
 | ID | Requirement | Priority |
 |----|-------------|-----------|
 | LI-01 | The repository records for every component from others that the game uses or contains (engine, instrument collection, tools) where it comes from, under which license it stands and what that license demands. | Must |
+| LI-02 | The game itself shows the licenses of the components from others: a menu entry "Lizenzen" opens a page with the credit for the recorded instruments, the license of the engine and the licenses of everything built into it. (Added on 2026-12-04.) | Must |
 
 ## 3. Assumptions
 
@@ -45,5 +46,8 @@ These points were open and are settled as follows:
    nothing is clipped and that the end runs into the beginning. Whether the piece is beautiful can only
    be judged by ear.
 8. **Version 1.7:** the computed string sound (`StringSynth`) stays in the game as the fallback of MU-15.
-9. **License notice in the game:** not part of this version. The license texts go with the EXE as a
-   file (`THIRD-PARTY-LICENSES.txt`); see [Components from others](../licenses.md).
+9. **License notice in the game (LI-02):** the entry "Lizenzen" is in the settings, so that the main
+   menu stays short. The page shows the same text as the file `THIRD-PARTY-LICENSES.txt`, with German
+   headings; the license texts themselves stay in their original English. The text is long (about
+   2300 lines) and is scrolled with the stick or the arrow keys; holding the direction scrolls faster.
+   The file still goes with the EXE.

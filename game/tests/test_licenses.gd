@@ -27,6 +27,26 @@ func test_license_file_fits_the_engine_in_use() -> void:
 	eq(without_text, 0, "the text of every license is included (%d licenses)" % texts.size())
 
 
+func test_license_file_is_the_text_the_game_builds() -> void:
+	var file := FileAccess.get_file_as_string(_root().path_join("THIRD-PARTY-LICENSES.txt")).replace("\r\n", "\n")
+	ok(file == Licenses.text(false), "the file is exactly the text of the game with English headings (else run tools/write-licenses.sh)")
+	var german := Licenses.text(true)
+	ok(german.contains("Spiel-Engine") and german.contains("Lizenztexte"), "the game shows it with German headings")
+	ok(german.contains(Engine.get_license_text().strip_edges()), "with the license of the engine in its original wording")
+	var texts := Engine.get_license_info()
+	var missing := 0
+	for name: String in texts:
+		if not german.contains(String(texts[name])):
+			missing += 1
+	eq(missing, 0, "and every license text in full")
+	for line: String in Licenses.MUSIC_CREDIT:
+		ok(german.contains(line) and file.contains(line), "credit for the instruments: %s" % line)
+	var dir := ProjectSettings.globalize_path("user://licenses_test.txt")
+	ok(Licenses.write(dir), "the text can be written to a file")
+	eq(FileAccess.get_file_as_string(dir), Licenses.text(false), "which then holds the same text")
+	DirAccess.remove_absolute(dir)
+
+
 func test_recorded_instruments_are_credited() -> void:
 	var text := FileAccess.get_file_as_string(_root().path_join("THIRD-PARTY-LICENSES.txt"))
 	ok(text.contains("VSCO 2: Community Edition"), "the instrument collection is named")

@@ -1,6 +1,7 @@
 class_name MainMenu
 extends Control
-## Main menu with pages: start, race (1 or 2 players), training, settings.
+## Main menu with pages: start, race (1 or 2 players), training, settings, and the licenses of the
+## components from others (reached from the settings).
 ## Fully operable with the controller (A = confirm, B = back).
 
 ## Which dragon is currently being looked at in the menu (-1 = none).
@@ -16,7 +17,16 @@ const PAGE_TITLES := {
 	"race2": "Rennen · 2 Spieler",
 	"training": "Training",
 	"settings": "Einstellungen",
+	"licenses": "Lizenzen",
 }
+## The page "back" leads to (pages not listed lead to the start page).
+const PARENT_PAGE := {"licenses": "settings"}
+const HINT_MENU := "Stick / Steuerkreuz  wählen      A  bestätigen      B  zurück"
+const HINT_LICENSES := "Stick / Steuerkreuz  auf / ab  blättern      B  zurück"
+## Scrolling of the license text: pixels per second at first and after holding the direction.
+const SCROLL_SPEED := 520.0
+const SCROLL_SPEED_FAST := 5200.0
+const SCROLL_RAMP := 2.5
 
 var menu: MenuList
 
@@ -28,6 +38,10 @@ var _preview: PanelContainer
 var _preview_map: TrackMap
 var _preview_name: Label
 var _preview_info: Label
+var _hint: Label
+var _licenses: PanelContainer
+var _license_text: RichTextLabel
+var _scroll_held := 0.0
 
 
 func _ready() -> void:
@@ -95,9 +109,35 @@ func _ready() -> void:
 	add_child(_preview)
 	UiKit.pin(_preview, 1.0, 0.0, Vector2(-36, 36))
 
+	# Right: the licenses of the components from others (page "licenses"), a long text to scroll
+	_licenses = UiKit.card(Color(0.03, 0.045, 0.085, 0.9), 22, 22)
+	_licenses.anchor_right = 1.0
+	_licenses.anchor_bottom = 1.0
+	_licenses.offset_left = 36 + 620 + 28
+	_licenses.offset_top = 36
+	_licenses.offset_right = -36
+	_licenses.offset_bottom = -108
+	_licenses.visible = false
+	var lc := VBoxContainer.new()
+	lc.add_theme_constant_override("separation", 10)
+	_licenses.add_child(lc)
+	lc.add_child(UiKit.caption("Lizenzen", 22))
+	_license_text = RichTextLabel.new()
+	_license_text.bbcode_enabled = false
+	_license_text.scroll_active = true
+	_license_text.selection_enabled = false
+	_license_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_license_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_license_text.add_theme_font_override("normal_font", UiKit.font())
+	_license_text.add_theme_font_size_override("normal_font_size", 20)
+	_license_text.add_theme_color_override("default_color", UiKit.TEXT)
+	lc.add_child(_license_text)
+	add_child(_licenses)
+
 	# Bottom right: control hint
 	var hint := UiKit.card(UiKit.PANEL, 16, 12)
-	hint.add_child(UiKit.label("Stick / Steuerkreuz  wählen      A  bestätigen      B  zurück", 21, UiKit.MUTED))
+	_hint = UiKit.label(HINT_MENU, 21, UiKit.MUTED)
+	hint.add_child(_hint)
 	add_child(hint)
 	UiKit.pin(hint, 1.0, 1.0, Vector2(-36, -36))
 
@@ -106,6 +146,26 @@ func _ready() -> void:
 	if Game.opts.has("menu"):
 		menu.index = int(Game.opts["menu"])
 		_refresh()
+
+
+func _process(delta: float) -> void:
+	if _page != "licenses" or not is_visible_in_tree():
+		return
+	# Up/down scrolls the text; holding the direction scrolls faster and faster.
+	var direction := Input.get_axis("ui_up", "ui_down")
+	if absf(direction) < 0.3:
+		_scroll_held = 0.0
+		return
+	_scroll_held += delta
+	var speed := lerpf(SCROLL_SPEED, SCROLL_SPEED_FAST, clampf(_scroll_held / SCROLL_RAMP, 0.0, 1.0))
+	scroll_licenses(signf(direction) * speed * delta)
+
+
+## Scrolls the license text by this many pixels (down = positive). Returns the new position.
+func scroll_licenses(pixels: float) -> float:
+	var bar := _license_text.get_v_scroll_bar()
+	bar.value = clampf(bar.value + pixels, 0.0, maxf(bar.max_value - bar.page, 0.0))
+	return bar.value
 
 
 func _gap(height: int) -> Control:
@@ -147,7 +207,14 @@ func _show_page(page: String) -> void:
 			menu.add_item("inv1", "Spieler 1 · Stick nach oben", true)
 			menu.add_item("inv2", "Spieler 2 · Stick nach oben", true)
 			menu.add_item("music", "Musik", true)
+			menu.add_item("licenses", "Lizenzen")
 			menu.add_item("back", "Zurück")
+		"licenses":
+			menu.add_item("back", "Zurück")
+			if _license_text.text.is_empty():
+				_license_text.text = Licenses.text(true)
+			_license_text.get_v_scroll_bar().value = 0.0
+			_scroll_held = 0.0
 		_:
 			_page = "home"
 			menu.add_item("race1", "Rennen · 1 Spieler")
@@ -165,7 +232,7 @@ func _show_page(page: String) -> void:
 func _on_back() -> void:
 	if _page != "home":
 		var from := _page
-		_show_page("home")
+		_show_page(String(PARENT_PAGE.get(from, "home")))
 		menu.select(from)
 
 
@@ -198,7 +265,7 @@ func _on_changed(id: String, direction: int) -> void:
 
 func _on_chosen(id: String) -> void:
 	match id:
-		"race1", "race2", "training", "settings":
+		"race1", "race2", "training", "settings", "licenses":
 			_show_page(id)
 		"back":
 			_on_back()
@@ -234,7 +301,7 @@ func _refresh() -> void:
 		"training":
 			_info.text = "Allein üben: Du wählst Strecke und Drachen selbst und fliegst ohne Gegner."
 		"settings":
-			_info.text = "Schwierigkeit, Steuerung für Spieler 1 und Spieler 2 und Musik."
+			_info.text = "Schwierigkeit, Steuerung für Spieler 1 und Spieler 2, Musik und Lizenzen."
 		"quit":
 			_info.text = "Bis bald auf der Drachenwiese!"
 		"p1":
@@ -260,9 +327,14 @@ func _refresh() -> void:
 		"inv1", "inv2":
 			_info.text = "Legt fest, ob der Drache steigt oder sinkt, wenn dieser Spieler den Stick nach oben drückt."
 		"music":
-			_info.text = "8-Bit-Musik auf der Drachenwiese und im Rennen an- oder ausschalten."
+			_info.text = "Musik auf der Drachenwiese und im Rennen an- oder ausschalten."
+		"licenses":
+			_info.text = "Zeigt, welche Bestandteile anderer im Spiel stecken – die Spiel-Engine und die Instrumente der Musik – und ihre Lizenzen."
 		"back":
-			_info.text = "Zurück zum Hauptmenü."
+			if _page == "licenses":
+				_info.text = "Zurück zu den Einstellungen. Der Text rechts lässt sich mit dem Stick nach oben und unten blättern."
+			else:
+				_info.text = "Zurück zum Hauptmenü."
 		_:
 			_info.text = ""
 	focus_changed.emit(focus)
@@ -272,6 +344,8 @@ func _refresh() -> void:
 		lines.append("Spieler %d: %s" % [i + 1, Players.device_label(i)])
 	_devices.text = "\n".join(lines)
 
+	_licenses.visible = _page == "licenses"
+	_hint.text = HINT_LICENSES if _page == "licenses" else HINT_MENU
 	_preview.visible = _page == "training"
 	if _preview.visible:
 		_preview_map.line_color = track.color

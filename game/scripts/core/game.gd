@@ -81,6 +81,15 @@ func boot(host: Node) -> void:
 			print("Music notes written: ", path)
 		quit.call_deferred()
 		return
+	if opts.has("dump-licenses"):
+		# Writes the license texts of the engine and the credits to a file (tools/write-licenses.sh).
+		if Licenses.write(opts["dump-licenses"]):
+			var n := Licenses.counts()
+			print("License texts written: %s (%d components, %d license texts)" % [opts["dump-licenses"], n.x, n.y])
+		else:
+			push_error("cannot write %s" % opts["dump-licenses"])
+		quit.call_deferred()
+		return
 	if opts.has("bench"):
 		# Frame-rate benchmark (tools/run-benchmark.sh).
 		var bench := Benchmark.new()

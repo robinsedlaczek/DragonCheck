@@ -13,7 +13,8 @@ Legend: ⬜ open · 🔄 in progress · ✅ done · ⚠️ done with limitations
 | 3 | Script that plays the notes with the recorded instruments and writes the Ogg file (MU-12, MU-14, MU-16) | ⚠️ | `tools/render-music.sh`, about 20 seconds; `meadow.ogg` 72.0 s, 1.2 MB; all checks by numbers pass; **nobody has listened to it yet** |
 | 4 | The game plays the file of a piece if there is one (MU-15) | ✅ | seen in the running game: the meadow plays the sound file; no silence at the first start any more |
 | 5 | License notes in the repository (LI-01) | ✅ | `docs/licenses.md`, `THIRD-PARTY-LICENSES.txt` (written by `tools/write-licenses.sh`), `tools/build-windows.sh` puts it next to the EXE |
-| 6 | Tests, documentation, EXE | ✅ | 6 new tests (224 in total); README, test coverage; EXE rebuilt |
+| 7 | Menu entry "Lizenzen" with the license texts in the game (LI-02) | ✅ | "Einstellungen" → "Lizenzen"; checked with tests and a screenshot; the scrolling was not tried with a controller in hand |
+| 6 | Tests, documentation, EXE | ✅ | 8 new tests (226 in total); README, test coverage; EXE rebuilt |
 
 ## 1. Tools and instrument collection
 
@@ -53,6 +54,15 @@ Legend: ⬜ open · 🔄 in progress · ✅ done · ⚠️ done with limitations
   into it and their license texts (`tools/dump_licenses.gd`) and adds the credit for the recordings.
 - `tools/build-windows.sh` builds the EXE and puts the file next to it.
 
+## 7. Licenses in the game
+
+- `Licenses` (script `core/licenses.gd`): builds the text from the engine's own list of components and
+  license texts and the credit for the recordings; with English headings for the file, with German
+  headings for the game. `--dump-licenses=<file>` writes the file (used by `tools/write-licenses.sh`;
+  replaces `tools/dump_licenses.gd`).
+- `MainMenu`: entry "Lizenzen" in the settings; page "licenses" with a large panel that shows the text
+  and scrolls with up/down. Back leads to the settings.
+
 ## 6. Tests and documentation
 
 - Tests: file is preferred, repeats, has the length of the piece, fallback without a file, notes file.
@@ -90,7 +100,6 @@ not trust the names.
 - **Other pieces:** the 8-bit pieces are unchanged. For a piece with other instruments (woodwinds,
   brass, percussion) the script needs the folders of those instruments and a way to write such
   pieces as notes.
-- **License notice inside the game:** see [Components from others](../licenses.md), "Open".
 
 ## Change log
 
@@ -100,3 +109,5 @@ not trust the names.
 | 2026-12-04 | Tools, script, sound file, game and license notes built |
 | 2026-12-04 | Deviation: the license notes are `docs/licenses.md` and a generated `THIRD-PARTY-LICENSES.txt` instead of one `THIRD-PARTY-NOTICES.md`, because the engine can list its own components and texts exactly |
 | 2026-12-04 | Addition: `tools/build-windows.sh`, so that the license file always lies next to the EXE |
+| 2026-12-04 | LI-02 added and built: the game shows the licenses under "Einstellungen" → "Lizenzen". The text is built by `Licenses` in the game; `tools/dump_licenses.gd` is gone, the file is written with `--dump-licenses` |
+| 2026-12-04 | In passing: the explanation of the setting "Musik" no longer speaks of 8-bit music on the meadow |
