@@ -22,7 +22,7 @@ if [ ! -d "$LIBRARY/.git" ]; then
 	git clone -q --filter=blob:none --sparse --no-checkout https://github.com/sgossner/VSCO-2-CE.git "$LIBRARY"
 fi
 cd "$LIBRARY"
-git sparse-checkout set "Strings/Cello Section/susvib" "Strings/Viola Section/susvib" \
-	"Strings/Violin Section/susVib" "Strings/Solo Contrabass/SusVib" "Strings/Solo Violin/Arco Vib" "Strings/Harp"
+# Only the instruments the pieces use (about 1.3 GB of the 2.3 GB of the collection).
+git sparse-checkout set "Strings" "Woodwinds" "Percussion" 	"Brass/F Horn" "Brass/Tenor Trombone" "Brass/Trumpet" "Brass/Tuba"
 git checkout -q "$COMMIT"
 echo "Ready: $("$PY" --version), samples in $LIBRARY"
