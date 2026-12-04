@@ -8,9 +8,10 @@ Legend: ⬜ open · 🔄 in progress · ✅ done · ⚠️ done with limitations
 
 | No. | Requirement | Status | Notes |
 |-----|-------------|--------|-------|
-| 1 | Splash screen: scene, animation, title (SP-01 to SP-03) | ✅ | 6.2 seconds; checked with screenshots of five moments |
+| 1 | Splash screen: scene, animation, title (SP-01 to SP-03) | ✅ | about 5 seconds, then it waits; checked with screenshots of five moments |
 | 2 | Start of the game: splash first, skipping, transition, test helpers (SP-01) | ✅ | |
 | 3 | Tests, documentation, EXE | ✅ | 6 new tests in `test_splash` (235 in total); README, test coverage; EXE rebuilt |
+| 4 | Confirming with a key instead of ending by itself (SP-04) | ✅ | Request "Drücke eine Taste"; a key during the animation jumps to the finished picture; tests adjusted; checked with a screenshot of the finished picture |
 
 ## 1. Splash screen
 
@@ -27,11 +28,14 @@ Legend: ⬜ open · 🔄 in progress · ✅ done · ⚠️ done with limitations
 
 - `Game.boot` shows the splash screen at a normal start (`Game.wants_splash()`), then the meadow.
 - `--splash[=<second>]`, `--no-splash`.
+- The screen does not end by itself: `SplashScreen.confirm()` (any key or button) jumps to the finished
+  picture (`READY`) during the animation and ends the screen there; `Game` then cross-fades to the meadow.
 - Project settings: no picture of the engine at the start.
 
 ## 3. Tests and documentation
 
-- Tests: the timeline (ring, dragon before and behind the ring, title), skipping, when it is shown.
+- Tests: the timeline (ring, dragon before and behind the ring, title, request for a key), waiting and
+  confirming, when it is shown.
 - README, test coverage.
 
 ## Open items
@@ -48,3 +52,4 @@ Legend: ⬜ open · 🔄 in progress · ✅ done · ⚠️ done with limitations
 |-------|----------|
 | 2026-12-04 | Plan created |
 | 2026-12-04 | Items 1 to 3 done. The two small lines use the wording of the main menu |
+| 2026-12-04 | On request: the splash screen has to be confirmed with a key (SP-04, item 4) |

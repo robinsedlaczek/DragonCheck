@@ -88,7 +88,8 @@ cards and stops on one of them.
 - The **result** is a tall banner of dragon leather at the right edge of the screen: place, name and time
   of each dragon, best time, and the menu. The middle of the picture stays free.
 - **Splash screen:** the game opens with a short animation – a golden ring in the night, a dragon
-  flies through it towards the viewer, then the title appears. Any key or button skips it.
+  flies through it towards the viewer, then the title appears. The finished picture waits for a key or button
+  ("Drücke eine Taste") and then fades over to the dragon meadow.
 - **Music:** all music was composed for the game, written as notes and played by recorded instruments
   (sound files). On the dragon meadow a calm, wide piece for string ensemble plays. In a race every
   track has a piece of its own from the start signal on – a dance with flute and harp at the castle, a

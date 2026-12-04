@@ -4,13 +4,14 @@ extends Node3D
 ## through it towards the viewer, then the title in gold.
 ##
 ## Everything follows one clock ("time", in seconds): set_time() shows any moment, so the screen can
-## be tested and photographed. When the time is up, or a key or button is pressed, "finished" is
-## emitted once; Game then shows the dragon meadow.
+## be tested and photographed. The finished picture stays and asks for a key: only when a key or
+## button is pressed, "finished" is emitted (once); Game then fades over to the dragon meadow.
+## A key during the animation jumps to the finished picture.
 
 signal finished
 
-## Length of the whole screen in seconds.
-const DURATION := 6.2
+## From this moment on the picture is finished and asks for a key.
+const READY := 5.0
 ## The ring appears.
 const RING_FROM := 0.25
 const RING_TO := 1.5
@@ -22,10 +23,11 @@ const FLIGHT_TO := 3.4
 const TITLE_FROM := 2.75
 const TITLE_TO := 3.7
 const LINES_TO := 4.5
-## A key or button skips the screen from this moment on.
+## Keys and buttons count from this moment on (a key still held from starting the game does not).
 const SKIP_AFTER := 0.5
 
 const TITLE := "DragonCheck"
+const PROMPT := "Drücke eine Taste"
 const CAPTION := "Drachenrennen am Himmel"
 const CREDIT := "Produziert von Berenike und Papi"
 const NIGHT := Color(0.05, 0.06, 0.1)
@@ -45,6 +47,7 @@ var pulse: MeshInstance3D
 var title: Label
 var caption: Label
 var credit: Label
+var prompt: Label
 var line: ColorRect
 var veil: ColorRect
 
@@ -72,10 +75,22 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event is InputEventKey or event is InputEventJoypadButton or event is InputEventMouseButton:
 		get_viewport().set_input_as_handled()
-		finish()
+		confirm()
 
 
-## Lets the clock run on.
+## A key or button: during the animation it jumps to the finished picture, there it ends the screen.
+func confirm() -> void:
+	if done:
+		return
+	if time < READY:
+		_rushed = true
+		set_time(READY)
+		return
+	Sfx.play("click", -4.0, 1.4)
+	finish()
+
+
+## Lets the clock run on. The screen does not end by itself: the finished picture waits for a key.
 func advance(delta: float) -> void:
 	if done:
 		return
@@ -83,8 +98,6 @@ func advance(delta: float) -> void:
 	if time >= PASS and not _rushed:
 		_rushed = true
 		Sfx.play("boost", -12.0, 0.75)
-	if time >= DURATION:
-		finish()
 
 
 ## Ends the screen (once).
@@ -130,6 +143,13 @@ func set_time(seconds: float) -> void:
 	line.modulate.a = drawn
 	caption.modulate.a = _ease(_span(time, TITLE_TO, TITLE_TO + 0.6))
 	credit.modulate.a = _ease(_span(time, LINES_TO - 0.6, LINES_TO)) * 0.85
+	# The request for a key comes last and breathes quietly while it waits.
+	prompt.modulate.a = _ease(_span(time, READY - 0.5, READY)) * prompt_glow(time)
+
+
+## How bright the request for a key is (0..1) while it waits: a slow, quiet breathing.
+func prompt_glow(seconds: float) -> float:
+	return 0.7 + 0.3 * cos((seconds - READY) * 2.4)
 
 
 ## Where the dragon is at a moment: it comes straight out of the distance, passes the middle of the
@@ -329,8 +349,13 @@ func _build_title() -> void:
 
 	credit = UiKit.label(CREDIT, 22, UiKit.MUTED)
 	credit.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	UiKit.pin(credit, 0.5, 0.955)
+	UiKit.pin(credit, 0.5, 0.965)
 	root.add_child(credit)
+
+	prompt = UiKit.label(PROMPT, 24, UiKit.GOLD)
+	prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	UiKit.pin(prompt, 0.5, 0.918)
+	root.add_child(prompt)
 
 	veil = ColorRect.new()
 	veil.color = NIGHT

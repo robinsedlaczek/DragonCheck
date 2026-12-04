@@ -161,7 +161,8 @@ func wants_splash() -> bool:
 	return true
 
 
-## The splash screen, then the dragon meadow. The music of the meadow begins under it.
+## The splash screen; when it is confirmed with a key, it fades over to the dragon meadow. The music
+## of the meadow begins under it.
 func show_splash() -> void:
 	get_tree().paused = false
 	Players.assign(1)

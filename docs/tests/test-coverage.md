@@ -64,8 +64,9 @@ Script errors in the output also count as a failure.
 
 | Requirement | Tests |
 |-------------|-------|
-| SP-01 splash screen before the meadow | `test_splash.test_game_shows_the_splash_screen_and_then_the_meadow`, `test_when_the_splash_screen_is_shown`, `test_a_button_skips_the_splash_screen`, `test_a_key_skips_it_too` |
+| SP-01 splash screen before the meadow | `test_splash.test_game_shows_the_splash_screen_and_then_the_meadow`, `test_when_the_splash_screen_is_shown`, `test_a_button_confirms_the_splash_screen`, `test_a_key_confirms_it_too` |
 | SP-02 animated | `test_splash.test_timeline_ring_dragon_title`, `test_a_still_picture_for_screenshots` |
+| SP-04 stays until confirmed with a key, then the meadow | `test_splash.test_game_shows_the_splash_screen_and_then_the_meadow`, `test_a_button_confirms_the_splash_screen`, `test_a_key_confirms_it_too`, `test_timeline_ring_dragon_title` (the request for a key); the cross-fade itself: by eye |
 | SP-03 elegant, fits the game | `test_splash.test_timeline_ring_dragon_title` (the gold of the menus, the dragon and the flight speed of the game); how it looks: by eye |
 
 ### Version 1.9
