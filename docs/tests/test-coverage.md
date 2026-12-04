@@ -1,6 +1,6 @@
 # DragonCheck – Test coverage
 
-As of: 2026-12-04 · 218 tests in 23 files, about 3350 individual checks, run time roughly one minute.
+As of: 2026-12-04 · 224 tests in 24 files, about 3400 individual checks, run time roughly one minute.
 
 ## Running
 
@@ -50,13 +50,25 @@ Script errors in the output also count as a failure.
 | `test_breath` | 10 | shape of the stream, fire for Glut and ice for Azur, visible stream, slowing down while hit and recovering, who is hit and who is not, boost does not protect, LT instead of brake, AI opponent breathes at players only and in bursts |
 | `test_riders` | 8 | the three figures and their look after the picture, the things they carry, poses, riders on the dragons in the race, riders and king at the victory ceremony |
 | `test_departure` | 12 | riders' house (place next to the stable, size, colors, door, lettering), chimney and moving smoke, riders talking at the door, riders walking to their dragons, stroking them and walking back (and when they do not), king visiting, start sequence (walking, mounting, flying off), training with one rider, skipping, start from the menu |
-| `test_music` | 14 | 8-bit music: note names and chords, notation of every piece (complete bars, playable notes, melody fits key and chords), one piece of its own per track, spare piece, rendering to 8-bit sound (length, loudness, pitch, loop). String music of the meadow: notation, key, slow and full writing, soft and wide sound, seamless repeat, mellow tone, cache file. Which piece plays when, switching the music off |
+| `test_licenses` | 2 | license file: written for the engine version in use, names every component built into the engine, contains every license text, credits the recorded instruments; no recordings in the game |
+| `test_music` | 18 | sound file of the meadow music (Ogg, repeats, as long as the written piece, rendered from the current notes), fallback without a file, notes as numbers for the rendering script. 8-bit music: note names and chords, notation of every piece (complete bars, playable notes, melody fits key and chords), one piece of its own per track, spare piece, rendering to 8-bit sound (length, loudness, pitch, loop). String music of the meadow: notation, key, slow and full writing, soft and wide sound, seamless repeat, mellow tone, cache file. Which piece plays when, switching the music off |
 | `test_result_banner` | 8 | result banner: right edge over the full height, no darkening, order and tidiness of the contents, emphasis of the winner, new best time, dragon look, real result after a race, training |
 | `test_benchmark` | 18 | benchmark run for the frame rate: metrics from frame times, traffic-light rating, detecting a cap, scene list, report, split screen with AI pilots, reduced 3D image, headless mini benchmark run |
 
 `test_tracks` and `test_worlds` automatically apply to every track that is added in `tracks.gd`.
 
 ## Requirements and tests
+
+### Version 1.8
+
+| Requirement | Tests |
+|-------------|-------|
+| MU-12 notes played by recorded instruments | `test_music.test_notes_are_written_as_numbers_for_the_rendering_script`, `test_sound_file_was_rendered_from_the_current_notes`; the rendering script checks pitch, level and repeat by numbers on every run (not part of the test run, it needs the recordings) |
+| MU-13 VSCO-2 Community Edition | `test_licenses.test_recorded_instruments_are_credited`; the script reads this collection only |
+| MU-14 Ogg files in the project | `test_music.test_meadow_music_comes_from_a_sound_file` |
+| MU-15 file if there is one, else computed | `test_music.test_meadow_music_comes_from_a_sound_file`, `test_piece_without_a_sound_file_is_computed` |
+| MU-16 repeats without a break | `test_music.test_meadow_music_comes_from_a_sound_file` (repeats from the beginning, exact length); that the seam cannot be heard is checked by the script by numbers and otherwise by ear |
+| LI-01 licenses recorded | `test_licenses.test_license_file_fits_the_engine_in_use`, `test_recorded_instruments_are_credited` |
 
 ### Version 1.7
 
@@ -98,7 +110,7 @@ Script errors in the output also count as a failure.
 |-------------|-------|
 | MU-01 8-bit music | `test_music.test_rendering_gives_8_bit_sound`, `test_rendering_is_the_same_every_time_and_follows_the_notes`, `test_note_names_and_chords` |
 | MU-02 title music on the dragon meadow | `test_music.test_title_music_on_the_meadow` |
-| MU-03 title music sophisticated | `test_music.test_title_music_is_sophisticated`; how it sounds: by ear |
+| MU-03 title music sophisticated | `test_music.test_spare_piece_has_several_parts` (the former title piece is the spare piece since version 1.7); how it sounds: by ear |
 | MU-04 other pieces during a race | `test_music.test_race_music_follows_the_track`, `test_countdown_is_quiet_and_victory_tune_at_the_end` |
 | MU-05 a piece of its own per track | `test_music.test_every_track_has_its_own_piece`, `test_every_piece_is_written_correctly` |
 | MU-06 music can be switched off | `test_music.test_music_can_be_switched_off`, `test_ui.test_settings_page` |
@@ -202,7 +214,7 @@ Script errors in the output also count as a failure.
 | VR / Quest 3 (P-02, M-04) | No device, no Android build | open |
 | Look of the mountains and the ceremony (A-43, V-04 to V-07) | Whether the mountains look "a little frightening" and the dragons happy or crestfallen can only be judged by a human; the tests check positions, poses and parts. | Screenshots via `--shot`, `--ceremony`, playtest |
 | Cross-fade (V-02) | The test run has no picture to fade. | Screenshot shortly after the start of the ceremony |
-| How the music sounds (MU-02, MU-03, MU-05, MU-10) | Whether a piece is catchy, beautiful, calm or fits its track can only be judged by ear. The tests check that the notation is correct, that the melodies stay in their key and that sound is produced. | Listening while playing |
+| How the music sounds (MU-02, MU-03, MU-05, MU-10, MU-12) | Whether a piece is catchy, beautiful, calm or fits its track can only be judged by ear. The tests check that the notation is correct, that the melodies stay in their key and that sound is produced. | Listening while playing |
 | Beauty of the result banner (U-11, U-12) | A matter of taste | Screenshots, playtest |
 | Likeness of the figures (RI-02) | Whether the figures resemble the picture can only be judged by a human; the tests check colors, hair, and the things each figure carries. | Screenshots via `--showcase --riders` |
 | Feel of the breath and of the camera views (BR-04, CA-03 to CA-05) | Whether hitting an opponent is fun and the views are pleasant is a matter of play. | Playtest with controllers |

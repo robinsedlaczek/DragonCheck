@@ -1,6 +1,6 @@
 # DragonCheck – Requirements Version 1.8
 
-As of: 2026-12-04 · Status: in progress
+As of: 2026-12-04 · Status: implemented; checked with tests and by numbers, **the music has not been listened to by anyone yet**
 
 Basis: versions [1](requirements.md) to [1.7](requirements-v1.7.md).
 Implementation: [Implementation plan Version 1.8](../plan/implementation-plan-v1.8.md).
@@ -45,4 +45,5 @@ These points were open and are settled as follows:
    nothing is clipped and that the end runs into the beginning. Whether the piece is beautiful can only
    be judged by ear.
 8. **Version 1.7:** the computed string sound (`StringSynth`) stays in the game as the fallback of MU-15.
-9. **License notice in the game:** not part of this version; see the open items of the plan.
+9. **License notice in the game:** not part of this version. The license texts go with the EXE as a
+   file (`THIRD-PARTY-LICENSES.txt`); see [Components from others](../licenses.md).
