@@ -1,6 +1,6 @@
 # DragonCheck – Test coverage
 
-As of: 2026-12-03 · 221 tests in 23 files, about 3400 individual checks, run time roughly one minute.
+As of: 2026-12-04 · 218 tests in 23 files, about 3350 individual checks, run time roughly one minute.
 
 ## Running
 
@@ -36,7 +36,7 @@ Script errors in the output also count as a failure.
 | `test_players` | 5 | A/B button in the menu, device assignment, stick per player |
 | `test_dragons` | 8 | dragon data, model, poses, standing on wing claws, saddles and bridle |
 | `test_tracks` | 8 | all tracks: data, length, gradient, curves, clearance at crossings, treats, winds |
-| `test_race` | 19 | countdown, flight physics, speeds (cruising, throttle, treat, both together, time to top speed), AI easing off before curves, headwind, reset, ring rules, placing, result, training, split screen, pause, HUD |
+| `test_race` | 16 | countdown, flight physics, boost, headwind, reset, ring rules, placing, result, training, split screen, pause, HUD |
 | `test_treat` | 6 | treat back after 42 ms, the following dragon gets it, the same dragon only once per pass |
 | `test_rings` | 13 | three difficulty levels, alternating ring sizes, bouncing off and penalty in "Schwer", highlight of the next ring per player |
 | `test_ai` | 2 | AI opponent behaves the same at 20 to 144 fps and never gets stuck in the headwind |
@@ -62,9 +62,7 @@ Script errors in the output also count as a failure.
 
 | Requirement | Tests |
 |-------------|-------|
-| R-20, R-21 throttle accelerates to the former treat speed | `test_race.test_throttle_accelerates_to_the_former_treat_speed`, `test_dragon_flies_forward_and_levels_out` |
-| R-22, R-23 treat faster than throttle, both add up | `test_race.test_treat_is_faster_than_throttle_and_both_add_up`, `test_treat_gives_boost` |
-| Assumption: AI opponent copes with the speed | `test_race.test_ai_eases_off_before_tight_curves`, `test_worlds` (complete races on every track in all difficulty levels), `test_ai` |
+| R-20 to R-23 flight speed | withdrawn on 2026-12-04; their three tests were removed together with the change. The speeds of versions 1 to 1.6 are covered by `test_race.test_dragon_flies_forward_and_levels_out`, `test_treat_gives_boost` and `test_dragons` |
 | A-60 house next to the stable | `test_departure.test_house_stands_left_of_the_stable`, `test_house_colors_door_windows_and_lettering` |
 | A-61 riders stroke their dragons | `test_departure.test_rider_walks_to_her_dragon_strokes_it_and_walks_back`, `test_rider_only_visits_when_the_dragon_can_be_visited`, `test_riders_visit_now_and_then_in_a_long_stay` |
 | A-62, A-63 chimney with moving smoke | `test_departure.test_chimney_with_moving_smoke` |

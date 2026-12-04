@@ -1,12 +1,16 @@
 # DragonCheck – Requirements Version 1.7
 
-As of: 2026-12-03 · Status: implemented; checked with tests and screenshots, not yet playtested, the music not yet listened to
+As of: 2026-12-04 · Status: sections 2 and 3 implemented (checked with tests and screenshots, not yet playtested, the music not yet listened to); section 1 (flight speed) **withdrawn on 2026-12-04**
 
 Basis: versions [1](requirements.md) to [1.6](requirements-v1.6.md).
 Implementation: [Implementation plan Version 1.7](../plan/implementation-plan-v1.7.md).
 Tests: [Test coverage](../tests/test-coverage.md).
 
-## 1. Flight speed
+## 1. Flight speed (withdrawn)
+
+**Withdrawn on 2026-12-04:** the change was built and then taken back on request. The dragons fly
+again exactly as in version 1.6: cruising 40 m/s, full throttle 52 m/s, with a treat 71 m/s (Azur; Glut
+slightly faster). R-20 to R-23 are no longer requirements; they are kept here for the record.
 
 | ID | Requirement | Priority |
 |----|-------------|-----------|
@@ -33,7 +37,8 @@ Tests: [Test coverage](../tests/test-coverage.md).
 
 ## 4. Assumptions
 
-These points were open and are settled as follows:
+These points were open and are settled as follows. Points 1 to 4 belong to the withdrawn flight speed
+and no longer apply:
 
 1. **Speeds** (Azur as an example; Glut is slightly faster):
 
@@ -51,7 +56,8 @@ These points were open and are settled as follows:
 4. **Length of a race:** the tracks stay as they are, so races are shorter than the 1.5 minutes aimed at
    in version 1. How much shorter is measured and recorded in the implementation plan.
    **Decided on 2026-12-03:** the shorter races (about 0:53 to 1:14 minutes) are accepted; the tracks
-   are not lengthened.
+   are not lengthened. **2026-12-04:** with the speed change withdrawn, races take as long as before
+   (about 1:08 to 1:36 minutes).
 5. **Where the house stands:** inside the fence, to the left of the dragon stable as seen from the menu
    camera, with the door towards the meadow. The gate in the fence from version 1.6 is no longer needed
    and is closed again. The dragons walk around the house.

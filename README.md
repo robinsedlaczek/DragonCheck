@@ -19,7 +19,7 @@ computer, with two players in split screen, or in training. The game is played w
 | 1.4 Snow-capped mountains, victory ceremony | [requirements-v1.4.md](docs/requirements/requirements-v1.4.md) | [implementation-plan-v1.4.md](docs/plan/implementation-plan-v1.4.md) |
 | 1.5 8-bit music, result banner | [requirements-v1.5.md](docs/requirements/requirements-v1.5.md) | [implementation-plan-v1.5.md](docs/plan/implementation-plan-v1.5.md) |
 | 1.6 Riders and king, riders' house, start sequence, camera perspectives, breathing fire and ice | [requirements-v1.6.md](docs/requirements/requirements-v1.6.md) | [implementation-plan-v1.6.md](docs/plan/implementation-plan-v1.6.md) |
-| 1.7 Faster flight under throttle, house next to the stable, stroking, chimney smoke, string music | [requirements-v1.7.md](docs/requirements/requirements-v1.7.md) | [implementation-plan-v1.7.md](docs/plan/implementation-plan-v1.7.md) |
+| 1.7 House next to the stable, stroking, chimney smoke, string music (the faster flight under throttle was withdrawn) | [requirements-v1.7.md](docs/requirements/requirements-v1.7.md) | [implementation-plan-v1.7.md](docs/plan/implementation-plan-v1.7.md) |
 
 Tests: [Test coverage](docs/tests/test-coverage.md) · Draft: [Performance testing concept](docs/tests/performance-concept.md)
 
@@ -64,10 +64,7 @@ cards and stops on one of them.
 
 ## Rules of the game
 
-- **Throttle:** without it the dragon cruises; with it it accelerates within about one and a half seconds
-  to its top speed (about 255 km/h).
-- **Treats:** flying through one gives a short **boost** that is a little faster than full throttle, and
-  faster still together with throttle. They are back at once – the dragon behind gets one too.
+- **Treats:** flying through one gives a short **boost**. They are back at once – the dragon behind gets one too.
 - The **next ring** glows, in a style that matches the track (torchlight, neon, rainbow …).
 - **Headwind** (wind tubes): pushes the dragon back – dodge sideways!
 - Anyone who strays too far from the track is reset after 4 seconds.
@@ -109,7 +106,7 @@ cards and stops on one of them.
 | Todesstern | Star Wars: gloomy space station, equatorial trench, exhaust port, superlaser | over the trenches, through the narrow trench and the dish | 1 | Star cookie |
 | Taubenstadt | Big city full of pigeons, market square with fountain, town hall, cathedral | skewed figure eight above the fountain | 2 | Pretzel |
 
-A race takes the AI opponent between about 0:53 and 1:14 minutes.
+A race takes the AI opponent between about 1:00 and 1:40 minutes.
 
 ## Dragons
 
@@ -198,7 +195,7 @@ The project is prepared (the mobile renderer and OpenXR are enabled for Android,
 ## Automated tests
 
 ```sh
-tools/run-tests.sh           # all 221 tests, about one minute
+tools/run-tests.sh           # all 218 tests, about one minute
 tools/run-tests.sh meadow    # only test files whose name contains "meadow"
 ```
 

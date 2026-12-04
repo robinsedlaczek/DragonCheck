@@ -65,7 +65,7 @@ func test_dragon_flies_forward_and_levels_out() -> void:
 	pilot.throttle_v = 1.0
 	_run_seconds(3.0)
 	ok(r.speed > r.def.cruise_speed + 5.0, "with throttle the dragon gets faster")
-	ok(r.speed <= r.def.top_speed() + 0.5, "without boost no faster than the top speed")
+	ok(r.speed <= r.def.max_speed + 0.5, "without boost no faster than the top speed")
 	pilot.throttle_v = 0.0
 	pilot.brake_v = 1.0
 	_run_seconds(3.0)
@@ -95,105 +95,9 @@ func test_treat_gives_boost() -> void:
 	eq(r.treats_eaten, 1, "treat eaten")
 	ok(r.boost > 2.0, "treat gives boost")
 	_run_seconds(1.5)
-	ok(r.speed > r.def.top_speed() * 1.02, "during boost faster than the top speed")
+	ok(r.speed > r.def.max_speed * 1.1, "during boost faster than the top speed")
 	_run_seconds(Racer.BOOST_SECONDS)
 	ok(r.boost <= 0.0, "the boost ends after a short time")
-
-
-## Runs until the dragon has reached the given share of a speed; returns the seconds it took.
-func _time_to_reach(r: Racer, speed: float, limit: float = 10.0) -> float:
-	var t := 0.0
-	while r.speed < speed and t < limit:
-		step_race(scene)
-		t += STEP
-	return t
-
-
-func test_throttle_accelerates_to_the_former_treat_speed() -> void:
-	scene = make_race(&"berlin")
-	start_race(scene)
-	for t in scene.treats:
-		t.queue_free()
-	scene.treats.clear()
-	scene.winds.clear()
-	for r in scene.racers:
-		var pilot := StubPilot.new()
-		r.pilot = pilot
-		var top := r.def.top_speed()
-		near(top, r.def.max_speed * r.def.boost_factor, 0.001, "%s: top speed = the speed a treat gave until now" % r.def.display_name)
-		ok(top > r.def.cruise_speed * 1.5, "%s: clearly faster than cruising" % r.def.display_name)
-		_run_seconds(1.5)
-		near(r.speed, r.def.cruise_speed, 3.0, "%s: without throttle it cruises" % r.def.display_name)
-		pilot.throttle_v = 1.0
-		var seconds := _time_to_reach(r, top * 0.97)
-		between(seconds, 0.8, 2.6, "%s: it reaches its top speed after a short time (%.1f s)" % [r.def.display_name, seconds])
-		_run_seconds(3.0)
-		near(r.speed, top, 1.5, "%s: then it stays at the top speed" % r.def.display_name)
-		pilot.throttle_v = 0.5
-		_run_seconds(4.0)
-		near(r.speed, (r.def.cruise_speed + top) * 0.5, 2.0, "%s: half throttle gives half the gain" % r.def.display_name)
-		pilot.throttle_v = 0.0
-		_run_seconds(4.0)
-		near(r.speed, r.def.cruise_speed, 3.0, "%s: letting go returns to cruising" % r.def.display_name)
-
-
-func test_treat_is_faster_than_throttle_and_both_add_up() -> void:
-	scene = make_race(&"berlin")
-	start_race(scene)
-	for t in scene.treats:
-		t.queue_free()
-	scene.treats.clear()
-	scene.winds.clear()
-	var r := scene.racers[0]
-	var pilot := StubPilot.new()
-	r.pilot = pilot
-	var top := r.def.top_speed()
-	# Treat without throttle
-	_run_seconds(1.0)
-	r.boost = 30.0
-	_run_seconds(4.0)
-	var treat_only := r.speed
-	near(treat_only, top * Racer.BOOST_ALONE, 1.5, "a treat alone: a little faster than full throttle")
-	ok(treat_only > top * 1.03 and treat_only < top * 1.15, "a little faster, not a lot (%.0f against %.0f m/s)" % [treat_only, top])
-	# Treat with throttle
-	pilot.throttle_v = 1.0
-	_run_seconds(4.0)
-	var both := r.speed
-	near(both, top * Racer.BOOST_WITH_THROTTLE, 1.5, "treat and throttle together add up")
-	ok(both > treat_only + 8.0, "both together are clearly faster than the treat alone (%.0f against %.0f m/s)" % [both, treat_only])
-	# Throttle without treat
-	r.boost = 0.0
-	_run_seconds(5.0)
-	var throttle_only := r.speed
-	near(throttle_only, top, 1.5, "throttle alone: the top speed")
-	ok(r.def.cruise_speed < throttle_only and throttle_only < treat_only and treat_only < both, "cruising < throttle < treat < treat with throttle")
-	ok(Racer.BOOST_ALONE > 1.0 and Racer.BOOST_WITH_THROTTLE > Racer.BOOST_ALONE, "so the treat is still a power-up")
-
-
-func test_ai_eases_off_before_tight_curves() -> void:
-	# The volcano island has the tightest curves of all tracks.
-	scene = make_race(&"volcano")
-	start_race(scene)
-	var r := scene.racers[1]
-	var ai := r.pilot as AiPilot
-	var lowest := 1.0
-	var highest := 0.0
-	var bad := 0
-	var s := 0.0
-	while s < scene.path.length:
-		r.offset = s
-		var limit := ai.curve_limit()
-		if limit < 0.0 or limit > 1.0:
-			bad += 1
-		lowest = minf(lowest, limit)
-		highest = maxf(highest, limit)
-		s += 20.0
-	eq(bad, 0, "the throttle limit is always between 0 and 1")
-	ok(highest > 0.9, "on straight stretches the AI may use full throttle")
-	ok(lowest < 0.6, "before tight curves it eases off (down to %.2f)" % lowest)
-	r.offset = 0.0
-	ai.dt = STEP
-	ok(ai.throttle() <= ai.curve_limit() + 0.001, "its throttle never exceeds the limit")
 
 
 func test_headwind_pushes_back() -> void:
@@ -305,7 +209,7 @@ func test_placing_follows_progress() -> void:
 func test_full_race_and_results() -> void:
 	scene = make_race(&"medieval")
 	var seconds := run_race(scene)
-	between(seconds, 40.0, 140.0, "a race takes about a minute")
+	between(seconds, 55.0, 140.0, "a race takes about 1.5 minutes")
 	for r in scene.racers:
 		ok(r.is_finished(), "%s has finished" % r.display_name())
 		eq(r.lap, scene.def.laps, "%s has flown all laps" % r.display_name())

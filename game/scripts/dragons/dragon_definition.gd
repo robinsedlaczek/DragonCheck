@@ -45,20 +45,12 @@ enum BreathKind { FIRE, ICE }
 @export var breath: BreathKind = BreathKind.FIRE
 
 @export_group("Flight")
-## Speed without throttle, in m/s.
 @export var cruise_speed := 40.0
-## Base value of the top speed; see top_speed().
 @export var max_speed := 52.0
-## Acceleration in m/s² without throttle; under throttle the dragon accelerates faster.
 @export var acceleration := 14.0
 ## Agility in radians per second.
 @export var turn_rate := 1.45
 @export var boost_factor := 1.5
-
-
-## Speed at full throttle in m/s. (Up to version 1.6 only a treat gave this speed.)
-func top_speed() -> float:
-	return max_speed * boost_factor
 
 @export_group("Character")
 @export var character: DragonCharacter
