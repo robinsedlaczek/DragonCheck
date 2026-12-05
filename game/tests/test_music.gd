@@ -172,9 +172,9 @@ func test_title_music_on_the_meadow() -> void:
 	Music.stop(0.0)
 	eq(Music.wanted, &"", "nothing is asked for after stop")
 	Game.show_meadow()
-	eq(Music.wanted, StringPieces.MEADOW, "on the dragon meadow the music for strings plays")
+	eq(Music.wanted, StringPieces.MEADOW, "on the dragon meadow its own piece plays")
 	ok(not ChipSongs.has(StringPieces.MEADOW), "it is not one of the 8-bit pieces")
-	ok(Music.has_piece(StringPieces.MEADOW) and Music.has_piece(&"deathstar") and not Music.has_piece(&"nothing"), "the music knows the string piece and the 8-bit pieces")
+	ok(Music.has_piece(StringPieces.MEADOW) and Music.has_piece(&"deathstar") and not Music.has_piece(&"nothing"), "the music knows the piece of the meadow and the 8-bit pieces")
 	Music.play(&"nothing")
 	eq(Music.wanted, ChipSongs.SPARE, "an unknown piece falls back to the spare piece")
 
@@ -259,7 +259,7 @@ func _rms(bytes: PackedByteArray, from_frame: int, frames: int) -> float:
 	return sqrt(sum / (frames * 2))
 
 
-func test_meadow_piece_is_calm_and_written_for_many_strings() -> void:
+func test_fallback_piece_of_the_meadow_is_calm_and_written_for_many_strings() -> void:
 	var piece := StringPieces.meadow()
 	eq(StringPieces.check(piece).size(), 0, "the notation of the piece has no errors")
 	ok(StringSynth.length_seconds(piece) >= 60.0, "it runs for at least a minute before it repeats")
@@ -385,6 +385,52 @@ func test_rendered_strings_are_kept_in_a_file() -> void:
 
 # ---------------------------------------------------------------- pieces played by recorded instruments
 
+func test_meadow_piece_is_calm_cheerful_and_has_few_strings() -> void:
+	var piece := Scores.meadow()
+	eq(Scores.MEADOW, StringPieces.MEADOW, "the piece of the meadow keeps its id")
+	eq(Scores.check(piece).size(), 0, "the notation of the piece has no errors")
+	ok(Scores.length_seconds(piece) >= 60.0, "it runs for more than a minute before it repeats (%.1f s)" % Scores.length_seconds(piece))
+	# Cheerful: G major, and nothing outside its scale.
+	var scale := [7, 9, 11, 0, 2, 4, 6]
+	var outside := 0
+	for midi in Scores.all_notes(piece):
+		if not scale.has(midi % 12):
+			outside += 1
+	eq(outside, 0, "every note belongs to G major")
+	eq((Scores.as_numbers(piece)["roots"] as Array)[0], 7, "it begins on G")
+	# Calm: slow, and the tune moves in long notes.
+	var quarter := float(piece["bar_seconds"]) / 4.0
+	between(60.0 / quarter, 60.0, 84.0, "a calm pace (%.0f quarter notes per minute)" % (60.0 / quarter))
+	var beats := 0.0
+	var melody: Array = Scores.as_numbers(piece)["voices"]["melody"]
+	for note: Array in melody:
+		beats += float(note[2])
+	ok(beats / melody.size() * float(piece["bar_seconds"]) / int(piece["beats"]) >= 0.9, "the notes of the tune last about a second on average")
+	var hits: Dictionary = Scores.as_numbers(piece)["hits"]
+	var drums := 0
+	for voice: String in hits:
+		for hit: Array in hits[voice]:
+			if ["bd", "snare", "tap", "roll"].has(hit[0]):
+				drums += 1
+	ok(drums <= (piece["bars"] as Array).size() / 4, "no drums that drive (%d beats in the whole piece)" % drums)
+	# Fewer strings, and the instruments that make it wide.
+	var bowed := 0
+	var named := {}
+	for part: Dictionary in piece["parts"]:
+		var instrument := String(part["instrument"])
+		named[instrument] = true
+		if ["violins", "violas", "cellos", "contrabass", "violins_trem", "violas_trem", "cellos_trem"].has(instrument):
+			bowed += 1
+			ok(float(part["db"]) <= -10.0, "the bowed strings (%s) stay in the background" % instrument)
+	eq(bowed, 1, "only one part of bowed strings is left")
+	for instrument: String in ["harp", "flute", "horn", "tuba", "bells"]:
+		ok(named.has(instrument), "the piece is written for other instruments: %s" % instrument)
+	var ogg := Music.file_stream(Scores.MEADOW) as AudioStreamOggVorbis
+	ok(ogg != null and ogg.loop, "its sound file repeats")
+	if ogg != null:
+		near(ogg.get_length(), Scores.length_seconds(piece), 0.05, "and is as long as the written piece")
+
+
 func test_meadow_music_comes_from_a_sound_file() -> void:
 	var path := Music.file_for(StringPieces.MEADOW)
 	eq(path, "res://audio/music/meadow.ogg", "the piece of the meadow has a sound file")
@@ -393,7 +439,7 @@ func test_meadow_music_comes_from_a_sound_file() -> void:
 	var ogg := stream as AudioStreamOggVorbis
 	ok(ogg.loop, "it repeats")
 	near(ogg.loop_offset, 0.0, 0.0001, "from the very beginning")
-	var written := StringSynth.length_seconds(StringPieces.meadow())
+	var written := Scores.length_seconds(Scores.meadow())
 	near(ogg.get_length(), written, 0.05, "the file is as long as the written piece (%.1f s)" % written)
 	ok(not ogg.is_monophonic(), "several notes sound at once")
 	near(Music.loudness(StringPieces.MEADOW), Music.FILE_DB, 0.001, "a file is played at the level of files")
@@ -545,7 +591,7 @@ func test_notes_are_written_as_numbers_for_the_rendering_script() -> void:
 	var written := StringPieces.dump(dir)
 	eq(written.size(), StringPieces.ids().size() + Scores.ids().size(), "one file per piece is written")
 	var back: Variant = JSON.parse_string(FileAccess.get_file_as_string(written[0]))
-	ok(back is Dictionary and (back as Dictionary).has("bars"), "the file can be read again")
+	ok(back is Dictionary and (back as Dictionary).has("voices") and String((back as Dictionary)["id"]) == "meadow", "the file can be read again; the first one is the piece of the meadow")
 	for path in written:
 		DirAccess.remove_absolute(path)
 	DirAccess.remove_absolute(dir)

@@ -1,6 +1,6 @@
 # DragonCheck – Test coverage
 
-As of: 2026-12-05 · 258 tests in 28 files, about 4350 individual checks, run time roughly one minute.
+As of: 2026-12-06 · 259 tests in 28 files, about 4400 individual checks, run time roughly one minute.
 
 ## Running
 
@@ -55,7 +55,7 @@ Script errors in the output also count as a failure.
 | `test_riders` | 8 | the three figures and their look after the picture, the things they carry, poses, riders on the dragons in the race, riders and king at the victory ceremony |
 | `test_departure` | 12 | riders' house (place next to the stable, size, colors, door, lettering), chimney and moving smoke, riders talking at the door, riders walking to their dragons, stroking them and walking back (and when they do not), king visiting, start sequence (walking, mounting, flying off), training with one rider, skipping, start from the menu |
 | `test_licenses` | 3 | license text: written for the engine version in use, names every component built into the engine, contains every license text, credits the recorded instruments, the surfaces and the recorded sounds (each CC0, with author and page, no file without a source); the file is exactly the text the game builds; German headings in the game; no recordings in the game |
-| `test_music` | 21 | composed pieces of the tracks and the ceremony: a sound file each (Ogg, repeats, as long as the written piece, rendered from the current notes), notation (instruments, chords, patterns, percussion, errors are reported). sound file of the meadow music (Ogg, repeats, as long as the written piece, rendered from the current notes), fallback without a file, notes as numbers for the rendering script. 8-bit music: note names and chords, notation of every piece (complete bars, playable notes, melody fits key and chords), one piece of its own per track, spare piece, rendering to 8-bit sound (length, loudness, pitch, loop). String music of the meadow: notation, key, slow and full writing, soft and wide sound, seamless repeat, mellow tone, cache file. Which piece plays when, switching the music off |
+| `test_music` | 22 | composed pieces of the tracks and the ceremony: a sound file each (Ogg, repeats, as long as the written piece, rendered from the current notes), notation (instruments, chords, patterns, percussion, errors are reported). sound file of the meadow music (Ogg, repeats, as long as the written piece, rendered from the current notes), fallback without a file, notes as numbers for the rendering script. 8-bit music: note names and chords, notation of every piece (complete bars, playable notes, melody fits key and chords), one piece of its own per track, spare piece, rendering to 8-bit sound (length, loudness, pitch, loop). String music of the meadow: notation, key, slow and full writing, soft and wide sound, seamless repeat, mellow tone, cache file. Which piece plays when, switching the music off |
 | `test_result_banner` | 8 | result banner: right edge over the full height, no darkening, order and tidiness of the contents, emphasis of the winner, new best time, dragon look, real result after a race, training |
 | `test_benchmark` | 18 | benchmark run for the frame rate: metrics from frame times, traffic-light rating, detecting a cap, scene list, report, split screen with AI pilots, reduced 3D image, headless mini benchmark run |
 
@@ -116,8 +116,9 @@ Script errors in the output also count as a failure.
 | A-60 house next to the stable | `test_departure.test_house_stands_left_of_the_stable`, `test_house_colors_door_windows_and_lettering` |
 | A-61 riders stroke their dragons | `test_departure.test_rider_walks_to_her_dragon_strokes_it_and_walks_back`, `test_rider_only_visits_when_the_dragon_can_be_visited`, `test_riders_visit_now_and_then_in_a_long_stay` |
 | A-62, A-63 chimney with moving smoke | `test_departure.test_chimney_with_moving_smoke` |
-| MU-10 calm music on the meadow | `test_music.test_title_music_on_the_meadow`, `test_meadow_piece_is_calm_and_written_for_many_strings`, `test_string_sound_is_soft_wide_and_repeats_without_a_break`; how it sounds: by ear |
-| MU-11 many strings | `test_music.test_meadow_piece_is_calm_and_written_for_many_strings`, `test_string_tone_is_mellow` |
+| MW-01 to MW-04 new piece for the meadow: different, fewer strings, cheerful, calm, epic | `test_music.test_meadow_piece_is_calm_cheerful_and_has_few_strings` (G major only, 75 quarter notes per minute, long notes, hardly any drums, one quiet part of bowed strings, harp, flute, horn, tuba and bells named, sound file as long as the piece), `test_sound_file_was_rendered_from_the_current_notes`; whether it sounds cheerful and epic: by ear, not done yet |
+| MU-10 calm music on the meadow (the piece of that time is the computed fallback since version 1.15) | `test_music.test_title_music_on_the_meadow`, `test_fallback_piece_of_the_meadow_is_calm_and_written_for_many_strings`, `test_string_sound_is_soft_wide_and_repeats_without_a_break`; how it sounds: by ear |
+| MU-11 many strings (replaced by MW-02 in version 1.15) | `test_music.test_fallback_piece_of_the_meadow_is_calm_and_written_for_many_strings`, `test_string_tone_is_mellow` |
 
 ### Version 1.6
 

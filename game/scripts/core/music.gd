@@ -1,7 +1,7 @@
 extends Node
-## Background music (autoload "Music"): the calm piece for strings on the dragon meadow
-## (StringPieces), a piece for every track and one for the victory ceremony (Scores; the 8-bit
-## pieces of ChipSongs are the fallback for a piece without a sound file).
+## Background music (autoload "Music"): the piece of the dragon meadow, a piece for every track
+## and one for the victory ceremony (all in Scores). The fallback for a piece without a sound file:
+## the 8-bit pieces of ChipSongs, and for the meadow the old piece for strings (StringPieces).
 ##
 ## A piece that has a sound file in res://audio/music (<id>.ogg, played by recorded instruments,
 ## see tools/render-music.sh) is played from that file. A piece without a file is computed by the

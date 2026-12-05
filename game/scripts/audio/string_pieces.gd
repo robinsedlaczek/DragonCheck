@@ -1,6 +1,8 @@
 class_name StringPieces
 extends RefCounted
-## Music for the StringSynth: the calm piece for string ensemble that plays on the dragon meadow.
+## Music for the StringSynth: the calm piece for string ensemble that played on the dragon meadow
+## up to version 1.14. Since then the meadow has a piece of its own in Scores (Scores.meadow());
+## this one is only what the game computes itself if the sound file of the meadow is missing.
 ##
 ## A piece is a row of bars of equal length. Each bar names the notes of the low strings ("bass"),
 ## of the middle strings ("pad", the chord) and the melody of the high strings. A bar is divided
@@ -44,9 +46,10 @@ static func meadow() -> Dictionary:
 	}
 
 
-## The ids of all pieces written in this notation.
+## The ids of the pieces of this notation that are rendered into sound files: none any more
+## (the file of the meadow is rendered from Scores.meadow()).
 static func ids() -> Array[StringName]:
-	return [MEADOW]
+	return []
 
 
 static func by_id(id: StringName) -> Dictionary:

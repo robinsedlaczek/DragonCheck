@@ -2,7 +2,7 @@ class_name ChipSongs
 extends RefCounted
 ## The 8-bit pieces of music of the game as data for the ChipSynth: one piece per track, the
 ## victory tune, and a spare piece for tracks that have none of their own. All melodies are
-## original. (The dragon meadow has its own music for strings, see StringPieces.)
+## original. (The dragon meadow has its own music, see Scores.meadow().)
 ##
 ## Notation: see ChipSynth. Per section: chords per bar and the melody per bar; optionally settings
 ## that differ from the rest of the piece (quiet middle part, other bass ...).

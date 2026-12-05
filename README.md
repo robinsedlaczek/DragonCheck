@@ -25,6 +25,7 @@ computer, with two players in split screen, or in training. The game is played w
 | 1.12 Photographed surfaces and finer models (surfaces in all worlds; dragons open) | [requirements-v1.12.md](docs/requirements/requirements-v1.12.md) | [implementation-plan-v1.12.md](docs/plan/implementation-plan-v1.12.md) |
 | 1.13 Loading screens | [requirements-v1.13.md](docs/requirements/requirements-v1.13.md) | [implementation-plan-v1.13.md](docs/plan/implementation-plan-v1.13.md) |
 | 1.14 Pigeons that coo and dirty the dragons; one look for menus and HUD | [requirements-v1.14.md](docs/requirements/requirements-v1.14.md) | [implementation-plan-v1.14.md](docs/plan/implementation-plan-v1.14.md) |
+| 1.15 New music for the dragon meadow: harp, flute and horn instead of strings | [requirements-v1.15.md](docs/requirements/requirements-v1.15.md) | [implementation-plan-v1.15.md](docs/plan/implementation-plan-v1.15.md) |
 | 1.11 More photorealistic graphics, as far as performance allows | [requirements-v1.11.md](docs/requirements/requirements-v1.11.md) | [implementation-plan-v1.11.md](docs/plan/implementation-plan-v1.11.md) |
 | 1.10 Animated splash screen | [requirements-v1.10.md](docs/requirements/requirements-v1.10.md) | [implementation-plan-v1.10.md](docs/plan/implementation-plan-v1.10.md) |
 
@@ -99,7 +100,8 @@ cards and stops on one of them.
   dragons fly through it towards the viewer one after the other, then the title appears. The finished picture waits for a key or button
   ("Drücke eine Taste") and then fades over to the dragon meadow.
 - **Music:** all music was composed for the game, written as notes and played by recorded instruments
-  (sound files). On the dragon meadow a calm, wide piece for string ensemble plays. In a race every
+  (sound files). On the dragon meadow a calm, bright hymn plays: harp, flute and horn, with only a
+  quiet bed of cellos. In a race every
   track has a piece of its own from the start signal on – a dance with flute and harp at the castle, a
   brass band in Berlin, a waltz with bells on New Year's Eve and so on – and a fanfare follows at the
   victory ceremony. The pieces of the tracks and the fanfare are drafts of version 1.9.
@@ -212,11 +214,11 @@ On another machine: start `Editor.bat`, *Editor → Manage Export Templates → 
 
 ## Music
 
-A piece is written as notes in the game: the meadow in `scripts/audio/string_pieces.gd`, the pieces of
-the tracks and the fanfare of the victory ceremony in `scripts/audio/scores.gd` (the notation is
+A piece is written as notes in the game: the meadow, the pieces of the tracks and the fanfare of the
+victory ceremony in `scripts/audio/scores.gd` (the notation is
 explained at the top of that file: instruments, chords, melody, patterns such as harp waves, and
 percussion). The game plays the sound file `game/audio/music/<id>.ogg` if there is one; a piece
-without a file is computed by the game (8-bit pieces, or the computed strings for the meadow).
+without a file is computed by the game (8-bit pieces, or for the meadow the former piece for strings in `scripts/audio/string_pieces.gd`).
 
 The sound files are rendered from the notes with recorded instruments of the VSCO-2 Community Edition
 (CC0): strings, harp, woodwinds, brass, mallets and percussion.
@@ -228,8 +230,7 @@ tools/render-music.sh berlin      # only one piece (or several ids)
 ```
 
 After changing the notes, render again – the test `test_music` fails as long as a sound file does not
-fit the notes. For a piece of a track, instruments, levels and the place of each part are written in
-the piece itself (`parts`); for the meadow they are set at the top of `tools/music/render.py`.
+fit the notes. Instruments, levels and the place of each part are written in the piece itself (`parts`).
 `tools/music/samples.py` lists the instruments and percussion that can be named.
 
 To use music from elsewhere, put an Ogg file named after the piece into `game/audio/music/`

@@ -1,6 +1,6 @@
 class_name Scores
 extends RefCounted
-## The music of the tracks and of the victory ceremony, written as notes for recorded instruments.
+## The music of the dragon meadow, of the tracks and of the victory ceremony, written as notes for recorded instruments.
 ## The game does not play these notes itself: tools/render-music.sh renders them into the sound
 ## files in audio/music (see tools/music/render.py). They are drafts, to be judged by ear.
 ##
@@ -22,6 +22,7 @@ extends RefCounted
 ## notes), "damp" (a plucked note stops after its length), "from_bar"/"to_bar"}.
 
 const VICTORY := &"victory"
+const MEADOW := &"meadow"
 
 ## The instruments a part can name (the table of tools/music/samples.py).
 const INSTRUMENTS: Array[String] = [
@@ -39,13 +40,14 @@ const PERCUSSION: Array[String] = [
 const PERCUSSION_PART := "percussion"
 
 
-## The ids of all pieces: the id of a track, or "victory".
+## The ids of all pieces: "meadow", the id of a track, or "victory".
 static func ids() -> Array[StringName]:
-	return [&"medieval", &"scifi", &"berlin", &"silvester", &"volcano", &"clouds", &"deathstar", &"pigeons", VICTORY]
+	return [MEADOW, &"medieval", &"scifi", &"berlin", &"silvester", &"volcano", &"clouds", &"deathstar", &"pigeons", VICTORY]
 
 
 static func by_id(id: StringName) -> Dictionary:
 	match id:
+		MEADOW: return meadow()
 		&"medieval": return medieval()
 		&"scifi": return scifi()
 		&"berlin": return berlin()
@@ -72,6 +74,76 @@ static func _bars(rows: Array) -> Array:
 			bar.merge(row[2])
 		bars.append(bar)
 	return bars
+
+
+## The dragon meadow: a morning hymn in G major, calm and bright. A harp flows through all of it.
+## The flute sings the tune (bars 1 to 8), the horn takes it over alone above a soft tuba (9 to 16),
+## then both sing together with trombones, glockenspiel and tubular bells (17 to 24). Of the bowed
+## strings only quiet cellos lie below. The last bar rests on the dominant and leads back.
+static func meadow() -> Dictionary:
+	var swell := {"shine": "swell/8/0.7"}
+	var beat := {"shine": "bd/0/0.5"}
+	return {
+		"id": "meadow", "name": "Drachenwiese", "key": "G", "beats": 8, "bar_seconds": 3.2, "hall": 0.6,
+		"parts": [
+			_part("melody", "flute", -2.0, 0.42, {"attack": 0.12, "release": 0.8, "to_bar": 8}),
+			_part("melody", "horn", -2.0, 0.6, {"shift": -24, "attack": 0.16, "release": 0.9, "from_bar": 9}),
+			_part("melody", "flute", -5.0, 0.42, {"attack": 0.12, "release": 0.8, "from_bar": 17}),
+			_part("wave", "harp", -5.0, 0.3),
+			_part("bass", "harp", -7.0, 0.3),
+			_part("pad", "cellos", -17.0, 0.66, {"attack": 1.2, "release": 2.2}),
+			_part("warm", "clarinet", -11.0, 0.5, {"attack": 0.7, "release": 1.6}),
+			_part("warm", "trombone", -12.0, 0.68, {"shift": -12, "attack": 0.8, "release": 1.6, "from_bar": 17}),
+			_part("bass", "bassoon", -10.0, 0.56, {"attack": 0.5, "release": 1.4}),
+			_part("bass", "tuba", -12.0, 0.62, {"attack": 0.6, "release": 1.6, "from_bar": 9}),
+			_part("spark", "glock", -16.0, 0.62),
+			_part("chime", "bells", -4.0, 0.4),
+			_part("shine", PERCUSSION_PART, -8.0, 0.5),
+		],
+		"chords": {
+			"G": {"pad": "G3 B3 D4 G4", "warm": "B3 D4", "bass": "G2"},
+			"G/B": {"pad": "G3 B3 D4 G4", "warm": "D4 G4", "bass": "B2"},
+			"D/F#": {"pad": "F#3 A3 D4 F#4", "warm": "A3 D4", "bass": "F#2"},
+			"D": {"pad": "F#3 A3 D4 F#4", "warm": "F#3 A3", "bass": "D2"},
+			"Dsus": {"pad": "A3 D4 G4 A4", "warm": "A3 D4", "bass": "D2"},
+			"Em": {"pad": "G3 B3 E4 G4", "warm": "G3 B3", "bass": "E2"},
+			"Em7": {"pad": "G3 B3 D4 E4", "warm": "G3 B3", "bass": "E2"},
+			"C": {"pad": "G3 C4 E4 G4", "warm": "C4 E4", "bass": "C2"},
+			"Cadd9": {"pad": "G3 C4 D4 E4", "warm": "C4 E4", "bass": "C2"},
+			"Am7": {"pad": "G3 A3 C4 E4", "warm": "A3 C4", "bass": "A2"},
+			"Bm7": {"pad": "F#3 A3 B3 D4", "warm": "A3 D4", "bass": "B2"},
+		},
+		"every_bar": {
+			"wave": "@pad:0 1 2 3 2 1 2 1",
+			"spark": "@pad+24:- - - - - - 3 -",
+		},
+		"bars": _bars([
+			["G", "D5/0/3 G5/3/1 B5/4/4", {"shine": "tri/0/0.5"}],
+			["D/F#", "A5/0/5 F#5/5/1 D5/6/2"],
+			["Em7", "E5/0/3 G5/3/1 B5/4/2 A5/6/2"],
+			["Cadd9", "G5/0/6 E5/6/2"],
+			["G/B", "D5/0/3 G5/3/1 D6/4/4", {"shine": "tri/0/0.5"}],
+			["C", "C6/0/3 B5/3/1 G5/4/4"],
+			["Am7", "A5/0/2 B5/2/2 C6/4/2 A5/6/2"],
+			["Dsus", "A5/0/6", swell],
+			["Em", "B5/0/4 G5/4/2 E5/6/2", beat],
+			["C", "E5/0/2 G5/2/2 C6/4/4"],
+			["G", "B5/0/3 A5/3/1 G5/4/2 D5/6/2"],
+			["D", "F#5/0/2 A5/2/6"],
+			["Em", "B5/0/4 D6/4/2 B5/6/2", beat],
+			["Cadd9", "C6/0/3 B5/3/1 G5/4/4"],
+			["Am7", "A5/0/2 C6/2/2 E6/4/4"],
+			["D", "D6/0/6 A5/6/2", swell],
+			["C", "E6/0/3 D6/3/1 C6/4/2 G5/6/2", {"shine": "bd/0/0.6", "chime": "G4"}],
+			["D", "F#5/0/3 A5/3/1 D6/4/4"],
+			["Bm7", "D6/0/4 B5/4/2 A5/6/2"],
+			["Em7", "G5/0/3 A5/3/1 B5/4/4"],
+			["C", "C6/0/3 B5/3/1 G5/4/2 E5/6/2", {"shine": "bd/0/0.5", "chime": "G4"}],
+			["G/B", "D5/0/3 G5/3/1 B5/4/4"],
+			["Am7", "A5/0/4 G5/4/2 E5/6/2"],
+			["Dsus", "D5/0/6", {"shine": "swell/8/0.4"}],
+		]),
+	}
 
 
 ## Burg Drachenfels: a dance in the dorian mode on D. Flute (joined by the oboe in the second
