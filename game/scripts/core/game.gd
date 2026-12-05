@@ -8,7 +8,7 @@ enum Mode { SINGLE, TWO_PLAYER, TRAINING }
 const DIFFICULTY_NAMES := ["Einfach", "Normal", "Schwer"]
 ## Options that leave the start of the game as it is; with any other one (a test helper) the game
 ## starts without the splash screen.
-const SPLASH_OPTIONS: Array[String] = ["splash", "windowed", "easy", "hard", "expert", "difficulty", "render-scale", "gfx"]
+const SPLASH_OPTIONS: Array[String] = ["splash", "windowed", "easy", "hard", "expert", "difficulty", "render-scale", "gfx", "gfx-pixels"]
 
 var mode: Mode = Mode.SINGLE
 ## Chosen dragon per player slot. In single player, slot 2 flies along as the opponent.
@@ -76,6 +76,8 @@ func boot(host: Node) -> void:
 	# Level of graphics: from the save file; --gfx=<level or steps> overrides it for this run.
 	Gfx.allowed = not vr_active and RenderingServer.get_current_rendering_method() == "forward_plus"
 	Gfx.set_level(int(Save.setting("graphics", Gfx.DEFAULT_LEVEL)))
+	if opts.has("gfx-pixels"):
+		Gfx.pixel_budget = maxf(float(opts["gfx-pixels"]), 10000.0)
 	if opts.has("gfx") and not Gfx.set_from_text(String(opts["gfx"])):
 		push_warning("Unknown --gfx=%s. Levels: standard, high, ultra. Steps: %s" % [opts["gfx"], ", ".join(Gfx.STEPS)])
 	apply_graphics()
@@ -159,13 +161,20 @@ func apply_graphics() -> void:
 	if DisplayServer.get_name() == "headless":
 		return
 	Gfx.apply_global()
-	Gfx.apply_viewport(get_tree().root)
+	Gfx.apply_viewport(get_tree().root, window_pixels())
+
+
+## How many pixels the window has.
+func window_pixels() -> float:
+	var size := get_window().size
+	return float(size.x) * float(size.y)
 
 
 ## Renders the 3D image smaller than the window and scales it up for display (saves GPU time).
 func set_render_scale(value: float) -> void:
 	render_scale = clampf(value, 0.25, 1.0)
 	get_tree().root.scaling_3d_scale = render_scale
+	apply_graphics()
 
 
 ## Whether the game opens with the splash screen: at every normal start, but not in VR and not in

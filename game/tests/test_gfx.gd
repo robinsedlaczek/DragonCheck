@@ -182,3 +182,31 @@ func test_moving_things_stay_out_of_the_bounced_light() -> void:
 	ok(all_dynamic, "all of them only receive the bounced light")
 	remove_child(visual)
 	visual.free()
+
+
+func test_large_screens_are_upscaled() -> void:
+	var budget := Gfx.pixel_budget
+	Gfx.pixel_budget = Gfx.PIXEL_BUDGET
+	Gfx.set_level(0)
+	near(Gfx.upscale_factor(3840.0 * 2400.0), 1.0, 0.001, "standard works out every pixel, whatever the screen")
+	Gfx.set_level(Gfx.DEFAULT_LEVEL)
+	ok(Gfx.has(Gfx.UPSCALE), "the level the game starts with upscales large screens")
+	near(Gfx.upscale_factor(1920.0 * 1080.0), 1.0, 0.001, "a Full HD screen is worked out in full")
+	near(Gfx.upscale_factor(3840.0 * 1080.0), 1.0, 0.001, "so is the wide screen of the first benchmark runs")
+	var big := Gfx.upscale_factor(3840.0 * 2400.0)
+	near(big, 0.671, 0.005, "3840 x 2400 is worked out at about two thirds of width and height")
+	near(big * big * 3840.0 * 2400.0, Gfx.PIXEL_BUDGET, 1000.0, "which is exactly the pixel budget")
+	near(Gfx.upscale_factor(7680.0 * 4320.0), 0.6, 0.001, "never below 60 %, so the picture stays sharp")
+	var view := SubViewport.new()
+	add_child(view)
+	Gfx.apply_viewport(view, 3840.0 * 2400.0)
+	eq(view.scaling_3d_mode, Viewport.SCALING_3D_MODE_FSR2, "the picture is built from several frames (FSR 2)")
+	near(view.scaling_3d_scale, big * Game.render_scale, 0.001, "at the reduced size")
+	eq(view.msaa_3d, Viewport.MSAA_DISABLED, "which smooths the edges itself")
+	Gfx.apply_viewport(view, 1920.0 * 1080.0)
+	eq(view.scaling_3d_mode, Viewport.SCALING_3D_MODE_BILINEAR, "a small screen is not upscaled")
+	eq(view.msaa_3d, Viewport.MSAA_2X, "and keeps its edge smoothing")
+	near(view.scaling_3d_scale, Game.render_scale, 0.001, "at full size")
+	remove_child(view)
+	view.free()
+	Gfx.pixel_budget = budget

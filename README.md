@@ -22,6 +22,7 @@ computer, with two players in split screen, or in training. The game is played w
 | 1.7 House next to the stable, stroking, chimney smoke, string music (the faster flight under throttle was withdrawn) | [requirements-v1.7.md](docs/requirements/requirements-v1.7.md) | [implementation-plan-v1.7.md](docs/plan/implementation-plan-v1.7.md) |
 | 1.8 Music played by recorded string instruments, license notes | [requirements-v1.8.md](docs/requirements/requirements-v1.8.md) | [implementation-plan-v1.8.md](docs/plan/implementation-plan-v1.8.md) |
 | 1.9 Composed music for every track and the victory ceremony (drafts) | [requirements-v1.9.md](docs/requirements/requirements-v1.9.md) | [implementation-plan-v1.9.md](docs/plan/implementation-plan-v1.9.md) |
+| 1.11 More photorealistic graphics, as far as performance allows | [requirements-v1.11.md](docs/requirements/requirements-v1.11.md) | [implementation-plan-v1.11.md](docs/plan/implementation-plan-v1.11.md) |
 | 1.10 Animated splash screen | [requirements-v1.10.md](docs/requirements/requirements-v1.10.md) | [implementation-plan-v1.10.md](docs/plan/implementation-plan-v1.10.md) |
 
 Tests: [Test coverage](docs/tests/test-coverage.md) · Draft: [Performance testing concept](docs/tests/performance-concept.md) ·
@@ -87,6 +88,9 @@ cards and stops on one of them.
   the result appears.
 - The **result** is a tall banner of dragon leather at the right edge of the screen: place, name and time
   of each dragon, best time, and the menu. The middle of the picture stays free.
+- **Graphics:** three levels in the settings ("Grafik"): Standard, Hoch (the start setting: finer
+  shadows, haze, softer light in corners, photographic colors; large screens are upscaled) and Ultra
+  (bounced light, reflections, blur in the distance – for strong graphics cards).
 - **Splash screen:** the game opens with a short animation – a golden ring in the night, the two
   dragons fly through it towards the viewer one after the other, then the title appears. The finished picture waits for a key or button
   ("Drücke eine Taste") and then fades over to the dragon meadow.
@@ -255,6 +259,7 @@ Every new feature gets its own tests in `game/tests/`.
 ```sh
 tools/run-benchmark.sh                     # all scenes, about 25 minutes
 tools/run-benchmark.sh "" --bench-quick    # quick run: 10 instead of 30 seconds per scene, about 10 minutes
+tools/run-benchmark.sh "" --gfx=ultra      # with another level of graphics, or single steps: --gfx=sdfgi,ssr
 tools/run-benchmark.sh pigeons             # only scenes whose id contains "pigeons" (also: meadow, split, single)
 ```
 

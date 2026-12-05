@@ -29,26 +29,36 @@ const TAA := &"taa"
 ## A slight blur in the far distance, like a camera lens.
 const DOF := &"dof"
 
-const STEPS: Array[StringName] = [TONE, AO, SSIL, SDFGI, SSR, HAZE, SHADOWS, MSAA4, TAA, DOF]
+## On screens with very many pixels: work out fewer pixels and build the full picture from several
+## frames (FSR 2). Smooths edges as well, so the other edge smoothing is switched off with it.
+const UPSCALE := &"upscale"
+
+const STEPS: Array[StringName] = [TONE, AO, SSIL, SDFGI, SSR, HAZE, SHADOWS, MSAA4, TAA, DOF, UPSCALE]
+
+## With UPSCALE, the 3D picture is worked out with at most this many pixels (3840 x 1080, the
+## screen of the first benchmark runs); smaller windows are worked out in full.
+const PIXEL_BUDGET := 3840.0 * 1080.0
 
 ## The levels, from the graphics of before upwards. "name" is shown in the settings (German).
 const LEVELS: Array[Dictionary] = [
 	{"id": &"standard", "name": "Standard", "steps": [],
 		"text": "Standard: die schnellste Grafik, für schwächere Rechner und sehr große Bildschirme."},
-	{"id": &"high", "name": "Hoch", "steps": [TONE, AO, SHADOWS, HAZE, SSIL],
+	{"id": &"high", "name": "Hoch", "steps": [TONE, AO, SHADOWS, HAZE, SSIL, UPSCALE],
 		"text": "Hoch: feinere Schatten, Dunst in der Luft und weicheres Licht in Ecken und Winkeln."},
-	{"id": &"ultra", "name": "Ultra", "steps": [TONE, AO, SHADOWS, HAZE, SSIL, SDFGI, SSR, DOF],
+	{"id": &"ultra", "name": "Ultra", "steps": [TONE, AO, SHADOWS, HAZE, SSIL, UPSCALE, SDFGI, SSR, DOF],
 		"text": "Ultra: dazu Licht, das von Flächen zurückgeworfen wird, Spiegelungen und Unschärfe in der Ferne. Braucht eine starke Grafikkarte."},
 ]
 ## The level the game starts with when nothing was chosen: the highest that meets the performance
 ## target in every scene on the machine of the benchmark runs (see docs/plan/implementation-plan-v1.11.md).
-const DEFAULT_LEVEL := 0
+const DEFAULT_LEVEL := 1
 
 static var level := DEFAULT_LEVEL
 ## The steps switched on (a set). Usually those of the level; --gfx=<steps> sets them freely.
 static var active: Dictionary = {}
 ## False in VR and with the simple renderer: there the graphics stay as before.
 static var allowed := true
+## The pixel budget in use (--gfx-pixels=<number> sets another one, to try the upscaling in a small window).
+static var pixel_budget := PIXEL_BUDGET
 
 
 static func level_count() -> int:
@@ -132,7 +142,7 @@ static func apply_global() -> void:
 	# quality, half size, adaptive target, blur passes, fade-out from, fade-out to
 	RenderingServer.environment_set_ssao_quality(
 		RenderingServer.ENV_SSAO_QUALITY_HIGH if fine_ao else RenderingServer.ENV_SSAO_QUALITY_MEDIUM,
-		not fine_ao, 0.5, 2, 50.0, 300.0)
+		true, 0.5, 2, 50.0, 300.0)
 	RenderingServer.environment_set_ssil_quality(RenderingServer.ENV_SSIL_QUALITY_MEDIUM, true, 0.5, 4, 50.0, 300.0)
 	var fine_shadows := has(SHADOWS)
 	RenderingServer.directional_shadow_atlas_set_size(8192 if fine_shadows else 4096, true)
@@ -150,11 +160,29 @@ static func apply_global() -> void:
 
 
 ## Edge smoothing of a viewport that shows the 3D world (the window, or one half of the split screen).
-static func apply_viewport(viewport: Viewport) -> void:
+## pixels: how many pixels the window has (both halves of a split screen together).
+static func apply_viewport(viewport: Viewport, pixels: float = 0.0) -> void:
+	viewport.use_debanding = has(TONE)
+	var scale := upscale_factor(pixels)
+	viewport.scaling_3d_scale = Game.render_scale * scale
+	if scale < 1.0:
+		viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2
+		viewport.msaa_3d = Viewport.MSAA_DISABLED
+		viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
+		viewport.use_taa = false
+		return
+	viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
 	viewport.msaa_3d = Viewport.MSAA_4X if has(MSAA4) else Viewport.MSAA_2X
 	viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA
 	viewport.use_taa = has(TAA)
-	viewport.use_debanding = has(TONE)
+
+
+## The share of the window's width and height that is worked out (1 = everything): with UPSCALE,
+## windows with more pixels than PIXEL_BUDGET are worked out smaller, but never below 60 %.
+static func upscale_factor(pixels: float) -> float:
+	if not has(UPSCALE) or pixels <= pixel_budget * 1.05:
+		return 1.0
+	return clampf(sqrt(pixel_budget / pixels), 0.6, 1.0)
 
 
 ## The steps that live in the environment of a world. cfg: the settings of SkyKit.
