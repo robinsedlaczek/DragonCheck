@@ -56,6 +56,10 @@ var wrist_local := Vector3.ZERO
 var hip_local := Vector3.ZERO
 var leg_length := 1.36
 var skin_materials: Array[ShaderMaterial] = []
+## The surfaces that show dirt (skin and wings).
+var soil_materials: Array[ShaderMaterial] = []
+## How dirty the dragon looks (0 = clean, 1 = as dirty as it gets).
+var soil := 0.0
 ## Top of the saddle in the coordinates of the body (set by the DragonBuilder).
 var seat := Vector3(0.0, 0.6, 0.0)
 ## The rider sitting on the dragon (null if nobody rides).
@@ -170,6 +174,13 @@ func _animate(delta: float) -> void:
 		for m in skin_materials:
 			m.set_shader_parameter("sway_amp", sway)
 			m.set_shader_parameter("sway_speed", lerpf(1.1, 2.6, a))
+
+
+## Makes the dragon look this dirty (0..1): white splashes on its back and wings.
+func set_soil(amount: float) -> void:
+	soil = clampf(amount, 0.0, 1.0)
+	for m in soil_materials:
+		m.set_shader_parameter("soil", soil)
 
 
 func _q(axis: Vector3, angle: float) -> Quaternion:

@@ -27,8 +27,9 @@ var _selected: StyleBoxFlat
 
 func _init() -> void:
 	add_theme_constant_override("separation", 8)
-	_normal = UiKit.box(Color(1, 1, 1, 0.05), 12, Color(1, 1, 1, 0.06), 1, 0)
-	_selected = UiKit.box(Color(1.0, 0.78, 0.22, 0.2), 12, UiKit.GOLD, 2, 0)
+	# Plates on the leather: a quiet dark one, and a gold-framed one for the selected row.
+	_normal = UiKit.box(Color(0.0, 0.0, 0.02, 0.28), 5, Color(UiKit.GOLD, 0.16), 1, 0)
+	_selected = UiKit.box(Color(1.0, 0.78, 0.22, 0.2), 5, UiKit.GOLD, 2, 0)
 	for sb: StyleBoxFlat in [_normal, _selected]:
 		sb.content_margin_left = 22
 		sb.content_margin_right = 22
@@ -119,7 +120,7 @@ func _refresh() -> void:
 			_values[i].text = ("◀  %s  ▶" if on else "%s") % _value_texts[i]
 			_values[i].add_theme_color_override("font_color", UiKit.GOLD if on else UiKit.TEXT)
 		else:
-			_values[i].text = "›" if on else ""
+			_values[i].text = "◆" if on else ""
 
 
 func _move(step: int) -> void:

@@ -24,6 +24,7 @@ computer, with two players in split screen, or in training. The game is played w
 | 1.9 Composed music for every track and the victory ceremony (drafts) | [requirements-v1.9.md](docs/requirements/requirements-v1.9.md) | [implementation-plan-v1.9.md](docs/plan/implementation-plan-v1.9.md) |
 | 1.12 Photographed surfaces and finer models (surfaces in all worlds; dragons open) | [requirements-v1.12.md](docs/requirements/requirements-v1.12.md) | [implementation-plan-v1.12.md](docs/plan/implementation-plan-v1.12.md) |
 | 1.13 Loading screens | [requirements-v1.13.md](docs/requirements/requirements-v1.13.md) | [implementation-plan-v1.13.md](docs/plan/implementation-plan-v1.13.md) |
+| 1.14 Pigeons that coo and dirty the dragons; one look for menus and HUD | [requirements-v1.14.md](docs/requirements/requirements-v1.14.md) | [implementation-plan-v1.14.md](docs/plan/implementation-plan-v1.14.md) |
 | 1.11 More photorealistic graphics, as far as performance allows | [requirements-v1.11.md](docs/requirements/requirements-v1.11.md) | [implementation-plan-v1.11.md](docs/plan/implementation-plan-v1.11.md) |
 | 1.10 Animated splash screen | [requirements-v1.10.md](docs/requirements/requirements-v1.10.md) | [implementation-plan-v1.10.md](docs/plan/implementation-plan-v1.10.md) |
 
@@ -306,6 +307,8 @@ tools/godot.sh -- --splash=6
 tools/godot.sh -- --no-splash
 # The loading screen of a track (or of the meadow: --loading), standing still
 tools/godot.sh -- --loading=medieval
+# A race with dragons that start dirty (pigeon droppings, 0..1)
+tools/godot.sh -- --race=pigeons --autopilot --soil=0.5
 # Start sequence on the meadow at once (with --training: one rider); --no-intro leaves it out
 tools/godot.sh -- --depart --king=1
 # Race in camera perspective 1..4, with all AI dragons breathing all the time

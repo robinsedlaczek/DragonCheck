@@ -19,6 +19,24 @@ var stalls := 0
 ## Flocks: x, y, z = center of the circular path, w = path radius.
 var flocks: Array[Vector4] = []
 
+## A dragon counts as flying below a flock up to this many metres under it.
+const UNDER := 45.0
+## Seconds a dropping falls, the height it starts at above the dragon, and how much dirtier one makes it.
+const FALL_SECONDS := 0.45
+const FALL_HEIGHT := 14.0
+const SOIL_PER_HIT := 0.125
+const HIT_TEXT := "Platsch! Taubendreck!"
+
+## How often pigeons have cooed at a player and how many droppings have hit dragons.
+var coos := 0
+var hits := 0
+## The droppings in the air: {node, racer, time}.
+var droppings: Array[Dictionary] = []
+
+var _coo_wait: Dictionary = {}
+var _drop_wait: Dictionary = {}
+var _dropping_mesh: Mesh
+
 var _stone: ShaderMaterial
 var _sand: ShaderMaterial
 
@@ -419,6 +437,86 @@ func _pigeons() -> void:
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mmi.custom_aabb = AABB(Vector3(-900, 0, -900), Vector3(1800, 260, 1800))
 	add_child(mmi)
+
+
+## The height of the lowest flock this place lies below (inside its circle and at most UNDER
+## metres under it), or -1 if there is none.
+func flock_above(pos: Vector3) -> float:
+	var best := -1.0
+	for f in flocks:
+		var above := f.y - pos.y
+		if above <= 0.0 or above > UNDER:
+			continue
+		if Vector2(pos.x - f.x, pos.z - f.z).length() > f.w + 6.0:
+			continue
+		if best < 0.0 or f.y < best:
+			best = f.y
+	return best
+
+
+## Pigeons coo at dragons flying below them and drop their droppings on them.
+func tick(racers: Array[Racer], delta: float) -> void:
+	_fall(delta)
+	for racer in racers:
+		if not racer.active:
+			continue
+		var key := racer.get_instance_id()
+		var height := flock_above(racer.position)
+		if height < 0.0:
+			# Away from the flocks the next call and the next dropping come quickly on return.
+			_coo_wait[key] = minf(float(_coo_wait.get(key, 0.0)), 0.3)
+			_drop_wait[key] = maxf(float(_drop_wait.get(key, 0.6)) - delta * 0.2, 0.4)
+			continue
+		if racer.player >= 0:
+			_coo_wait[key] = float(_coo_wait.get(key, 0.0)) - delta
+			if _coo_wait[key] <= 0.0:
+				_coo_wait[key] = rng.randf_range(1.2, 2.6)
+				coos += 1
+				var near := 1.0 - clampf((height - racer.position.y) / UNDER, 0.0, 1.0)
+				Sfx.play("coo", lerpf(-14.0, -3.0, near), rng.randf_range(0.9, 1.15))
+		_drop_wait[key] = float(_drop_wait.get(key, 0.6)) - delta
+		if _drop_wait[key] <= 0.0:
+			_drop_wait[key] = rng.randf_range(1.0, 2.0)
+			_drop(racer)
+
+
+func _drop(racer: Racer) -> void:
+	if _dropping_mesh == null:
+		var k := MeshKit.new()
+		k.color = Color(1, 1, 1)
+		k.sphere(Vector3.ZERO, Vector3(0.22, 0.5, 0.22), 4, 6)
+		_dropping_mesh = k.commit(Mat.glow(Color(0.93, 0.93, 0.88), 0.35))
+	var node := MeshInstance3D.new()
+	node.mesh = _dropping_mesh
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(node)
+	node.position = racer.position + Vector3(rng.randf_range(-1.5, 1.5), FALL_HEIGHT, rng.randf_range(-1.5, 1.5))
+	droppings.append({"node": node, "racer": racer, "time": FALL_SECONDS, "from": node.position})
+
+
+## Lets the droppings fall. They follow their dragon, so every one arrives.
+func _fall(delta: float) -> void:
+	for i in range(droppings.size() - 1, -1, -1):
+		var d: Dictionary = droppings[i]
+		var racer: Racer = d["racer"]
+		var node: MeshInstance3D = d["node"]
+		d["time"] = float(d["time"]) - delta
+		if not is_instance_valid(racer):
+			node.queue_free()
+			droppings.remove_at(i)
+			continue
+		if d["time"] > 0.0:
+			var k := 1.0 - float(d["time"]) / FALL_SECONDS
+			var target := racer.position + Vector3(0.0, 1.0, 0.0)
+			node.position = Vector3(lerpf(d["from"].x, target.x, k), lerpf(target.y + FALL_HEIGHT, target.y, k * k), lerpf(d["from"].z, target.z, k))
+			continue
+		node.queue_free()
+		droppings.remove_at(i)
+		hits += 1
+		racer.add_soil(SOIL_PER_HIT)
+		if racer.player >= 0:
+			Sfx.play("splat", -5.0, rng.randf_range(0.85, 1.2))
+			racer.message.emit(HIT_TEXT, 1.2, Color(0.95, 0.95, 0.88))
 
 
 # ---------------------------------------------------------------- Track

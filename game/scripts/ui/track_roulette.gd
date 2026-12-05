@@ -24,9 +24,9 @@ var _won: StyleBoxFlat
 func _init() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_normal = UiKit.box(Color(0.04, 0.06, 0.11, 0.82), 18, Color(1, 1, 1, 0.1), 1, 14)
-	_hot = UiKit.box(Color(0.3, 0.24, 0.06, 0.9), 18, UiKit.GOLD, 4, 14)
-	_won = UiKit.box(Color(0.1, 0.32, 0.14, 0.92), 18, UiKit.GOOD, 5, 14)
+	_normal = UiKit.box(Color(0.09, 0.045, 0.07, 0.88), 6, Color(UiKit.GOLD, 0.3), 1, 14)
+	_hot = UiKit.box(Color(0.3, 0.22, 0.06, 0.92), 6, UiKit.GOLD, 4, 14)
+	_won = UiKit.box(Color(0.1, 0.32, 0.14, 0.92), 6, UiKit.GOOD, 5, 14)
 
 	var dim := ColorRect.new()
 	dim.color = Color(0.01, 0.02, 0.05, 0.6)

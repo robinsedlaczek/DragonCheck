@@ -48,6 +48,8 @@ var off_track := 0.0
 ## Counters for difficulty "Normal".
 var bounces := 0
 var penalties := 0
+## How dirty the dragon is (0..1), see add_soil().
+var soil := 0.0
 ## How many treats the dragon has eaten.
 var treats_eaten := 0
 ## True while the dragon breathes fire or ice.
@@ -78,6 +80,9 @@ func setup(definition: DragonDefinition, track: TrackPath, world_node: WorldBase
 	add_child(visual)
 	visual.setup(def)
 	visual.set_pose(DragonVisual.Pose.FLY)
+	if Game.opts.has("soil"):
+		# Test helper --soil=<0..1>: the dragons start this dirty.
+		add_soil(float(Game.opts["soil"]))
 	var rider_def := Riders.for_dragon(def.id)
 	if rider_def != null:
 		rider = visual.mount(rider_def)
@@ -139,6 +144,13 @@ func _place_on_track(s: float, lateral: Vector2) -> void:
 	roll = 0.0
 	wind = Vector3.ZERO
 	_apply_transform()
+
+
+## The dragon gets dirtier (pigeon droppings); it only shows, it does not slow the dragon down.
+func add_soil(amount: float) -> void:
+	soil = clampf(soil + amount, 0.0, 1.0)
+	if visual != null:
+		visual.set_soil(soil)
 
 
 func _process(delta: float) -> void:

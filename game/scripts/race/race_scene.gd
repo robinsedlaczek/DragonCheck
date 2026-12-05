@@ -347,6 +347,7 @@ func _process(delta: float) -> void:
 
 
 func _update_race() -> void:
+	world.tick(racers, get_process_delta_time())
 	for r in racers:
 		var push := Vector3.ZERO
 		for w in winds:

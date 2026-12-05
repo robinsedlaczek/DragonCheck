@@ -8,6 +8,8 @@ uniform vec3 membrane_color : source_color = vec3(0.7, 0.2, 0.1);
 uniform vec3 vein_color : source_color = vec3(0.25, 0.03, 0.03);
 uniform float translucency = 0.6;
 uniform float flutter = 0.05;
+// How dirty the dragon is (0..1): white splashes of pigeon droppings.
+uniform float soil = 0.0;
 
 void vertex() {
 	// COLOR.r = weight for the flutter (trailing edge).
@@ -25,6 +27,9 @@ void fragment() {
 	col = mix(col, vein_color, vein * 0.75);
 	// darker towards the edge and towards the bones
 	col *= mix(0.62, 1.0, smoothstep(0.0, 0.5, COLOR.g));
+	float level = mix(0.86, 0.42, soil);
+	float splash = smoothstep(level, level + 0.035, fbm(UV * vec2(7.0, 11.0) + 1.9)) * step(0.001, soil);
+	col = mix(col, vec3(0.9, 0.9, 0.84) * (0.8 + 0.2 * fine), splash);
 	ALBEDO = col;
 	ROUGHNESS = 0.55 + 0.25 * fine;
 	SPECULAR = 0.35;

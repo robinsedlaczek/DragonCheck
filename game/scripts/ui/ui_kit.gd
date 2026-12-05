@@ -1,7 +1,7 @@
 class_name UiKit
 extends RefCounted
-## Shared look of all menus and HUDs: one font, few colors,
-## rounded semi-transparent panels. Everything else builds on this.
+## Shared look of all menus and HUDs: one font, few colors, and panels of dark dragon leather
+## with gold lines, as on the result banner. Everything else builds on this.
 
 const GOLD := Color(1.0, 0.8, 0.26)
 const CYAN := Color(0.42, 0.9, 1.0)
@@ -73,12 +73,40 @@ static func box(bg: Color = PANEL, radius: int = 18, border: Color = Color(1, 1,
 	return sb
 
 
-## Card: panel with content.
+## Card: a panel of dragon leather with content. bg: its alpha says how much of the game shows
+## through; PANEL_LIGHT gives a plain inset (a card inside a card). radius: size of the cut corners.
 static func card(bg: Color = PANEL, radius: int = 18, margin: int = 18) -> PanelContainer:
 	var p := PanelContainer.new()
-	p.add_theme_stylebox_override("panel", box(bg, radius, Color(1, 1, 1, 0.1), 1, margin))
+	var space := StyleBoxEmpty.new()
+	space.set_content_margin_all(margin)
+	p.add_theme_stylebox_override("panel", space)
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	leather(p, clampf(bg.a + 0.14, 0.0, 1.0), float(radius) * 0.6, bg != PANEL_LIGHT)
 	return p
+
+
+## Gives a control the leather of the panels as its background (shaders/panel.gdshader).
+## rich: with scales and both gold lines; otherwise a plain inset.
+static func leather(c: Control, opacity: float = 0.88, cut: float = 11.0, rich: bool = true) -> void:
+	var m := Mat.shader("panel", {"opacity": opacity, "cut": cut, "rich": 1.0 if rich else 0.0})
+	if not rich:
+		m.set_shader_parameter("top_color", Color(0.2, 0.12, 0.14))
+		m.set_shader_parameter("bottom_color", Color(0.1, 0.1, 0.17))
+	c.material = m
+	c.set_meta("leather", true)
+	c.draw.connect(func() -> void:
+		m.set_shader_parameter("size", c.size)
+		c.draw_rect(Rect2(Vector2.ZERO, c.size), Color.WHITE))
+
+
+## Whether a control carries the leather of the panels.
+static func is_leather(c: Control) -> bool:
+	return c.has_meta("leather") and c.material is ShaderMaterial
+
+
+## Fine gold line with a diamond in the middle, as on the result banner.
+static func divider() -> Control:
+	return ResultBanner.Divider.new()
 
 
 ## Anchors an element at a point of its parent (ax/ay 0..1) with an offset in pixels.

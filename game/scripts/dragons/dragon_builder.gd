@@ -70,6 +70,7 @@ func _materials() -> void:
 	pupil_mat = Mat.std(Color(0.01, 0.01, 0.01), 0.15)
 	tooth_mat = Mat.std(Color(0.93, 0.9, 0.8), 0.35)
 	rig.skin_materials = [skin, spike_mat, horn_mat]
+	rig.soil_materials = [skin, membrane]
 	leather = Mat.std(def.leather_color, 0.62)
 	leather_dark = Mat.std(def.leather_color.darkened(0.45), 0.7)
 	brass = Mat.std(Color(0.72, 0.56, 0.24), 0.35, 0.9)

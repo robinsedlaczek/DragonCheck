@@ -28,7 +28,8 @@ func _init(title: String) -> void:
 	var head := UiKit.label(title, 62, UiKit.GOLD, true)
 	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_box.add_child(head)
-	add_gap(8)
+	_box.add_child(UiKit.divider())
+	add_gap(4)
 
 
 func add_gap(height: int) -> void:

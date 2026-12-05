@@ -1,6 +1,6 @@
 # DragonCheck – Test coverage
 
-As of: 2026-12-05 · 253 tests in 27 files, about 4300 individual checks, run time roughly one minute.
+As of: 2026-12-05 · 258 tests in 28 files, about 4350 individual checks, run time roughly one minute.
 
 ## Running
 
@@ -33,6 +33,7 @@ Script errors in the output also count as a failure.
 | `test_track_path` | 6 | track curve: length, distance along the track, nearest point, coordinate system |
 | `test_mesh_kit` | 7 | construction kit for models, all shaders load, materials |
 | `test_gfx` | 12 | graphics: levels build on each other, choosing levels and single steps (`--gfx`), what a level switches on in the environment, haze in split screen, sun and viewport, upscaling of large screens, VR keeps the graphics of before, the setting is saved and shown, dragons stay out of the bounced light |
+| `test_pigeons` | 5 | Taubenstadt: where "below a flock" is, pigeons coo at players only and in intervals, droppings fall, follow and hit, every hit dirties the dragon up to a limit and reaches skin and wings, no slowing down, computer dragons too, nothing in other worlds |
 | `test_loading` | 5 | loading screens: the texts for every track and the meadow, covering and fading, a race and the way home load behind the screen, a second change while loading is ignored, the pause is lifted on entering, not in VR |
 | `test_splash` | 7 | splash screen: says "Lädt …" while the meadow is built; shown first and followed by the meadow, the music of the meadow begins under it; timeline (dark beginning, ring, dragon through the middle of the ring towards the viewer at flight speed, flaring ring, title letter by letter, line and small lines); skipping with a button or key (not in the first moment, not by a stick or F11, only once); when it is shown (normal start, not with test helpers, not in VR, `--splash`, `--no-splash`); no picture of the engine before it |
 | `test_save` | 6 | separate test file, best times, settings persist after a restart |
@@ -66,6 +67,10 @@ Script errors in the output also count as a failure.
 
 | Requirement | Tests |
 |-------------|-------|
+| PG-01 pigeons coo below the flocks | `test_pigeons.test_where_below_a_flock_is`, `test_pigeons_coo_at_players_only`; how it sounds: by ear, not done yet |
+| PG-02 droppings, PG-03 dirtier with every hit | `test_pigeons.test_droppings_hit_and_dirty_the_dragon`, `test_computer_dragons_get_dirty_too_and_finished_ones_do_not`, `test_other_worlds_have_no_droppings`; the look: `docs/images/pigeons-dirty-dragon.png` |
+| UI-01 one look as the result banner, UI-02 | `test_ui.test_ui_kit` (cards are leather panels, insets, divider); the look: by eye, `docs/images/ui-main-menu.png`, `ui-hud.png` |
+| UI-03 readable and operable as before | the existing tests of `test_ui` (menus, pages, HUD) pass unchanged |
 | LS-01 loading screens where loading takes longer, LS-03 nothing triggered twice | `test_loading.test_race_loads_behind_the_screen`, `test_way_home_loads_behind_the_screen`, `test_no_screen_in_vr`; `test_splash.test_splash_says_that_the_meadow_is_loading` |
 | LS-02 says what is loaded, fits the game | `test_loading.test_screen_names_what_is_loaded`, `test_screen_covers_and_fades`; the look: by eye, `docs/images/loading.png` |
 | PH-01 photographed surfaces, PH-06 trial world first | `test_gfx.test_photographed_surfaces_from_the_level_hoch_on` (only surfaces that name a picture, only from "Hoch" on, tinted and sized by the world), `test_computed_surfaces_take_photographed_detail`, `test_every_world_has_photographed_surfaces_from_hoch_on` (all eight worlds and the meadow; none with "Standard"); how it looks: by eye, `docs/images/photo-*.png` |

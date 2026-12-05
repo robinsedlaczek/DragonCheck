@@ -14,14 +14,18 @@ uniform float gloss = 0.5;
 uniform float metal = 0.15;
 uniform float sway_amp = 0.25;
 uniform float sway_speed = 2.2;
+// How dirty the dragon is (0..1): white splashes of pigeon droppings on what faces up.
+uniform float soil = 0.0;
 
 varying float belly_flag;
+varying float faces_up;
 
 void vertex() {
 	float w = COLOR.r * COLOR.r;
 	VERTEX.x += sin(TIME * sway_speed - VERTEX.z * 0.9) * sway_amp * w;
 	VERTEX.y += cos(TIME * sway_speed * 0.6 - VERTEX.z * 0.7) * sway_amp * 0.3 * w;
 	belly_flag = COLOR.g;
+	faces_up = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz).y;
 }
 
 void fragment() {
@@ -49,9 +53,15 @@ void fragment() {
 	float height = mix(dome * scale_strength, plate_dome, belly);
 	NORMAL = bump_normal(NORMAL, VERTEX, height, 0.05 * mix(scale_strength, 1.0, belly));
 
+	// Droppings: splashes with short runs, more and larger the dirtier the dragon is.
+	float level = mix(0.86, 0.4, soil);
+	float splash = smoothstep(level, level + 0.035, fbm(vec2(UV.x * 16.0, UV.y * 6.0) + 3.7))
+			* step(0.001, soil) * smoothstep(-0.1, 0.45, faces_up);
+	col = mix(col, vec3(0.9, 0.9, 0.84) * (0.8 + 0.2 * blotch), splash);
+
 	ALBEDO = col;
-	ROUGHNESS = clamp(mix(0.75, 0.75 - gloss * 0.55, mix(dome, plate_dome, belly)), 0.08, 1.0);
-	METALLIC = metal * (1.0 - belly);
+	ROUGHNESS = mix(clamp(mix(0.75, 0.75 - gloss * 0.55, mix(dome, plate_dome, belly)), 0.08, 1.0), 0.7, splash);
+	METALLIC = metal * (1.0 - belly) * (1.0 - splash);
 	SPECULAR = 0.6;
 	RIM = 0.25;
 	RIM_TINT = 0.6;

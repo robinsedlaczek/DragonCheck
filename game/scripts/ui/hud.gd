@@ -83,9 +83,9 @@ func setup(r: Racer, all_racers: Array[Racer], track: TrackDefinition, narrow: b
 	_boost.show_percentage = false
 	_boost.max_value = 1.0
 	_boost.custom_minimum_size = Vector2(200 if narrow else 260, 12)
-	var bar_bg := UiKit.box(Color(1, 1, 1, 0.12), 6, Color(1, 1, 1, 0.0), 0, 0)
+	var bar_bg := UiKit.box(Color(0, 0, 0.02, 0.4), 3, Color(UiKit.GOLD, 0.45), 1, 0)
 	bar_bg.shadow_size = 0
-	var bar_fill := UiKit.box(UiKit.GOLD, 6, Color(1, 1, 1, 0.0), 0, 0)
+	var bar_fill := UiKit.box(UiKit.GOLD, 3, Color(1, 1, 1, 0.0), 0, 0)
 	bar_fill.shadow_size = 0
 	_boost.add_theme_stylebox_override("background", bar_bg)
 	_boost.add_theme_stylebox_override("fill", bar_fill)

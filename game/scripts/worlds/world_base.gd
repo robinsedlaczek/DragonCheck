@@ -28,6 +28,11 @@ func build() -> void:
 	pass
 
 
+## Called by the race every frame: what the world does with the dragons flying in it.
+func tick(_racers: Array[Racer], _delta: float) -> void:
+	pass
+
+
 func _exit_tree() -> void:
 	# Prototypes are not in the scene tree and must be freed by hand.
 	if _gate_proto != null:
