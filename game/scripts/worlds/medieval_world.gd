@@ -46,15 +46,15 @@ func build() -> void:
 		"volumetric": 0.00045, "glow": 0.45, "shadow_distance": 800.0,
 	})
 
-	_stone = Mat.surface(1, Color(0.56, 0.53, 0.48), Color(0.4, 0.38, 0.35), 0.45)
-	_roof = Mat.surface(3, Color(0.5, 0.16, 0.1), Color(0.34, 0.1, 0.08), 0.7)
-	_slate = Mat.surface(3, Color(0.2, 0.25, 0.36), Color(0.13, 0.16, 0.24), 0.7)
-	_wood = Mat.surface(2, Color(0.42, 0.27, 0.14), Color(0.24, 0.15, 0.08), 0.6)
-	_plaster = Mat.surface(5, Color(0.85, 0.8, 0.68), Color(0.2, 0.13, 0.08), 0.9)
-	_rock = Mat.surface(4, Color(0.42, 0.39, 0.36), Color(0.25, 0.23, 0.22), 0.12)
-	_grass = Mat.surface(0, Color(0.2, 0.36, 0.1), Color(0.34, 0.44, 0.14), 0.08, 0.95)
+	_stone = Mat.surface(1, Color(0.56, 0.53, 0.48), Color(0.4, 0.38, 0.35), 0.45, 0.85, &"masonry", 2.0)
+	_roof = Mat.surface(3, Color(0.5, 0.16, 0.1), Color(0.34, 0.1, 0.08), 0.7, 0.85, &"roof", 2.2)
+	_slate = Mat.surface(3, Color(0.2, 0.25, 0.36), Color(0.13, 0.16, 0.24), 0.7, 0.85, &"roof", 2.2)
+	_wood = Mat.surface(2, Color(0.42, 0.27, 0.14), Color(0.24, 0.15, 0.08), 0.6, 0.85, &"planks", 1.5)
+	_plaster = Mat.surface(5, Color(0.85, 0.8, 0.68), Color(0.2, 0.13, 0.08), 0.9, 0.85, &"plaster", 2.0)
+	_rock = Mat.surface(4, Color(0.42, 0.39, 0.36), Color(0.25, 0.23, 0.22), 0.12, 0.85, &"rock", 4.0)
+	_grass = Mat.surface(0, Color(0.2, 0.36, 0.1), Color(0.34, 0.44, 0.14), 0.08, 0.95, &"grass", 2.0)
 
-	build_terrain(4400.0, 220, Mat.shader("terrain", {"snow_height": 270.0}))
+	build_terrain(4400.0, 220, Mat.terrain({"snow_height": 270.0}, true))
 	var water := MeshKit.new()
 	water.face(Vector3.ZERO, Vector3(2200, 0, 0), Vector3(0, 0, -2200))
 	water.attach(self, Mat.shader("water"), false)
@@ -265,10 +265,16 @@ func _islands() -> void:
 func _forest() -> void:
 	var trunk := MeshKit.new()
 	trunk.cylinder(Vector3(0, -1.0, 0), Vector3(0, 3.4, 0), 0.5, 0.32, 6, false)
-	var mesh := trunk.commit(Mat.std(Color(0.2, 0.13, 0.08), 0.9))
+	var bark: Material = Mat.std(Color(0.2, 0.13, 0.08), 0.9)
+	if Mat.uses_photo(&"bark"):
+		bark = Mat.photographed(&"bark", Color(0.24, 0.16, 0.1), Color(0.16, 0.1, 0.06))
+	var mesh := trunk.commit(bark)
 	var crown := MeshKit.new()
-	for c in 3:
-		crown.cylinder(Vector3(0, 2.2 + c * 2.7, 0), Vector3(0, 7.0 + c * 2.7, 0), 3.0 - c * 0.75, 0.05, 8, true)
+	if Gfx.has(Gfx.PHOTO):
+		_fine_fir(crown)
+	else:
+		for c in 3:
+			crown.cylinder(Vector3(0, 2.2 + c * 2.7, 0), Vector3(0, 7.0 + c * 2.7, 0), 3.0 - c * 0.75, 0.05, 8, true)
 	crown.commit_into(mesh, Mat.surface(0, Color(0.07, 0.2, 0.08), Color(0.16, 0.3, 0.1), 0.6, 0.9))
 	for i in 5200:
 		var x := rng.randf_range(-1500.0, 1500.0)
@@ -287,6 +293,34 @@ func _forest() -> void:
 		_trees.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * rng.randf_range(0.9, 1.3), s)),
 				Vector3(x, h, z)))
 	scatter(mesh, _trees)
+
+
+## The crown of a fir in finer shape (from the graphics level "Hoch" on): six skirts of branches
+## whose tips hang down and stand out unevenly, instead of three smooth cones. Same height and width.
+func _fine_fir(crown: MeshKit) -> void:
+	var shape := RandomNumberGenerator.new()
+	shape.seed = 4711
+	var tiers := 6
+	var points := 14
+	for t in tiers:
+		var k := float(t) / float(tiers - 1)
+		var base_y := lerpf(2.2, 10.2, k)
+		var top := Vector3(0, base_y + lerpf(4.6, 2.6, k), 0)
+		var radius := lerpf(3.1, 0.9, k)
+		var turn := shape.randf() * TAU
+		var rim := PackedVector3Array()
+		for i in points:
+			var ang := turn + TAU * float(i) / float(points)
+			var tip := i % 2 == 0
+			var r := radius * (shape.randf_range(0.92, 1.08) if tip else shape.randf_range(0.6, 0.72))
+			var y := base_y - (radius * shape.randf_range(0.2, 0.34) if tip else 0.0)
+			rim.append(Vector3(cos(ang) * r, y, sin(ang) * r))
+		var under := Vector3(0, base_y + 0.5, 0)
+		for i in points:
+			var p0 := rim[i]
+			var p1 := rim[(i + 1) % points]
+			crown.tri_out(top, p0, p1, (p0 + p1) * 0.5 + Vector3(0, 1.0, 0))
+			crown.tri_out(under, p1, p0, Vector3(0, -1.0, 0))
 
 
 # ---------------------------------------------------------------- Track

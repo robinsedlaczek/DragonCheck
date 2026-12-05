@@ -1,6 +1,6 @@
 # DragonCheck – Requirements Version 1.12
 
-As of: 2026-12-05 · Status: planned – waiting for the approval of the downloads (see section 3)
+As of: 2026-12-05 · Status: the trial world (Burg Drachenfels) is done; waiting for the decision whether to carry it over to the other worlds (decision 3). The frame rate could only be compared, not confirmed: the graphics card ran hot
 
 Basis: versions [1](requirements.md) to [1.11](requirements-v1.11.md).
 Implementation: [Implementation plan Version 1.12](../plan/implementation-plan-v1.12.md).
@@ -36,8 +36,9 @@ These points are settled as follows unless decided otherwise:
    (projected from three sides), so that no model has to be reworked by hand.
 5. **The dragons stay built by code** (`DragonBuilder`), because their movements depend on it.
    "Finer" means more segments and photographed or computed detail in the skin, not models from elsewhere.
-6. **Size:** surfaces at 2048 pixels, stored compressed. Expected: 10 to 15 surfaces for the trial
-   world, about 100 to 200 MB for all worlds in the repository, less in the EXE. The limit is set after the trial.
+6. **Size:** surfaces at 1024 pixels (changed from 2048 while building: seen from a flying dragon the
+   difference does not show, and the files are a quarter of the size). The trial world has seven
+   surfaces, 12 MB in the repository. Expected for all worlds: about 60 to 80 MB.
 7. **Levels of graphics:** "Standard" keeps the computed surfaces, so that weak machines lose nothing;
    the photographed ones belong to "Hoch" and "Ultra".
 8. **Not part of this version:** people and animals from elsewhere, animations from elsewhere, new tracks.
@@ -46,6 +47,6 @@ These points are settled as follows unless decided otherwise:
 
 | No. | Decision | Proposal |
 |-----|----------|----------|
-| 1 | May surfaces, models and skies be downloaded from Poly Haven and ambientCG (CC0)? | Yes, for the trial world first |
-| 2 | Which world is the trial? | Burg Drachenfels |
-| 3 | After the trial: carry over to all worlds, or stop? | Decided on the comparison pictures and the measured numbers |
+| 1 | May surfaces, models and skies be downloaded from Poly Haven and ambientCG (CC0)? | **Approved on 2026-12-05** for the trial world |
+| 2 | Which world is the trial? | Burg Drachenfels (done) |
+| 3 | After the trial: carry over to all worlds, or stop? | **Open.** Pictures: `docs/images/photo-castle-before.png` / `-after.png`, `photo-village-before.png` / `-after.png`; numbers in the plan |

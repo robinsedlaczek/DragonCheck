@@ -33,7 +33,10 @@ const DOF := &"dof"
 ## frames (FSR 2). Smooths edges as well, so the other edge smoothing is switched off with it.
 const UPSCALE := &"upscale"
 
-const STEPS: Array[StringName] = [TONE, AO, SSIL, SDFGI, SSR, HAZE, SHADOWS, MSAA4, TAA, DOF, UPSCALE]
+## Photographed surfaces instead of computed patterns, in the worlds that have them.
+const PHOTO := &"photo"
+
+const STEPS: Array[StringName] = [TONE, AO, SSIL, SDFGI, SSR, HAZE, SHADOWS, MSAA4, TAA, DOF, UPSCALE, PHOTO]
 
 ## With UPSCALE, the 3D picture is worked out with at most this many pixels (3840 x 1080, the
 ## screen of the first benchmark runs); smaller windows are worked out in full.
@@ -43,9 +46,9 @@ const PIXEL_BUDGET := 3840.0 * 1080.0
 const LEVELS: Array[Dictionary] = [
 	{"id": &"standard", "name": "Standard", "steps": [],
 		"text": "Standard: die schnellste Grafik, für schwächere Rechner und sehr große Bildschirme."},
-	{"id": &"high", "name": "Hoch", "steps": [TONE, AO, SHADOWS, HAZE, SSIL, UPSCALE],
+	{"id": &"high", "name": "Hoch", "steps": [TONE, AO, SHADOWS, HAZE, SSIL, UPSCALE, PHOTO],
 		"text": "Hoch: feinere Schatten, Dunst in der Luft und weicheres Licht in Ecken und Winkeln."},
-	{"id": &"ultra", "name": "Ultra", "steps": [TONE, AO, SHADOWS, HAZE, SSIL, UPSCALE, SDFGI, SSR, DOF],
+	{"id": &"ultra", "name": "Ultra", "steps": [TONE, AO, SHADOWS, HAZE, SSIL, UPSCALE, PHOTO, SDFGI, SSR, DOF],
 		"text": "Ultra: dazu Licht, das von Flächen zurückgeworfen wird, Spiegelungen und Unschärfe in der Ferne. Braucht eine starke Grafikkarte."},
 ]
 ## The level the game starts with when nothing was chosen: the highest that meets the performance

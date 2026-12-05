@@ -8,21 +8,27 @@ Legend: ⬜ open · 🔄 in progress · ✅ done · ⚠️ done with limitations
 
 | No. | Stage | Status | Notes |
 |-----|-------|--------|-------|
-| 0 | Approval of the downloads (decision 1 of the requirements) | ⬜ | Nothing is downloaded before |
-| 1 | Trial: photographed surfaces in Burg Drachenfels (PH-01, PH-06) | ⬜ | |
-| 2 | Trial: finer trees and rocks in Burg Drachenfels (PH-02) | ⬜ | |
-| 3 | Measuring and comparison pictures; decision to go on (PH-04, PH-06) | ⬜ | |
+| 0 | Approval of the downloads (decision 1 of the requirements) | ✅ | Approved on 2026-12-05; terms of both sites checked (CC0) |
+| 1 | Trial: photographed surfaces in Burg Drachenfels (PH-01, PH-06) | ✅ | Seven surfaces: grass, rock, masonry, planks, roof tiles, plaster, bark |
+| 2 | Trial: finer trees and rocks in Burg Drachenfels (PH-02) | ⚠️ | Firs with six skirts of hanging branches. Rocks and buildings only got their surfaces, the shapes are unchanged |
+| 3 | Measuring and comparison pictures; decision to go on (PH-04, PH-06) | ⚠️ | Pictures done. Frame rate only compared run against run (no measurable cost); the 60 fps could not be confirmed because the graphics card ran hot. The decision is open |
 | 4 | The other seven worlds and the dragon meadow (PH-01, PH-02) | ⬜ | Only after stage 3 |
 | 5 | Dragons: skin and smoother bodies (PH-03) | ⬜ | Can run beside stage 4 |
-| 6 | Licenses, tests, documentation, EXE (PH-05) | ⬜ | Along with every stage |
+| 6 | Licenses, tests, documentation, EXE (PH-05) | 🔄 | Done for the trial: credits in the game and in `THIRD-PARTY-LICENSES.txt`, `docs/licenses.md`, tests, EXE |
 
 ## 0. Before anything is downloaded
 
 - Approval by Robin. Then for every file: check the license on its page (CC0), note the name, the
   address and the date in `docs/licenses.md`.
-- Downloads land in `external/textures/` (not in the repository, like the instrument samples); a script
-  `tools/textures/prepare.py` cuts them to size and writes what the game uses to `game/textures/`.
-  The downloaded files are treated as untrusted data (own folder, scripts elsewhere, Python with `-I`).
+- Downloads land in `external/textures/` (not in the repository, like the instrument samples).
+  `python -I tools/textures/fetch.py` holds the list of surfaces, downloads them at 1024 pixels and
+  copies color, relief and the packed picture (shading, roughness) unchanged to `game/textures/`, with
+  `sources.json` (author, page, license, size in metres). `tools/textures/prepare.sh` then sets the
+  import settings (compressed for the graphics card, smaller copies for the distance) and lets
+  `measure.gd` pack single pictures and measure the mean colors. No further tool was needed: the
+  pictures are handled by Python's standard library and by the engine itself.
+  The downloaded files are treated as untrusted data (own folder, scripts elsewhere, Python with `-I`;
+  from the zip file of ambientCG only the four expected pictures are read by name).
 
 ## 1. Trial: surfaces of Burg Drachenfels
 
@@ -79,6 +85,29 @@ the clouds stay computed), Todesstern (metal plates), Drachenwiese (grass, earth
   surface; the license page lists every source that is in `game/textures/`; the performance target in
   the benchmark report.
 
+## Result of the trial (2026-12-05)
+
+- **What was built:** `surface_photo.gdshader` and `terrain_photo.gdshader` lay the pictures onto the
+  shapes from three sides and tint them with the colors the world sets (the mean color of each picture
+  is divided out), so the castle keeps its grey and the roofs their red. `Mat.surface(..., photo)` and
+  `Mat.terrain(params, true)` choose them from the level "Hoch" on (step `photo` of `Gfx`); "Standard",
+  VR and all other worlds keep the computed surfaces.
+- **How it looks** (`docs/images/photo-*-before.png` and `-after.png`): the walls of the castle and
+  the church read as real rough masonry, the plaster of the houses as old and stained, the firs as firs.
+  Roofs and meadows change little from the air: tiles and blades of grass are too small to see from a
+  flying dragon; the meadow only shows its grass close to the ground. The shapes are still boxes and
+  cylinders – that shows most at the edges of towers and roofs.
+- **What it costs:** no measurable frame rate (55.0 fps with, 55.1 and 51.7 without, in neighbouring
+  runs; split 50.2 against 54.1 and 48.9); video memory 1274 → 1299 MB; triangles 1.29 → 1.67 million
+  because of the firs; load time of the track about 3 s instead of 1 s on the first start. Repository
+  +12 MB, EXE +20 MB (115 → 135 MB).
+- **What could not be shown:** that "Hoch" still meets 60 fps in this world (PH-04). During these runs
+  the graphics card was at 84 °C and slowed itself down further and further (the same graphics fell
+  from 82 to 23 fps within the series), so only runs next to each other can be compared.
+- **Not done in the trial:** the grass is a generated picture, not a photograph (Poly Haven has no
+  lawn); the plaster picture is rather damaged for a storybook village and could be swapped; rocks and
+  buildings have no finer shapes; nobody has seen it in motion.
+
 ## Risks
 
 - **The look:** see assumption 3 of the requirements – this is why the trial comes first.
@@ -91,3 +120,4 @@ the clouds stay computed), Todesstern (metal plates), Drachenwiese (grass, earth
 | Date | Change |
 |-------|----------|
 | 2026-12-05 | Plan created; waiting for the approval of the downloads |
+| 2026-12-05 | Downloads approved. Stages 0 to 3 for the trial world. Surfaces at 1024 instead of 2048 pixels; no extra picture tool needed; thatch dropped (the world has no straw roofs) |

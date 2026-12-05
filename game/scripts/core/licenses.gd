@@ -1,8 +1,8 @@
 class_name Licenses
 extends RefCounted
 ## The components from others that the game contains, and their license texts: the credit for
-## the recorded instruments of the music, the license of the Godot engine, and the licenses of
-## everything built into the engine. The engine itself knows which components it contains, so
+## the recorded instruments of the music and for the photographed surfaces, the license of the
+## Godot engine, and the licenses of everything built into the engine. The engine itself knows which components it contains, so
 ## the text always fits the engine version the game is built with.
 ##
 ## The same text is shown in the game (settings, "Lizenzen", German headings) and written to
@@ -20,6 +20,28 @@ const MUSIC_CREDIT := [
 	"CC0 1.0 Universal",
 	"https://creativecommons.org/publicdomain/zero/1.0/",
 ]
+
+## Where the terms of the two collections of surfaces are written down.
+const SURFACE_TERMS := {
+	"Poly Haven": "https://polyhaven.com/license",
+	"ambientCG": "https://docs.ambientcg.com/license/",
+}
+
+
+## The lines that credit the surfaces from others (game/textures/sources.json), sorted by name.
+static func surface_credits(german: bool = false) -> PackedStringArray:
+	var lines := PackedStringArray()
+	var photos := Mat.photos()
+	var names := photos.keys()
+	names.sort()
+	for surface: String in names:
+		var entry: Dictionary = photos[surface]
+		var authors := ", ".join(PackedStringArray(entry.get("authors", [])))
+		var source := String(entry.get("source", ""))
+		var from := source if authors == source else "%s, %s" % [authors, source]
+		lines.append("%s - %s %s" % [entry.get("title", surface), "von" if german else "by", from])
+		lines.append("    %s" % entry.get("page", ""))
+	return lines
 
 
 ## The complete text. german = headings and explanations for the players.
@@ -47,6 +69,22 @@ static func text(german: bool = false) -> String:
 	else:
 		lines.append("released under %s (public domain dedication)," % MUSIC_CREDIT[4])
 	lines.append(MUSIC_CREDIT[5])
+	if not Mat.photos().is_empty():
+		_heading(lines, "Oberflächen" if german else "Surfaces")
+		if german:
+			lines.append("Die Oberflächen von Boden, Fels, Mauern, Holz und Dächern stammen von")
+			lines.append("Poly Haven und ambientCG, freigegeben unter CC0 1.0 Universal")
+			lines.append("(Verzicht auf alle Rechte):")
+		else:
+			lines.append("The surfaces of ground, rock, walls, wood and roofs come from")
+			lines.append("Poly Haven and ambientCG, released under CC0 1.0 Universal")
+			lines.append("(public domain dedication):")
+		lines.append("")
+		lines.append_array(surface_credits(german))
+		lines.append("")
+		for source: String in SURFACE_TERMS:
+			lines.append("%s: %s" % [source, SURFACE_TERMS[source]])
+		lines.append(MUSIC_CREDIT[5])
 	_heading(lines, "Spiel-Engine" if german else "Engine")
 	if german:
 		lines.append("Dieses Spiel verwendet die Godot Engine unter folgender Lizenz:")

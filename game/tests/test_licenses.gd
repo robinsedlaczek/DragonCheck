@@ -39,6 +39,23 @@ func test_license_file_is_the_text_the_game_builds() -> void:
 		if not german.contains(String(texts[name])):
 			missing += 1
 	eq(missing, 0, "and every license text in full")
+	var photos := Mat.photos()
+	ok(photos.size() >= 7, "the surfaces from others are listed (%d)" % photos.size())
+	for surface: String in photos:
+		var entry: Dictionary = photos[surface]
+		eq(entry["license"], "CC0 1.0", "%s is free of conditions" % surface)
+		ok(german.contains(String(entry["page"])) and file.contains(String(entry["page"])), "credit for the surface %s with its page" % surface)
+		ok(file.contains(String(entry["title"])), "and its name (%s)" % entry["title"])
+		for kind: String in ["albedo", "normal", "orm"]:
+			ok(ResourceLoader.exists("res://textures/%s_%s.jpg" % [surface, kind]), "%s has its %s picture" % [surface, kind])
+	var pictures := 0
+	for name: String in DirAccess.get_files_at("res://textures"):
+		if name.ends_with(".jpg"):
+			pictures += 1
+			ok(photos.has(name.get_slice("_", 0)), "the picture %s belongs to a listed surface" % name)
+	eq(pictures, photos.size() * 3, "no picture without a source")
+	for source: String in Licenses.SURFACE_TERMS:
+		ok(file.contains(Licenses.SURFACE_TERMS[source]), "the terms of %s are linked" % source)
 	for line: String in Licenses.MUSIC_CREDIT:
 		ok(german.contains(line) and file.contains(line), "credit for the instruments: %s" % line)
 	var dir := ProjectSettings.globalize_path("user://licenses_test.txt")

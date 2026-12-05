@@ -32,7 +32,7 @@ Script errors in the output also count as a failure.
 |-------|------:|------------------|
 | `test_track_path` | 6 | track curve: length, distance along the track, nearest point, coordinate system |
 | `test_mesh_kit` | 7 | construction kit for models, all shaders load, materials |
-| `test_gfx` | 9 | graphics: levels build on each other, choosing levels and single steps (`--gfx`), what a level switches on in the environment, haze in split screen, sun and viewport, upscaling of large screens, VR keeps the graphics of before, the setting is saved and shown, dragons stay out of the bounced light |
+| `test_gfx` | 10 | graphics: levels build on each other, choosing levels and single steps (`--gfx`), what a level switches on in the environment, haze in split screen, sun and viewport, upscaling of large screens, VR keeps the graphics of before, the setting is saved and shown, dragons stay out of the bounced light |
 | `test_splash` | 6 | splash screen: shown first and followed by the meadow, the music of the meadow begins under it; timeline (dark beginning, ring, dragon through the middle of the ring towards the viewer at flight speed, flaring ring, title letter by letter, line and small lines); skipping with a button or key (not in the first moment, not by a stick or F11, only once); when it is shown (normal start, not with test helpers, not in VR, `--splash`, `--no-splash`); no picture of the engine before it |
 | `test_save` | 6 | separate test file, best times, settings persist after a restart |
 | `test_players` | 5 | A/B button in the menu, device assignment, stick per player |
@@ -65,6 +65,9 @@ Script errors in the output also count as a failure.
 
 | Requirement | Tests |
 |-------------|-------|
+| PH-01 photographed surfaces, PH-06 trial world first | `test_gfx.test_photographed_surfaces_from_the_level_hoch_on` (only surfaces that name a picture, only from "Hoch" on, tinted and sized by the world; other worlds stay computed); how it looks: by eye, `docs/images/photo-*.png` |
+| PH-04 performance target holds | not covered by a test; compared in benchmark runs, see the plan of version 1.12 (not confirmed: hot graphics card) |
+| PH-05 licenses listed | `test_licenses.test_license_file_is_the_text_the_game_builds` (every surface CC0, credited with name and page, no picture without a source) |
 | GR-01 more photorealistic | `test_gfx.test_steps_in_the_environment`, `test_sun_and_viewport`, `test_haze_also_in_split_screen`; how it looks: by eye |
 | GR-02 every step measured, limit stated | `test_gfx.test_choosing_levels_and_steps` (steps can be switched on alone); the measuring itself: [Graphics steps](benchmarks/graphics-steps-2026-12-05.md) |
 | GR-03 as high as performance allows | `test_gfx.test_levels_build_on_each_other`, `test_large_screens_are_upscaled`, `test_setting_is_saved_and_shown`, `test_vr_and_simple_renderer_keep_the_graphics_of_before` |

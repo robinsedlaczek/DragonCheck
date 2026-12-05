@@ -1,0 +1,128 @@
+{
+	"bark": {
+		"asset": "bark_brown_02",
+		"authors": [
+			"Rob Tuytel"
+		],
+		"license": "CC0 1.0",
+		"mean": [
+			0.1192,
+			0.0973,
+			0.0574
+		],
+		"metres": 1.0,
+		"page": "https://polyhaven.com/a/bark_brown_02",
+		"resolution": "1k",
+		"source": "Poly Haven",
+		"title": "Bark Brown 02"
+	},
+	"grass": {
+		"asset": "Grass004",
+		"authors": [
+			"ambientCG"
+		],
+		"generated": true,
+		"license": "CC0 1.0",
+		"mean": [
+			0.1187,
+			0.1525,
+			0.0304
+		],
+		"metres": 1.4,
+		"pack": [
+			"external/textures/ambientcg/Grass004/ao.jpg",
+			"external/textures/ambientcg/Grass004/roughness.jpg"
+		],
+		"page": "https://ambientcg.com/a/Grass004",
+		"resolution": "1k",
+		"source": "ambientCG",
+		"title": "Grass 004"
+	},
+	"masonry": {
+		"asset": "medieval_blocks_05",
+		"authors": [
+			"Rob Tuytel"
+		],
+		"license": "CC0 1.0",
+		"mean": [
+			0.3719,
+			0.2395,
+			0.1326
+		],
+		"metres": 2.0,
+		"page": "https://polyhaven.com/a/medieval_blocks_05",
+		"resolution": "1k",
+		"source": "Poly Haven",
+		"title": "Medieval Blocks 05"
+	},
+	"planks": {
+		"asset": "weathered_brown_planks",
+		"authors": [
+			"Dimitrios Savva",
+			"Rico Cilliers"
+		],
+		"license": "CC0 1.0",
+		"mean": [
+			0.1184,
+			0.0723,
+			0.0427
+		],
+		"metres": 1.8,
+		"page": "https://polyhaven.com/a/weathered_brown_planks",
+		"resolution": "1k",
+		"source": "Poly Haven",
+		"title": "Weathered Brown Planks"
+	},
+	"plaster": {
+		"asset": "white_rough_plaster",
+		"authors": [
+			"Rob Tuytel"
+		],
+		"license": "CC0 1.0",
+		"mean": [
+			0.4825,
+			0.4757,
+			0.438
+		],
+		"metres": 1.0,
+		"page": "https://polyhaven.com/a/white_rough_plaster",
+		"resolution": "1k",
+		"source": "Poly Haven",
+		"title": "White Rough Plaster"
+	},
+	"rock": {
+		"asset": "rock_face_03",
+		"authors": [
+			"Dario Barresi",
+			"Rico Cilliers"
+		],
+		"license": "CC0 1.0",
+		"mean": [
+			0.2297,
+			0.1433,
+			0.0822
+		],
+		"metres": 2.7,
+		"page": "https://polyhaven.com/a/rock_face_03",
+		"resolution": "1k",
+		"source": "Poly Haven",
+		"title": "Rock Face 03"
+	},
+	"roof": {
+		"asset": "clay_roof_tiles_02",
+		"authors": [
+			"Amal Kumar"
+		],
+		"license": "CC0 1.0",
+		"mean": [
+			0.3013,
+			0.0834,
+			0.0255
+		],
+		"metres": 2.5,
+		"page": "https://polyhaven.com/a/clay_roof_tiles_02",
+		"resolution": "1k",
+		"source": "Poly Haven",
+		"title": "Clay Roof Tiles 02"
+	}
+}

@@ -210,3 +210,36 @@ func test_large_screens_are_upscaled() -> void:
 	remove_child(view)
 	view.free()
 	Gfx.pixel_budget = budget
+
+
+func test_photographed_surfaces_from_the_level_hoch_on() -> void:
+	var red := Color(0.5, 0.16, 0.1)
+	Gfx.set_level(0)
+	ok(not Mat.uses_photo(&"masonry"), "standard uses no photographed surface")
+	var computed := Mat.surface(1, red, red, 0.45, 0.85, &"masonry", 2.0)
+	ok(computed.shader.resource_path.ends_with("surface.gdshader"), "a wall keeps its computed pattern")
+	ok(Mat.terrain({}, true).shader.resource_path.ends_with("terrain.gdshader"), "and so does the terrain")
+	Gfx.set_level(Gfx.DEFAULT_LEVEL)
+	ok(Gfx.has(Gfx.PHOTO), "the level the game starts with includes photographed surfaces")
+	ok(Mat.uses_photo(&"masonry"), "then a surface with a picture uses it")
+	ok(not Mat.uses_photo(&"marzipan"), "a surface without a picture cannot")
+	ok(not Mat.uses_photo(&""), "nor one that names none")
+	var photo := Mat.surface(1, red, red, 0.45, 0.85, &"masonry", 2.0)
+	ok(photo.shader.resource_path.ends_with("surface_photo.gdshader"), "the wall becomes a photographed one")
+	ok(photo.get_shader_parameter("albedo_tex") is Texture2D, "with its color picture")
+	ok(photo.get_shader_parameter("normal_tex") is Texture2D and photo.get_shader_parameter("orm_tex") is Texture2D, "its relief and its shading")
+	eq(photo.get_shader_parameter("color_a"), red, "tinted with the color the world sets")
+	near(photo.get_shader_parameter("tile"), float(Mat.photos()["masonry"]["metres"]) * 2.0, 0.001, "laid out at the size the world asks for")
+	var mean: Vector3 = photo.get_shader_parameter("mean_color")
+	ok(mean.x > 0.02 and mean.x < 0.9, "the mean color of the picture was measured")
+	var plain := Mat.surface(1, red, red, 0.45)
+	ok(plain.shader.resource_path.ends_with("surface.gdshader"), "a surface that names no picture stays computed (the other worlds)")
+	var ground := Mat.terrain({"snow_height": 270.0}, true)
+	ok(ground.shader.resource_path.ends_with("terrain_photo.gdshader"), "the terrain of the trial world is photographed")
+	near(ground.get_shader_parameter("snow_height"), 270.0, 0.001, "and keeps the settings of the world")
+	ok(Mat.terrain({}).shader.resource_path.ends_with("terrain.gdshader"), "the terrain of the other worlds stays computed")
+	for surface: String in Mat.photos():
+		var entry: Dictionary = Mat.photos()[surface]
+		ok(float(entry["metres"]) > 0.3 and (entry["mean"] as Array).size() == 3, "%s has its size and its mean color" % surface)
+	Gfx.allowed = false
+	ok(not Mat.uses_photo(&"masonry"), "in VR the surfaces stay computed")
