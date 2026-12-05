@@ -8,7 +8,7 @@ enum Mode { SINGLE, TWO_PLAYER, TRAINING }
 const DIFFICULTY_NAMES := ["Einfach", "Normal", "Schwer"]
 ## Options that leave the start of the game as it is; with any other one (a test helper) the game
 ## starts without the splash screen.
-const SPLASH_OPTIONS: Array[String] = ["splash", "windowed", "easy", "hard", "expert", "difficulty", "render-scale"]
+const SPLASH_OPTIONS: Array[String] = ["splash", "windowed", "easy", "hard", "expert", "difficulty", "render-scale", "gfx"]
 
 var mode: Mode = Mode.SINGLE
 ## Chosen dragon per player slot. In single player, slot 2 flies along as the opponent.
@@ -73,6 +73,12 @@ func boot(host: Node) -> void:
 		dragon_ids[1] = StringName(opts["p2"])
 	if opts.has("render-scale"):
 		set_render_scale(float(opts["render-scale"]))
+	# Level of graphics: from the save file; --gfx=<level or steps> overrides it for this run.
+	Gfx.allowed = not vr_active and RenderingServer.get_current_rendering_method() == "forward_plus"
+	Gfx.set_level(int(Save.setting("graphics", Gfx.DEFAULT_LEVEL)))
+	if opts.has("gfx") and not Gfx.set_from_text(String(opts["gfx"])):
+		push_warning("Unknown --gfx=%s. Levels: standard, high, ultra. Steps: %s" % [opts["gfx"], ", ".join(Gfx.STEPS)])
+	apply_graphics()
 	if opts.has("test"):
 		# Automated tests (tools/run-tests.sh). The tests are not part of the finished EXE.
 		var runner: Node = load("res://tests/test_runner.gd").new()
@@ -139,6 +145,21 @@ func ring_scale(gate_index: int) -> float:
 func set_difficulty(value: int) -> void:
 	difficulty = clampi(value, 0, DIFFICULTY_NAMES.size() - 1)
 	Save.set_setting("difficulty", difficulty)
+
+
+## Chooses the level of graphics and remembers it. It shows in the next scene that is loaded.
+func set_graphics(value: int) -> void:
+	Gfx.set_level(value)
+	Save.set_setting("graphics", Gfx.level)
+	apply_graphics()
+
+
+## Applies the chosen graphics to the program and the window.
+func apply_graphics() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	Gfx.apply_global()
+	Gfx.apply_viewport(get_tree().root)
 
 
 ## Renders the 3D image smaller than the window and scales it up for display (saves GPU time).

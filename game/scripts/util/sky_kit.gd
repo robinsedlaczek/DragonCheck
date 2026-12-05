@@ -58,8 +58,11 @@ static func apply(parent: Node3D, cfg: Dictionary) -> WorldEnvironment:
 			env.volumetric_fog_ambient_inject = 0.4
 			env.volumetric_fog_sky_affect = 0.0
 
+		Gfx.apply_environment(env, cfg)
+
 	var we := WorldEnvironment.new()
 	we.environment = env
+	we.camera_attributes = Gfx.camera_attributes()
 	parent.add_child(we)
 
 	var sun := DirectionalLight3D.new()
@@ -73,6 +76,7 @@ static func apply(parent: Node3D, cfg: Dictionary) -> WorldEnvironment:
 	sun.shadow_bias = 0.05
 	sun.shadow_normal_bias = 1.5
 	sun.light_angular_distance = 0.6
+	Gfx.apply_sun(sun)
 	# The light shines along -Z; it should point away from the sun.
 	sun.basis = Basis.looking_at(-dir, Vector3.UP if absf(dir.y) < 0.98 else Vector3.RIGHT)
 	parent.add_child(sun)

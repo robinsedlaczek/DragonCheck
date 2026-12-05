@@ -1,0 +1,184 @@
+extends TestSuite
+## The graphics in steps and levels: what a level switches on, the choice in the settings, and that
+## VR and the simple renderer keep the graphics of before.
+
+var _level: int
+var _active: Dictionary
+var _allowed: bool
+
+
+func before_each() -> void:
+	_level = Gfx.level
+	_active = Gfx.active.duplicate()
+	_allowed = Gfx.allowed
+	Gfx.allowed = true
+
+
+func after_each() -> void:
+	Game.close_current()
+	Gfx.level = _level
+	Gfx.active = _active
+	Gfx.allowed = _allowed
+	Game.mode = Game.Mode.SINGLE
+	Players.assign(1)
+
+
+func _environment(cfg: Dictionary = {}) -> Environment:
+	var holder := Node3D.new()
+	add_child(holder)
+	var world := SkyKit.apply(holder, cfg)
+	var env := world.environment
+	remove_child(holder)
+	holder.free()
+	return env
+
+
+func test_levels_build_on_each_other() -> void:
+	ok(Gfx.level_count() >= 3, "there are several levels")
+	eq(Gfx.level_steps(0).size(), 0, "the first level is the graphics of before: no step")
+	var names := {}
+	for i: int in Gfx.level_count():
+		ok(not Gfx.level_name(i).is_empty() and not names.has(Gfx.level_name(i)), "level %d has a name of its own (%s)" % [i, Gfx.level_name(i)])
+		names[Gfx.level_name(i)] = true
+		ok(Gfx.level_text(i).begins_with(Gfx.level_name(i)), "and a sentence for the settings")
+		for step: StringName in Gfx.level_steps(i):
+			ok(Gfx.STEPS.has(step), "level %d only uses known steps (%s)" % [i, step])
+		if i > 0:
+			ok(Gfx.level_steps(i).size() > Gfx.level_steps(i - 1).size(), "level %d does more than the one below" % i)
+			for step: StringName in Gfx.level_steps(i - 1):
+				ok(Gfx.level_steps(i).has(step), "level %d keeps %s of the level below" % [i, step])
+	between(Gfx.DEFAULT_LEVEL, 0, Gfx.level_count() - 1, "the level the game starts with exists")
+
+
+func test_choosing_levels_and_steps() -> void:
+	Gfx.set_level(1)
+	eq(Gfx.active.size(), Gfx.level_steps(1).size(), "a level switches on its steps")
+	ok(Gfx.has(Gfx.level_steps(1)[0]), "they count as on")
+	eq(Gfx.describe(), "high", "the report names the level")
+	Gfx.set_level(99)
+	eq(Gfx.level, Gfx.level_count() - 1, "a level that does not exist becomes the highest")
+	Gfx.set_level(0)
+	eq(Gfx.active.size(), 0, "the first level switches everything off again")
+	eq(Gfx.describe(), "standard", "and is called standard")
+	ok(Gfx.set_from_text("ultra"), "--gfx=<level>")
+	eq(Gfx.level, 2, "chooses the level")
+	ok(Gfx.set_from_text("1"), "--gfx=<number>")
+	eq(Gfx.level, 1, "as well")
+	ok(Gfx.set_from_text("sdfgi, SSR"), "--gfx=<steps>")
+	ok(Gfx.has(Gfx.SDFGI) and Gfx.has(Gfx.SSR) and Gfx.active.size() == 2, "switches on exactly those steps")
+	eq(Gfx.describe(), "sdfgi,ssr", "the report lists them")
+	ok(not Gfx.set_from_text("sdfgi,nonsense"), "an unknown step is refused")
+	ok(not Gfx.set_from_text(""), "and so is nothing")
+	ok(Gfx.has(Gfx.SDFGI) and Gfx.active.size() == 2, "and changes nothing")
+
+
+func test_steps_in_the_environment() -> void:
+	Gfx.set_level(0)
+	var plain := _environment({"volumetric": 0.0004, "exposure": 1.1})
+	eq(plain.tonemap_mode, Environment.TONE_MAPPER_ACES, "standard: the rendering of brightness of before")
+	near(plain.tonemap_exposure, 1.1, 0.001, "with the exposure of the world")
+	ok(not plain.sdfgi_enabled and not plain.ssil_enabled and not plain.ssr_enabled, "no bounced light, no reflections")
+	ok(plain.ssao_enabled, "the shadows in corners were there before")
+	Gfx.set_level(Gfx.level_count() - 1)
+	var rich := _environment({"volumetric": 0.0004, "exposure": 1.1})
+	eq(rich.tonemap_mode, Environment.TONE_MAPPER_AGX, "highest level: photographic rendering")
+	ok(rich.sdfgi_enabled, "light bounces through the world")
+	ok(rich.sdfgi_min_cell_size * 64.0 * pow(2.0, rich.sdfgi_cascades) > 1000.0, "far enough for worlds seen from the air")
+	ok(rich.ssil_enabled, "light in corners")
+	ok(rich.ssr_enabled, "reflections")
+	ok(rich.volumetric_fog_enabled, "haze in the air")
+	ok(Gfx.camera_attributes() is CameraAttributesPractical, "a lens for the blur in the distance")
+	ok((Gfx.camera_attributes() as CameraAttributesPractical).dof_blur_far_distance > 150.0, "which leaves the dragons and the next rings sharp")
+	# One step alone switches on only itself.
+	Gfx.set_steps([Gfx.SSR])
+	var one := _environment()
+	ok(one.ssr_enabled and not one.sdfgi_enabled and not one.ssil_enabled, "one step alone switches on only itself")
+	eq(one.tonemap_mode, Environment.TONE_MAPPER_ACES, "the rest stays as before")
+	eq(Gfx.camera_attributes(), null, "no lens")
+
+
+func test_haze_also_in_split_screen() -> void:
+	Game.mode = Game.Mode.TWO_PLAYER
+	Gfx.set_level(0)
+	ok(not _environment({"volumetric": 0.0004}).volumetric_fog_enabled, "before, split screen had no haze")
+	Gfx.set_steps([Gfx.HAZE])
+	ok(_environment({"volumetric": 0.0004}).volumetric_fog_enabled, "with the step it has")
+	ok(not _environment({"volumetric": 0.0}).volumetric_fog_enabled, "but only in worlds that have haze at all")
+
+
+func test_sun_and_viewport() -> void:
+	var view := SubViewport.new()
+	add_child(view)
+	Gfx.set_level(0)
+	Gfx.apply_viewport(view)
+	eq(view.msaa_3d, Viewport.MSAA_2X, "standard: edges smoothed as before")
+	ok(not view.use_taa, "no smoothing over time")
+	Gfx.set_steps([Gfx.MSAA4, Gfx.TAA])
+	Gfx.apply_viewport(view)
+	eq(view.msaa_3d, Viewport.MSAA_4X, "the step smooths edges with four samples")
+	ok(view.use_taa, "and over time")
+	remove_child(view)
+	view.free()
+	var sun := DirectionalLight3D.new()
+	var bias := sun.shadow_normal_bias
+	Gfx.set_level(0)
+	Gfx.apply_sun(sun)
+	eq(sun.shadow_normal_bias, bias, "standard leaves the sun alone")
+	Gfx.set_steps([Gfx.SHADOWS])
+	Gfx.apply_sun(sun)
+	ok(sun.shadow_normal_bias <= 1.0, "finer shadows sit closer to what casts them")
+	sun.free()
+
+
+func test_vr_and_simple_renderer_keep_the_graphics_of_before() -> void:
+	Gfx.set_level(Gfx.level_count() - 1)
+	Gfx.allowed = false
+	ok(not Gfx.has(Gfx.SDFGI) and not Gfx.has(Gfx.TONE), "no step counts as on")
+	var env := _environment({"volumetric": 0.0004})
+	eq(env.tonemap_mode, Environment.TONE_MAPPER_ACES, "the environment stays as before")
+	ok(not env.sdfgi_enabled and not env.ssr_enabled, "without bounced light and reflections")
+	eq(Gfx.camera_attributes(), null, "without a lens")
+	ok(Gfx.describe().begins_with("standard"), "the report says so")
+
+
+func test_setting_is_saved_and_shown() -> void:
+	Game.set_graphics(1)
+	eq(Gfx.level, 1, "Game.set_graphics chooses the level")
+	eq(int(Save.setting("graphics", -1)), 1, "and remembers it in the save file")
+	var menu := MainMenu.new()
+	add_child(menu)
+	menu._show_page("settings")
+	menu.menu.select("graphics")
+	menu._refresh()
+	var seen := {}
+	for i: int in Gfx.level_count():
+		seen[Gfx.level] = true
+		ok(menu._info.text.contains(Gfx.level_name()), "the settings explain the level %s" % Gfx.level_name())
+		menu.menu._unhandled_input(action("ui_right"))
+	eq(seen.size(), Gfx.level_count(), "every level can be chosen in the settings")
+	eq(Gfx.level, 1, "once all the way round leads back")
+	Gfx.allowed = false
+	menu._show_page("settings")
+	var shown := false
+	for i: int in menu.menu._ids.size():
+		if menu.menu._ids[i] == "graphics" and menu.menu._rows[i].visible:
+			shown = true
+	ok(not shown, "in VR the choice is not offered")
+	remove_child(menu)
+	menu.free()
+	Game.set_graphics(Gfx.DEFAULT_LEVEL)
+
+
+func test_moving_things_stay_out_of_the_bounced_light() -> void:
+	var visual := DragonVisual.new()
+	add_child(visual)
+	visual.setup(DragonRegistry.by_id(Game.dragon_ids[0]))
+	var meshes := visual.find_children("*", "GeometryInstance3D", true, false)
+	ok(meshes.size() > 0, "a dragon consists of meshes")
+	var all_dynamic := true
+	for mesh: GeometryInstance3D in meshes:
+		if mesh.gi_mode != GeometryInstance3D.GI_MODE_DYNAMIC:
+			all_dynamic = false
+	ok(all_dynamic, "all of them only receive the bounced light")
+	remove_child(visual)
+	visual.free()

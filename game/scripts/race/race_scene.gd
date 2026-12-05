@@ -202,8 +202,7 @@ func _setup_views() -> void:
 	for i in watched.size():
 		var svp := SubViewport.new()
 		svp.world_3d = get_viewport().find_world_3d()
-		svp.msaa_3d = Viewport.MSAA_2X
-		svp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA
+		Gfx.apply_viewport(svp)
 		svp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 		svp.positional_shadow_atlas_size = 2048
 		svp.scaling_3d_scale = Game.render_scale

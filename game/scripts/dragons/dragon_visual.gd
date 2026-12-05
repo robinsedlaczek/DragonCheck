@@ -111,6 +111,7 @@ var _sleep_shoulder := 0.3
 func setup(definition: DragonDefinition) -> void:
 	def = definition
 	DragonBuilder.build(self, def)
+	Gfx.mark_moving(self)
 	_t = randf() * 20.0
 	_phase = randf() * TAU
 	_solve_stand()

@@ -82,6 +82,7 @@ func setup(definition: RiderDefinition) -> void:
 	name = "Rider_%s" % def.id
 	_t = float(hash(String(def.id)) % 1000) * 0.013
 	_build()
+	Gfx.mark_moving(self)
 	_now = _frame(pose)
 	_from = _now
 	_apply(_now)

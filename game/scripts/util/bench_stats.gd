@@ -202,6 +202,7 @@ static func markdown(report: Dictionary) -> String:
 	out.append("| Power | %s |" % env.get("power", "?"))
 	out.append("| Program | %s, Godot %s |" % [env.get("program", "?"), env.get("engine", "?")])
 	out.append("| Commit | %s |" % env.get("commit", "?"))
+	out.append("| Graphics | %s |" % env.get("graphics", "standard"))
 	var hints := notes(report)
 	if not hints.is_empty():
 		out.append("")

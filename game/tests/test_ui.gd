@@ -173,7 +173,7 @@ func test_training_page() -> void:
 func test_settings_page() -> void:
 	_open_menu()
 	menu._show_page("settings")
-	eq(_ids(menu.menu), ["difficulty", "inv1", "inv2", "music", "licenses", "back"] as Array[String], "rows of the settings")
+	eq(_ids(menu.menu), ["difficulty", "inv1", "inv2", "music", "graphics", "licenses", "back"] as Array[String], "rows of the settings")
 	var before := Game.difficulty
 	menu.menu.select("difficulty")
 	var names := {}

@@ -269,6 +269,7 @@ func _environment() -> Dictionary:
 		"debug": OS.is_debug_build(),
 		"renderer": String(ProjectSettings.get_setting("rendering/renderer/rendering_method", "?")),
 		"commit": _commit(),
+		"graphics": Gfx.describe(),
 	}
 
 

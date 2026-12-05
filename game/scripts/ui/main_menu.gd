@@ -207,7 +207,10 @@ func _show_page(page: String) -> void:
 			menu.add_item("inv1", "Spieler 1 · Stick nach oben", true)
 			menu.add_item("inv2", "Spieler 2 · Stick nach oben", true)
 			menu.add_item("music", "Musik", true)
+			menu.add_item("graphics", "Grafik", true)
 			menu.add_item("licenses", "Lizenzen")
+			if not Gfx.allowed:
+				menu.set_item_visible("graphics", false)
 			menu.add_item("back", "Zurück")
 		"licenses":
 			menu.add_item("back", "Zurück")
@@ -260,6 +263,8 @@ func _on_changed(id: String, direction: int) -> void:
 			Players.set_invert(1, not Players.invert[1])
 		"music":
 			Music.set_enabled(not Music.enabled)
+		"graphics":
+			Game.set_graphics((Gfx.level + direction + Gfx.level_count()) % Gfx.level_count())
 	_refresh()
 
 
@@ -291,6 +296,7 @@ func _refresh() -> void:
 	menu.set_value("inv1", "sinken" if Players.invert[0] else "steigen")
 	menu.set_value("inv2", "sinken" if Players.invert[1] else "steigen")
 	menu.set_value("music", "an" if Music.enabled else "aus")
+	menu.set_value("graphics", Gfx.level_name())
 
 	var focus := -1
 	match menu.current_id():
@@ -301,7 +307,7 @@ func _refresh() -> void:
 		"training":
 			_info.text = "Allein üben: Du wählst Strecke und Drachen selbst und fliegst ohne Gegner."
 		"settings":
-			_info.text = "Schwierigkeit, Steuerung für Spieler 1 und Spieler 2, Musik und Lizenzen."
+			_info.text = "Schwierigkeit, Steuerung für Spieler 1 und Spieler 2, Musik, Grafik und Lizenzen."
 		"quit":
 			_info.text = "Bis bald auf der Drachenwiese!"
 		"p1":
@@ -328,6 +334,8 @@ func _refresh() -> void:
 			_info.text = "Legt fest, ob der Drache steigt oder sinkt, wenn dieser Spieler den Stick nach oben drückt."
 		"music":
 			_info.text = "Musik auf der Drachenwiese und im Rennen an- oder ausschalten."
+		"graphics":
+			_info.text = Gfx.level_text() + " Die Änderung zeigt sich ab dem nächsten Rennen."
 		"licenses":
 			_info.text = "Zeigt, welche Bestandteile anderer im Spiel stecken – die Spiel-Engine und die Instrumente der Musik – und ihre Lizenzen."
 		"back":
