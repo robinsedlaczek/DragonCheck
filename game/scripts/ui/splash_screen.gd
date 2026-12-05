@@ -118,6 +118,13 @@ func finish() -> void:
 	finished.emit()
 
 
+## The meadow is being built: the line that asked for a key says so, and the picture stands still.
+func show_loading() -> void:
+	set_process(false)
+	prompt.text = LoadingScreen.PROMPT
+	prompt.modulate.a = 1.0
+
+
 ## Shows the given moment.
 func set_time(seconds: float) -> void:
 	time = maxf(seconds, 0.0)

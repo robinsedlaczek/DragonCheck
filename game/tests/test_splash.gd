@@ -20,6 +20,16 @@ func _splash() -> SplashScreen:
 	return Game.current as SplashScreen
 
 
+func test_splash_says_that_the_meadow_is_loading() -> void:
+	var splash := _splash()
+	splash.set_time(SplashScreen.READY)
+	eq(splash.prompt.text, "Drücke eine Taste", "the finished picture asks for a key")
+	splash.show_loading()
+	eq(splash.prompt.text, "Lädt …", "once confirmed, the same line says that the meadow is loading")
+	near(splash.prompt.modulate.a, 1.0, 0.001, "fully visible")
+	ok(not splash.is_processing(), "and the picture stands still")
+
+
 func test_game_shows_the_splash_screen_and_then_the_meadow() -> void:
 	var splash := _splash()
 	ok(splash != null, "show_splash shows the splash screen")

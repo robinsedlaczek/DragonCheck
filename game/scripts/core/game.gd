@@ -24,6 +24,15 @@ var render_scale := 1.0
 var opts: Dictionary = {}
 var current: Node
 var last_results: Array = []
+## Whether a loading screen covers the building of a world (not in automatic runs; never in VR).
+var loading_screens := true
+## The loading screen shown right now, or null.
+var loading: LoadingScreen
+## How long the last change of scene took.
+var last_load_seconds := 0.0
+
+## A change of scene behind a loading screen is complete (the screen is gone).
+signal loaded
 
 var _host: Node
 var _fade: CanvasLayer
@@ -31,6 +40,7 @@ var _fade: CanvasLayer
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	loading_screens = DisplayServer.get_name() != "headless"
 	for arg in OS.get_cmdline_user_args():
 		var kv := arg.trim_prefix("--").split("=", true, 1)
 		opts[kv[0]] = kv[1] if kv.size() > 1 else "1"
@@ -50,6 +60,12 @@ func _ready() -> void:
 	elif OS.has_feature("template") and not opts.has("windowed") and DisplayServer.get_name() != "headless":
 		# The finished game (EXE) starts in fullscreen; F11 toggles, --windowed starts in a window.
 		get_window().mode = Window.MODE_FULLSCREEN
+
+
+func _input(_event: InputEvent) -> void:
+	# Nothing can be triggered while a world is loading.
+	if loading != null:
+		get_viewport().set_input_as_handled()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -105,18 +121,24 @@ func boot(host: Node) -> void:
 		# Frame-rate benchmark (tools/run-benchmark.sh).
 		var bench := Benchmark.new()
 		host.add_child(bench)
+		loading_screens = false
 		bench.configure(opts)
 		bench.run.call_deferred()
 		return
 	if opts.has("showcase"):
 		_swap(Showcase.new())
+	elif opts.has("loading"):
+		# Test helper --loading[=<track id>]: the loading screen, standing still.
+		var id: String = opts["loading"]
+		loading = LoadingScreen.for_meadow() if id == "1" or id == "meadow" else LoadingScreen.for_track(StringName(id))
+		add_child(loading)
 	elif opts.has("race"):
 		track_id = StringName(opts["race"])
 		start_race()
 	elif wants_splash():
 		show_splash()
 	else:
-		show_meadow()
+		show_meadow(false)
 	if opts.has("shot"):
 		_take_shots()
 	if opts.has("press-a"):
@@ -200,8 +222,12 @@ func show_splash() -> void:
 	_swap(splash)
 	Music.play(StringPieces.MEADOW)
 	splash.finished.connect(func() -> void:
+		if uses_loading_screens():
+			# Building the meadow takes a moment: the splash screen says so before it stands still.
+			splash.show_loading()
+			await _drawn(1)
 		cross_fade(1.2)
-		show_meadow())
+		show_meadow(false))
 	if opts.get("splash", "1") != "1":
 		# Test helper --splash=<second>: the picture of that moment, standing still.
 		splash.set_process(false)
@@ -209,14 +235,73 @@ func show_splash() -> void:
 		splash.set_time(float(opts["splash"]))
 
 
-func show_meadow() -> void:
+## Shows the dragon meadow. screen = behind a loading screen (if loading screens are in use).
+func show_meadow(screen: bool = true) -> void:
+	if screen and uses_loading_screens():
+		_load(LoadingScreen.for_meadow, _enter_meadow)
+	elif loading == null:
+		_enter_meadow()
+
+
+## Starts the race on the chosen track. screen = behind a loading screen.
+func start_race(screen: bool = true) -> void:
+	if screen and uses_loading_screens():
+		_load(LoadingScreen.for_track.bind(track_id), _enter_race)
+	elif loading == null:
+		_enter_race()
+
+
+func uses_loading_screens() -> bool:
+	return loading_screens and not vr_active
+
+
+## Changes the scene behind a loading screen: the screen fades in, the scene is built (the game
+## stands still meanwhile), the first pictures of the new scene are drawn, the screen fades out.
+## A second change while one is running is ignored.
+func _load(make_screen: Callable, enter: Callable) -> void:
+	if loading != null:
+		return
+	loading = make_screen.call()
+	add_child(loading)
+	loading.set_shown(0.0)
+	await _fade_loading(1.0, LoadingScreen.FADE_IN)
+	await _drawn(1)
+	if _fade != null:
+		_fade.queue_free()
+		_fade = null
+	enter.call()
+	# The first pictures of a new scene stutter; they stay behind the screen.
+	await _drawn(3)
+	await _fade_loading(0.0, LoadingScreen.FADE_OUT)
+	loading.queue_free()
+	loading = null
+	loaded.emit()
+
+
+func _fade_loading(to: float, seconds: float) -> void:
+	var tween := create_tween()
+	tween.set_ignore_time_scale(true)
+	tween.tween_method(loading.set_shown, loading.shown(), to, seconds)
+	await tween.finished
+
+
+## Waits until this many pictures were drawn.
+func _drawn(count: int) -> void:
+	for i in count:
+		if DisplayServer.get_name() == "headless":
+			await get_tree().process_frame
+		else:
+			await RenderingServer.frame_post_draw
+
+
+func _enter_meadow() -> void:
 	get_tree().paused = false
 	Players.assign(1)
 	_swap(MeadowScene.new())
 	Music.play(StringPieces.MEADOW)
 
 
-func start_race() -> void:
+func _enter_race() -> void:
 	get_tree().paused = false
 	Players.assign(player_count())
 	if vr_active:
@@ -292,7 +377,9 @@ func _swap(scene: Node) -> void:
 		current.queue_free()
 	Sfx.stop_wind()
 	current = scene
+	var from := Time.get_ticks_usec()
 	_host.add_child(scene)
+	last_load_seconds = float(Time.get_ticks_usec() - from) / 1e6
 
 
 ## Automatic screenshots for tests:
@@ -306,7 +393,7 @@ func _take_shots() -> void:
 		var img := get_viewport().get_texture().get_image()
 		var file := path if count == 1 else path.replace(".png", "_%d.png" % i)
 		img.save_png(file)
-		print("Screenshot: ", file, "  (", Engine.get_frames_per_second(), " fps)")
+		print("Screenshot: ", file, "  (", Engine.get_frames_per_second(), " fps, loaded in %.1f s)" % last_load_seconds)
 		if i < count - 1:
 			await get_tree().create_timer(float(opts.get("shot-interval", "5")), true, false, true).timeout
 	quit()

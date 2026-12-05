@@ -1,6 +1,6 @@
 # DragonCheck – Test coverage
 
-As of: 2026-12-04 · 235 tests in 25 files, about 3850 individual checks, run time roughly one minute.
+As of: 2026-12-05 · 251 tests in 27 files, about 4200 individual checks, run time roughly one minute.
 
 ## Running
 
@@ -33,7 +33,8 @@ Script errors in the output also count as a failure.
 | `test_track_path` | 6 | track curve: length, distance along the track, nearest point, coordinate system |
 | `test_mesh_kit` | 7 | construction kit for models, all shaders load, materials |
 | `test_gfx` | 10 | graphics: levels build on each other, choosing levels and single steps (`--gfx`), what a level switches on in the environment, haze in split screen, sun and viewport, upscaling of large screens, VR keeps the graphics of before, the setting is saved and shown, dragons stay out of the bounced light |
-| `test_splash` | 6 | splash screen: shown first and followed by the meadow, the music of the meadow begins under it; timeline (dark beginning, ring, dragon through the middle of the ring towards the viewer at flight speed, flaring ring, title letter by letter, line and small lines); skipping with a button or key (not in the first moment, not by a stick or F11, only once); when it is shown (normal start, not with test helpers, not in VR, `--splash`, `--no-splash`); no picture of the engine before it |
+| `test_loading` | 5 | loading screens: the texts for every track and the meadow, covering and fading, a race and the way home load behind the screen, a second change while loading is ignored, the pause is lifted on entering, not in VR |
+| `test_splash` | 7 | splash screen: says "Lädt …" while the meadow is built; shown first and followed by the meadow, the music of the meadow begins under it; timeline (dark beginning, ring, dragon through the middle of the ring towards the viewer at flight speed, flaring ring, title letter by letter, line and small lines); skipping with a button or key (not in the first moment, not by a stick or F11, only once); when it is shown (normal start, not with test helpers, not in VR, `--splash`, `--no-splash`); no picture of the engine before it |
 | `test_save` | 6 | separate test file, best times, settings persist after a restart |
 | `test_players` | 5 | A/B button in the menu, device assignment, stick per player |
 | `test_dragons` | 8 | dragon data, model, poses, standing on wing claws, saddles and bridle |
@@ -65,6 +66,8 @@ Script errors in the output also count as a failure.
 
 | Requirement | Tests |
 |-------------|-------|
+| LS-01 loading screens where loading takes longer, LS-03 nothing triggered twice | `test_loading.test_race_loads_behind_the_screen`, `test_way_home_loads_behind_the_screen`, `test_no_screen_in_vr`; `test_splash.test_splash_says_that_the_meadow_is_loading` |
+| LS-02 says what is loaded, fits the game | `test_loading.test_screen_names_what_is_loaded`, `test_screen_covers_and_fades`; the look: by eye, `docs/images/loading.png` |
 | PH-01 photographed surfaces, PH-06 trial world first | `test_gfx.test_photographed_surfaces_from_the_level_hoch_on` (only surfaces that name a picture, only from "Hoch" on, tinted and sized by the world; other worlds stay computed); how it looks: by eye, `docs/images/photo-*.png` |
 | PH-04 performance target holds | not covered by a test; compared in benchmark runs, see the plan of version 1.12 (not confirmed: hot graphics card) |
 | PH-05 licenses listed | `test_licenses.test_license_file_is_the_text_the_game_builds` (every surface CC0, credited with name and page, no picture without a source) |

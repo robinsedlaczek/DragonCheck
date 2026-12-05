@@ -23,6 +23,7 @@ computer, with two players in split screen, or in training. The game is played w
 | 1.8 Music played by recorded string instruments, license notes | [requirements-v1.8.md](docs/requirements/requirements-v1.8.md) | [implementation-plan-v1.8.md](docs/plan/implementation-plan-v1.8.md) |
 | 1.9 Composed music for every track and the victory ceremony (drafts) | [requirements-v1.9.md](docs/requirements/requirements-v1.9.md) | [implementation-plan-v1.9.md](docs/plan/implementation-plan-v1.9.md) |
 | 1.12 Photographed surfaces and finer models (trial world Burg Drachenfels done) | [requirements-v1.12.md](docs/requirements/requirements-v1.12.md) | [implementation-plan-v1.12.md](docs/plan/implementation-plan-v1.12.md) |
+| 1.13 Loading screens | [requirements-v1.13.md](docs/requirements/requirements-v1.13.md) | [implementation-plan-v1.13.md](docs/plan/implementation-plan-v1.13.md) |
 | 1.11 More photorealistic graphics, as far as performance allows | [requirements-v1.11.md](docs/requirements/requirements-v1.11.md) | [implementation-plan-v1.11.md](docs/plan/implementation-plan-v1.11.md) |
 | 1.10 Animated splash screen | [requirements-v1.10.md](docs/requirements/requirements-v1.10.md) | [implementation-plan-v1.10.md](docs/plan/implementation-plan-v1.10.md) |
 
@@ -292,6 +293,8 @@ tools/godot.sh -- --page=licenses
 # The splash screen: one moment as a still picture (second 6), or the start without it
 tools/godot.sh -- --splash=6
 tools/godot.sh -- --no-splash
+# The loading screen of a track (or of the meadow: --loading), standing still
+tools/godot.sh -- --loading=medieval
 # Start sequence on the meadow at once (with --training: one rider); --no-intro leaves it out
 tools/godot.sh -- --depart --king=1
 # Race in camera perspective 1..4, with all AI dragons breathing all the time
