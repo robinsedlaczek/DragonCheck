@@ -1,6 +1,6 @@
 # DragonCheck – Requirements Version 1.14
 
-As of: 2026-12-05 · Status: implemented; checked with tests and screenshots – nobody has heard the coo or seen the droppings fall yet
+As of: 2026-12-05 · Status: implemented; checked with tests and screenshots – nobody has heard the coo in the game or seen the droppings fall yet
 
 Basis: versions [1](requirements.md) to [1.13](requirements-v1.13.md).
 Implementation: [Implementation plan Version 1.14](../plan/implementation-plan-v1.14.md).
@@ -28,11 +28,12 @@ These points were open and are settled as follows:
 
 1. **Below a flock** means: inside the circle a flock flies, and lower than the flock (up to 45 m).
    The pigeons sitting on the square neither coo nor drop anything.
-2. **The coo** is computed like all sounds of the game (no audio files, so no license notes): two
-   syllables, a short one and a longer one that rises and falls, with the soft purr of a pigeon's
-   voice, each call a little different in pitch. It is heard only for the dragons of players, louder
-   the closer the flock. Recorded pigeons would sound more real; they would have to be downloaded
-   (and approved) first.
+2. **The coo** is a recording of a real pigeon (decided on 2026-12-05, after a first version with a
+   computed sound): six calls cut from one CC0 recording from Freesound, three whole calls
+   ("coo-COO, coo-cooo") and three short ones ("bu-huu"), one of them at random, each time a little
+   different in pitch. It is heard only for the dragons of players, louder the closer the flock.
+   The recording is credited under "Lizenzen". The computed sound stays as a fallback if the files
+   are missing.
 3. **Droppings** fall as small white blobs and always hit: a dragon below a flock is hit every one to
    two seconds. A hit makes a small splat sound, a short hint in the HUD of that player
    ("Platsch! Taubendreck!") and adds white splashes on the back and the wings of the dragon. After

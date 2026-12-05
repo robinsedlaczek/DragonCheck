@@ -56,6 +56,26 @@ func test_license_file_is_the_text_the_game_builds() -> void:
 	eq(pictures, photos.size() * 3, "no picture without a source")
 	for source: String in Licenses.SURFACE_TERMS:
 		ok(file.contains(Licenses.SURFACE_TERMS[source]), "the terms of %s are linked" % source)
+	var sounds := Licenses.sounds()
+	ok(sounds.size() >= 1, "the recorded sounds are listed (%d)" % sounds.size())
+	var listed := {}
+	for sound: String in sounds:
+		var entry: Dictionary = sounds[sound]
+		eq(entry["license"], "CC0 1.0", "the recording %s is free of conditions" % sound)
+		ok(german.contains(String(entry["page"])) and file.contains(String(entry["page"])), "credit for the recording %s with its page" % sound)
+		ok(file.contains(String(entry["author"])), "and its author (%s)" % entry["author"])
+		ok((entry["files"] as Array).size() >= 1, "%s has files" % sound)
+		for name: String in entry["files"]:
+			listed[name] = true
+			ok(ResourceLoader.exists("res://sounds/%s" % name), "the file %s exists" % name)
+	var recordings := 0
+	for name: String in DirAccess.get_files_at("res://sounds"):
+		if name.ends_with(".wav") or name.ends_with(".ogg") or name.ends_with(".mp3"):
+			recordings += 1
+			ok(listed.has(name), "the recording %s belongs to a listed source" % name)
+	eq(recordings, listed.size(), "no recording without a source")
+	for source: String in Licenses.SOUND_TERMS:
+		ok(file.contains(Licenses.SOUND_TERMS[source]), "the terms of %s are linked" % source)
 	for line: String in Licenses.MUSIC_CREDIT:
 		ok(german.contains(line) and file.contains(line), "credit for the instruments: %s" % line)
 	var dir := ProjectSettings.globalize_path("user://licenses_test.txt")

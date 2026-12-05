@@ -5,7 +5,7 @@
 A 3D racing game: you fly dragons in a race through rings in the sky – alone against the
 computer, with two players in split screen, or in training. The game is played with controllers.
 
-- **Engine:** Godot 4.7 (GDScript), everything generated procedurally – no texture or model files.
+- **Engine:** Godot 4.7 (GDScript), almost everything generated procedurally; from others only photographed surfaces, the instruments of the music and the call of a pigeon (see [licenses](docs/licenses.md)).
 - **Platforms:** Windows (tested), Meta Quest 3 as VR single-player (prepared, not yet tested on the device).
 
 ## Documents
@@ -274,6 +274,16 @@ The report with a traffic-light rating per scene lands in `docs/tests/benchmarks
 For the numbers to be right: plug in the power supply, keep the game window in the foreground, do not
 lock the screen, do not use the mouse or keyboard. Esc aborts. Targets and background are described in the
 [performance testing concept](docs/tests/performance-concept.md).
+
+### Recorded pigeons
+
+The cooing in Taubenstadt is a CC0 recording from Freesound; the cut calls are part of the
+repository (`game/sounds/`). To make them again:
+
+```sh
+python -I tools/sounds/fetch.py                           # downloads the recording into external/sounds/
+tools/music/.venv/Scripts/python -I tools/sounds/cut.py   # cuts the calls into game/sounds/
+```
 
 ### Photographed surfaces
 

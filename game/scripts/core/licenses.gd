@@ -1,7 +1,8 @@
 class_name Licenses
 extends RefCounted
 ## The components from others that the game contains, and their license texts: the credit for
-## the recorded instruments of the music and for the photographed surfaces, the license of the
+## the recorded instruments of the music, for the photographed surfaces and for the recorded
+## sounds, the license of the
 ## Godot engine, and the licenses of everything built into the engine. The engine itself knows which components it contains, so
 ## the text always fits the engine version the game is built with.
 ##
@@ -26,6 +27,37 @@ const SURFACE_TERMS := {
 	"Poly Haven": "https://polyhaven.com/license",
 	"ambientCG": "https://docs.ambientcg.com/license/",
 }
+
+
+## Where the terms of the collection of sounds are written down.
+const SOUND_TERMS := {
+	"Freesound": "https://freesound.org/help/faq/#licenses",
+}
+const SOUND_SOURCES := "res://sounds/sources.json"
+
+static var _sounds: Dictionary = {}
+
+
+## The recorded sounds of the game (res://sounds/sources.json): name -> where it comes from and
+## which files belong to it.
+static func sounds() -> Dictionary:
+	if _sounds.is_empty() and FileAccess.file_exists(SOUND_SOURCES):
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(SOUND_SOURCES))
+		if parsed is Dictionary:
+			_sounds = parsed
+	return _sounds
+
+
+## The lines that credit the recorded sounds, sorted by name.
+static func sound_credits(german: bool = false) -> PackedStringArray:
+	var lines := PackedStringArray()
+	var names := sounds().keys()
+	names.sort()
+	for sound: String in names:
+		var entry: Dictionary = sounds()[sound]
+		lines.append("\"%s\" - %s %s, %s" % [entry.get("title", sound), "von" if german else "by", entry.get("author", ""), entry.get("source", "")])
+		lines.append("    %s" % entry.get("page", ""))
+	return lines
 
 
 ## The lines that credit the surfaces from others (game/textures/sources.json), sorted by name.
@@ -84,6 +116,20 @@ static func text(german: bool = false) -> String:
 		lines.append("")
 		for source: String in SURFACE_TERMS:
 			lines.append("%s: %s" % [source, SURFACE_TERMS[source]])
+		lines.append(MUSIC_CREDIT[5])
+	if not sounds().is_empty():
+		_heading(lines, "Geräusche" if german else "Sounds")
+		if german:
+			lines.append("Das Gurren der Tauben ist eine Aufnahme von Freesound, freigegeben")
+			lines.append("unter CC0 1.0 Universal (Verzicht auf alle Rechte):")
+		else:
+			lines.append("The cooing of the pigeons is a recording from Freesound, released")
+			lines.append("under CC0 1.0 Universal (public domain dedication):")
+		lines.append("")
+		lines.append_array(sound_credits(german))
+		lines.append("")
+		for source: String in SOUND_TERMS:
+			lines.append("%s: %s" % [source, SOUND_TERMS[source]])
 		lines.append(MUSIC_CREDIT[5])
 	_heading(lines, "Spiel-Engine" if german else "Engine")
 	if german:

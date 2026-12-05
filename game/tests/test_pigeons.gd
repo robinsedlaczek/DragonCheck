@@ -59,6 +59,11 @@ func test_pigeons_coo_at_players_only() -> void:
 	Sfx.last_played = ""
 	world.tick(racers, 0.4)
 	eq(world.coos, 1, "a player below a flock is cooed at right away")
+	eq(Sfx.last_played, "coo", "with the sound of a pigeon")
+	var calls := Sfx.recordings("coo")
+	ok(calls.size() >= 4, "the coo is a recording in several variants (%d)" % calls.size())
+	for call: AudioStream in calls:
+		between(call.get_length(), 0.6, 3.0, "a call lasts one to two seconds (%.2f s)" % call.get_length())
 	for i in 100:
 		world.tick(racers, 0.1)
 	between(float(world.coos), 4.0, 10.0, "then every 1.2 to 2.6 seconds (%d calls in 10 s)" % world.coos)

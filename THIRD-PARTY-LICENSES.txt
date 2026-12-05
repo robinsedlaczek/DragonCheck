@@ -56,6 +56,19 @@ ambientCG: https://docs.ambientcg.com/license/
 https://creativecommons.org/publicdomain/zero/1.0/
 
 ==============================================================================
+Sounds
+==============================================================================
+
+The cooing of the pigeons is a recording from Freesound, released
+under CC0 1.0 Universal (public domain dedication):
+
+"pigeon.wav" - by squashy555, Freesound
+    https://freesound.org/people/squashy555/sounds/319512/
+
+Freesound: https://freesound.org/help/faq/#licenses
+https://creativecommons.org/publicdomain/zero/1.0/
+
+==============================================================================
 Engine
 ==============================================================================
 

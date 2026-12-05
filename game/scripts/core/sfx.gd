@@ -1,5 +1,6 @@
 extends Node
-## Sound. All sounds are computed at startup, there are no audio files.
+## Sound. The sounds are computed at startup; only the calls of the pigeons are recordings
+## (res://sounds, see Licenses.sounds()).
 
 const RATE := 22050
 
@@ -7,6 +8,8 @@ var enabled := true
 ## The sound played last (also counted when the sound is switched off; for tests).
 var last_played := ""
 var _streams: Dictionary = {}
+## Recorded variants of a sound: name -> Array of AudioStream. One of them is played at random.
+var _recorded: Dictionary = {}
 var _pool: Array[AudioStreamPlayer] = []
 var _next := 0
 var _wind: Array[AudioStreamPlayer] = []
@@ -14,6 +17,7 @@ var _wind: Array[AudioStreamPlayer] = []
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_load_recordings()
 	if DisplayServer.get_name() == "headless":
 		enabled = false
 		return
@@ -71,7 +75,8 @@ func play(sound: String, volume_db: float = 0.0, pitch: float = 1.0) -> void:
 		return
 	var p := _pool[_next]
 	_next = (_next + 1) % _pool.size()
-	p.stream = _streams[sound]
+	var variants: Array = _recorded.get(sound, [])
+	p.stream = _streams[sound] if variants.is_empty() else variants.pick_random()
 	p.volume_db = volume_db
 	p.pitch_scale = pitch
 	p.play()
@@ -97,7 +102,24 @@ func stop_wind() -> void:
 		w.stop()
 
 
-## The call of a pigeon, "bu-huu": a short syllable and a longer one that rises and falls, with the
+## The recorded variants of a sound (empty if it is only computed).
+func recordings(sound: String) -> Array:
+	return _recorded.get(sound, [])
+
+
+func _load_recordings() -> void:
+	var sources := Licenses.sounds()
+	for key: String in sources:
+		var entry: Dictionary = sources[key]
+		var variants: Array = []
+		for file: String in entry.get("files", []):
+			var stream := load("res://sounds/%s" % file) as AudioStream
+			if stream != null:
+				variants.append(stream)
+		_recorded[String(entry.get("sound", key))] = variants
+
+
+## The computed call of a pigeon, used only if the recordings are missing: "bu-huu", a short syllable and a longer one that rises and falls, with the
 ## soft purr of a pigeon's voice. The pitch glides, so the phase runs along.
 func _coo() -> AudioStreamWAV:
 	var seconds := 0.95
