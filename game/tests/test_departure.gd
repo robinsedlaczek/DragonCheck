@@ -106,7 +106,9 @@ func test_house_colors_door_windows_and_lettering() -> void:
 	ok(roof != null and walls != null and door != null and world.get_node_or_null("RidersHouseWindows") != null, "roof, walls, door and windows exist")
 	var roof_color: Color = (roof.mesh.surface_get_material(0) as ShaderMaterial).get_shader_parameter("color_a")
 	ok(roof_color.b > roof_color.r + 0.3 and roof_color.b > roof_color.g + 0.2, "the roof is blue")
-	var wall_color := (walls.mesh.surface_get_material(0) as StandardMaterial3D).albedo_color
+	# Plain white, or (from the graphics level "Hoch" on) photographed plaster tinted white.
+	var wall_material := walls.mesh.surface_get_material(0)
+	var wall_color: Color = (wall_material as StandardMaterial3D).albedo_color if wall_material is StandardMaterial3D else (wall_material as ShaderMaterial).get_shader_parameter("color_a")
 	ok(wall_color.r > 0.9 and wall_color.g > 0.9 and wall_color.b > 0.88, "the walls are white")
 	var door_color: Color = (door.mesh.surface_get_material(0) as ShaderMaterial).get_shader_parameter("color_a")
 	ok(door_color.r > door_color.g + 0.1 and door_color.g > door_color.b + 0.08 and door_color.r < 0.7, "the door is brown wood")

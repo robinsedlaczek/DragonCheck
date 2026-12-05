@@ -39,15 +39,15 @@ func build() -> void:
 		"ambient": 1.0, "fog_color": Color(0.76, 0.84, 0.93), "fog_density": 0.00028, "aerial": 0.6,
 		"volumetric": 0.0003, "glow": 0.35, "shadow_distance": 900.0,
 	})
-	_sandstone = Mat.surface(1, Color(0.78, 0.7, 0.55), Color(0.66, 0.58, 0.45), 0.35)
-	_stone = Mat.surface(1, Color(0.62, 0.6, 0.56), Color(0.5, 0.48, 0.45), 0.3)
+	_sandstone = Mat.surface(1, Color(0.78, 0.7, 0.55), Color(0.66, 0.58, 0.45), 0.35, 0.85, &"ashlar", 1.5)
+	_stone = Mat.surface(1, Color(0.62, 0.6, 0.56), Color(0.5, 0.48, 0.45), 0.3, 0.85, &"ashlar", 1.5)
 	_copper = Mat.std(Color(0.32, 0.62, 0.52), 0.55, 0.3)
 	_gold = Mat.std(Color(1.0, 0.78, 0.25), 0.25, 1.0)
 	_gold.emission_enabled = true
 	_gold.emission = Color(1.0, 0.7, 0.2)
 	_gold.emission_energy_multiplier = 0.35
 
-	flat_ground(4200.0, Mat.shader("city_ground", {"grid": GRID, "park": PARK}))
+	flat_ground(4200.0, Mat.detail(Mat.shader("city_ground", {"grid": GRID, "park": PARK}), &"asphalt", 2.0))
 	_spree()
 	_brandenburger_tor()
 	_siegessaeule()
@@ -137,7 +137,7 @@ func _siegessaeule() -> void:
 	# Roundabout "Grosser Stern"
 	var road := MeshKit.new()
 	road.cylinder(c + Vector3(0, 0.2, 0), c + Vector3(0, 0.6, 0), 70.0, 70.0, 40)
-	road.attach(self, Mat.std(Color(0.14, 0.14, 0.15), 0.9), false)
+	road.attach(self, Mat.std_photo(Color(0.14, 0.14, 0.15), 0.9, &"asphalt", 2.0), false)
 	red.cylinder(c + Vector3(0, 0.6, 0), c + Vector3(0, 7.5, 0), 24.0, 22.0, 24)
 	for i in 16:
 		var a := TAU * i / 16.0
@@ -160,7 +160,7 @@ func _siegessaeule() -> void:
 	gold.cylinder(top + Vector3(1.0, 8.5, 1.2), top + Vector3(3.4, 13.5, 1.6), 0.3, 0.3, 5)
 	gold.torus(top + Vector3(3.8, 14.6, 1.6), Basis(Vector3.RIGHT, Vector3.BACK, Vector3.UP), 1.3, Vector2(0.25, 0.25), 12, 5)
 	k.attach(self, _stone)
-	red.attach(self, Mat.surface(1, Color(0.55, 0.3, 0.24), Color(0.45, 0.24, 0.2), 0.3))
+	red.attach(self, Mat.surface(1, Color(0.55, 0.3, 0.24), Color(0.45, 0.24, 0.2), 0.3, 0.85, &"brick", 3.0))
 	gold.attach(self, _gold)
 	add_obstacle(Vector2(c.x, c.z), Vector2(9, 9), 0.0, 88.0)
 
@@ -248,7 +248,7 @@ func _fernsehturm() -> void:
 			PackedVector2Array([Vector2(13, 13), Vector2(8.5, 8.5), Vector2(5.0, 5.0)]), 6)
 	concrete.loft(sm[0], sm[1], 20, Vector3.BACK, true)
 	concrete.cylinder(c + Vector3(0, 222, 0), c + Vector3(0, 236, 0), 4.5, 3.2, 12)
-	concrete.attach(self, Mat.std(Color(0.74, 0.74, 0.72), 0.7))
+	concrete.attach(self, Mat.std_photo(Color(0.74, 0.74, 0.72), 0.7, &"concrete", 2.0))
 	# Stainless steel sphere with a dark band of windows
 	var ball := MeshKit.new()
 	ball.smooth = false
@@ -281,13 +281,13 @@ func _rathaus_und_hochhaeuser() -> void:
 	brick.box(c + Vector3(0, 13, 0), Vector3(96, 26, 84), Basis.IDENTITY, 0.25)
 	brick.box(c + Vector3(0, 40, -30), Vector3(18, 54, 18), Basis.IDENTITY, 0.25)
 	brick.box(c + Vector3(0, 70, -30), Vector3(13, 10, 13), Basis.IDENTITY, 0.25)
-	brick.attach(self, Mat.surface(1, Color(0.62, 0.22, 0.16), Color(0.5, 0.17, 0.13), 0.5))
+	brick.attach(self, Mat.surface(1, Color(0.62, 0.22, 0.16), Color(0.5, 0.17, 0.13), 0.5, 0.85, &"brick", 3.0))
 	add_obstacle(Vector2(c.x, c.z - 30), Vector2(10, 10), 0.0, 76.0)
 	# High-rises at Alexanderplatz and at Potsdamer Platz
 	var box := MeshKit.new()
 	box.color = Color.WHITE
 	box.box(Vector3(0, 0.5, 0), Vector3.ONE)
-	var mesh := box.commit(Mat.shader("block", {"window_size": Vector2(3.2, 3.4), "glassiness": 0.8}))
+	var mesh := box.commit(Mat.detail(Mat.shader("block", {"window_size": Vector2(3.2, 3.4), "glassiness": 0.8}), &"concrete", 2.0))
 	var towers := [
 		[1110, -190, 44, 124, 44, Color(0.72, 0.78, 0.84)], [1180, -60, 60, 60, 36, Color(0.7, 0.72, 0.74)],
 		[60, 430, 34, 104, 40, Color(0.5, 0.26, 0.2)], [130, 470, 36, 100, 36, Color(0.62, 0.75, 0.85)],
@@ -328,7 +328,7 @@ func _blocks() -> void:
 	var box := MeshKit.new()
 	box.color = Color.WHITE
 	box.box(Vector3(0, 0.5, 0), Vector3.ONE)
-	var mesh := box.commit(Mat.shader("block"))
+	var mesh := box.commit(Mat.detail(Mat.shader("block"), &"plaster", 3.0))
 	var palette := [Color(0.86, 0.8, 0.66), Color(0.78, 0.76, 0.72), Color(0.82, 0.7, 0.56), Color(0.72, 0.6, 0.52),
 			Color(0.9, 0.88, 0.82), Color(0.68, 0.72, 0.74), Color(0.8, 0.62, 0.5)]
 	var xfs: Array[Transform3D] = []

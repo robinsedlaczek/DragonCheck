@@ -37,11 +37,11 @@ func build() -> void:
 	})
 	_lava = Mat.shader("lava")
 
-	build_terrain(3600.0, 220, Mat.shader("terrain", {
+	build_terrain(3600.0, 220, Mat.terrain({
 		"grass_a": Color(0.08, 0.24, 0.07), "grass_b": Color(0.2, 0.36, 0.1),
 		"rock_a": Color(0.16, 0.14, 0.14), "rock_b": Color(0.07, 0.06, 0.07),
 		"sand": Color(0.12, 0.11, 0.11), "snow_height": 9000.0, "rock_height": 105.0, "rock_bias": 0.03,
-	}))
+	}, true))
 	flat_ground(4200.0, Mat.shader("water", {"deep_color": Color(0.02, 0.07, 0.14), "shallow_color": Color(0.25, 0.3, 0.38)}))
 	_lava_lake_and_rivers()
 	_plants()
@@ -103,7 +103,7 @@ func _palm_mesh() -> ArrayMesh:
 			PackedVector3Array([Vector3(0, -1, 0), Vector3(0.5, 3.5, 0), Vector3(1.4, 7.5, 0)]),
 			PackedVector2Array([Vector2(0.42, 0.42), Vector2(0.3, 0.3), Vector2(0.24, 0.24)]), 4)
 	trunk.loft(sm[0], sm[1], 6, Vector3.BACK)
-	var mesh := trunk.commit(Mat.std(Color(0.3, 0.22, 0.14), 0.9))
+	var mesh := trunk.commit(Mat.std_photo(Color(0.3, 0.22, 0.14), 0.9, &"bark", 1.5))
 	var leaves := MeshKit.new()
 	var top := Vector3(1.4, 7.5, 0)
 	for i in 8:
@@ -149,7 +149,7 @@ func _sea_stacks() -> void:
 				PackedVector2Array([Vector2(w, w * 0.8), Vector2(w * 0.7, w * 0.6), Vector2(w * 0.25, w * 0.3)]), 4)
 		k.loft(sm[0], sm[1], 9, Vector3.BACK)
 		add_obstacle(Vector2(base.x, base.z), Vector2(w * 0.6, w * 0.6), 0.0, h)
-	k.attach(self, Mat.surface(4, Color(0.17, 0.15, 0.15), Color(0.08, 0.07, 0.08), 0.1))
+	k.attach(self, Mat.surface(4, Color(0.17, 0.15, 0.15), Color(0.08, 0.07, 0.08), 0.1, 0.85, &"rock", 4.0))
 
 
 # ---------------------------------------------------------------- Track

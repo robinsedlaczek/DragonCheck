@@ -184,7 +184,7 @@ func _platform() -> void:
 	stone.cylinder(Vector3(0, -0.9, 0), Vector3.ZERO, PLATFORM_RADIUS, PLATFORM_RADIUS, 40)
 	stone.torus(Vector3(0, -0.05, 0), Basis.IDENTITY, PLATFORM_RADIUS, Vector2(0.35, 0.35), 40, 8)
 	stone.cylinder(Vector3(0, -10.0, 0), Vector3(0, -0.9, 0), 1.5, PLATFORM_RADIUS * 0.92, 18, false)
-	var slab := stone.attach(self, Mat.surface(1, Color(0.62, 0.6, 0.57), Color(0.42, 0.41, 0.4), 0.5))
+	var slab := stone.attach(self, Mat.surface(1, Color(0.62, 0.6, 0.57), Color(0.42, 0.41, 0.4), 0.5, 0.85, &"ashlar", 1.0))
 	slab.name = "Platform"
 	# Red carpet from the front edge to the podium
 	var carpet := MeshKit.new()
@@ -227,7 +227,7 @@ func _bunting() -> void:
 	for base: Vector3 in [left, right]:
 		wood.cylinder(base, base + Vector3(0, height, 0), 0.16, 0.11, 8)
 		wood.sphere(base + Vector3(0, height + 0.15, 0), Vector3.ONE * 0.24, 6, 8)
-	wood.attach(self, Mat.surface(2, Color(0.5, 0.33, 0.18), Color(0.3, 0.19, 0.1), 0.6))
+	wood.attach(self, Mat.surface(2, Color(0.5, 0.33, 0.18), Color(0.3, 0.19, 0.1), 0.6, 0.85, &"planks", 1.0))
 	var flags := MeshKit.new()
 	var colors := [Color(0.9, 0.12, 0.15), Color(1.0, 0.8, 0.1), Color(0.15, 0.45, 0.95), Color(0.2, 0.75, 0.3), Color(0.95, 0.45, 0.1)]
 	var count := 15

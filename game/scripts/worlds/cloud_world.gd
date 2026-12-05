@@ -62,7 +62,7 @@ func _islands_and_castle() -> void:
 		roofs.cylinder(base + Vector3(0, h + 1.0, 0), base + Vector3(0, h + 1.0 + r * 2.6, 0), r * 1.35, 0.1, 14)
 		crystal.spike(base + Vector3(0, h + r * 2.4, 0), base + Vector3(0, h + r * 3.6, 0), base + Vector3(0, h + r * 5.0, 0), Vector2(0.7, 0.7), 5)
 	white.box(centre + Vector3(0, 9, 0), Vector3(34, 10, 30))
-	white.attach(self, Mat.surface(1, Color(0.97, 0.96, 0.98), Color(0.86, 0.86, 0.94), 0.5, 0.6))
+	white.attach(self, Mat.surface(1, Color(0.97, 0.96, 0.98), Color(0.86, 0.86, 0.94), 0.5, 0.6, &"ashlar", 1.5))
 	roofs.attach(self, Mat.std(Color(0.95, 0.45, 0.7), 0.4, 0.2))
 	add_obstacle(Vector2(0, 0), Vector2(12, 12), centre.y, centre.y + 86.0)
 
@@ -93,8 +93,8 @@ func _islands_and_castle() -> void:
 				var p := c + Vector3(rng.randf_range(-0.4, 0.4) * size, size * 0.1, rng.randf_range(-0.4, 0.4) * size)
 				var hgt := rng.randf_range(6.0, 14.0)
 				crystal.spike(p, p + Vector3(rng.randf_range(-1, 1), hgt * 0.5, rng.randf_range(-1, 1)), p + Vector3(0, hgt, 0), Vector2(1.6, 1.6), 5)
-	grass.attach(self, Mat.surface(0, Color(0.3, 0.62, 0.22), Color(0.5, 0.75, 0.3), 0.08, 0.9))
-	rock.attach(self, Mat.surface(4, Color(0.72, 0.68, 0.76), Color(0.5, 0.46, 0.58), 0.12))
+	grass.attach(self, Mat.surface(0, Color(0.3, 0.62, 0.22), Color(0.5, 0.75, 0.3), 0.08, 0.9, &"grass", 2.0))
+	rock.attach(self, Mat.surface(4, Color(0.72, 0.68, 0.76), Color(0.5, 0.46, 0.58), 0.12, 0.85, &"rock", 4.0))
 	crystal.attach(self, Mat.glow(Color(0.45, 0.95, 1.0), 2.6), false)
 	scatter(round_tree_mesh(Color(0.2, 0.5, 0.2), Color(0.95, 0.6, 0.75)), trees)
 
@@ -150,7 +150,7 @@ func _balloons() -> void:
 			for sz: float in [-1.0, 1.0]:
 				baskets.cylinder(c + Vector3(sx * 1.5, -17.8, sz * 1.5), c + Vector3(sx * 2.0, -14.5, sz * 2.0), 0.07, 0.07, 4)
 		add_obstacle(Vector2(c.x, c.z), Vector2(9, 9), c.y - 20.0, c.y + 12.0)
-	baskets.attach(self, Mat.surface(2, Color(0.5, 0.34, 0.18), Color(0.34, 0.22, 0.12), 2.0))
+	baskets.attach(self, Mat.surface(2, Color(0.5, 0.34, 0.18), Color(0.34, 0.22, 0.12), 2.0, 0.85, &"planks", 1.0))
 
 
 # ---------------------------------------------------------------- Track

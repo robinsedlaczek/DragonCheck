@@ -4,6 +4,7 @@ shader_type spatial;
 // trench walls and superstructures match. Rings and ribs run through the superlaser dish.
 
 #include "noise.gdshaderinc"
+#include "detail.gdshaderinc"
 
 uniform vec3 base : source_color = vec3(0.3, 0.31, 0.33);
 // Dish: x, z = center, y = radius (0 = none)
@@ -66,4 +67,15 @@ void fragment() {
 	ROUGHNESS = 0.62;
 	METALLIC = 0.35;
 	EMISSION = lamp * lit * detail * 2.6 * lights + vec3(0.25, 0.9, 0.4) * rim * 0.5;
+
+	// Photographed detail (from the graphics level "Hoch" on, see detail.gdshaderinc).
+	if (detail_amount > 0.0) {
+		vec3 d_albedo = ALBEDO;
+		float d_rough = ROUGHNESS;
+		vec3 d_normal;
+		photo_detail(wpos, normalize(wnrm), 1.0 - lit * detail, d_albedo, d_rough, d_normal);
+		ALBEDO = d_albedo;
+		ROUGHNESS = d_rough;
+		NORMAL = normalize((VIEW_MATRIX * vec4(d_normal, 0.0)).xyz);
+	}
 }

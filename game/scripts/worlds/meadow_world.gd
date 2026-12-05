@@ -74,16 +74,16 @@ func build() -> void:
 		"volumetric": 0.0, "glow": 0.3, "shadow_distance": 160.0,
 	})
 
-	_wood = Mat.surface(2, Color(0.5, 0.33, 0.18), Color(0.3, 0.19, 0.1), 0.6)
-	_wood_dark = Mat.surface(2, Color(0.28, 0.18, 0.1), Color(0.16, 0.1, 0.06), 0.6)
-	_stone = Mat.surface(1, Color(0.55, 0.53, 0.5), Color(0.4, 0.39, 0.37), 0.8)
-	_straw = Mat.surface(6, Color(0.86, 0.72, 0.36), Color(0.6, 0.46, 0.2), 0.5)
-	_roof = Mat.surface(3, Color(0.4, 0.22, 0.14), Color(0.27, 0.14, 0.1), 0.45)
+	_wood = Mat.surface(2, Color(0.5, 0.33, 0.18), Color(0.3, 0.19, 0.1), 0.6, 0.85, &"planks", 2.0)
+	_wood_dark = Mat.surface(2, Color(0.28, 0.18, 0.1), Color(0.16, 0.1, 0.06), 0.6, 0.85, &"planks", 2.0)
+	_stone = Mat.surface(1, Color(0.55, 0.53, 0.5), Color(0.4, 0.39, 0.37), 0.8, 0.85, &"masonry", 1.5)
+	_straw = Mat.surface(6, Color(0.86, 0.72, 0.36), Color(0.6, 0.46, 0.2), 0.5, 0.85, &"thatch", 3.0)
+	_roof = Mat.surface(3, Color(0.4, 0.22, 0.14), Color(0.27, 0.14, 0.1), 0.45, 0.85, &"roof", 1.6)
 
-	build_terrain(1100.0, 130, Mat.shader("terrain", {
+	build_terrain(1100.0, 130, Mat.terrain({
 		"grass_a": Color(0.14, 0.33, 0.07), "grass_b": Color(0.3, 0.46, 0.12),
 		"snow_height": 5000.0, "water_level": -40.0, "rock_bias": -0.12,
-	}))
+	}, true))
 	_pond()
 	_stable()
 	_trough()
@@ -311,7 +311,7 @@ func _pond() -> void:
 		var p := POND + Vector3(cos(a) * d, 0, sin(a) * d)
 		p.y = height_at(p.x, p.z) + 0.1
 		kr.sphere(p, Vector3(s, s * 0.6, s * rng.randf_range(0.7, 1.2)), 5, 8)
-	kr.attach(self, Mat.surface(4, Color(0.5, 0.48, 0.45), Color(0.33, 0.32, 0.3), 0.8))
+	kr.attach(self, Mat.surface(4, Color(0.5, 0.48, 0.45), Color(0.33, 0.32, 0.3), 0.8, 0.85, &"rock", 2.0))
 	var dir := Vector3(0.83, 0, -0.56)
 	_station(Station.Kind.DRINK, "Tränke", POND + dir * (POND_RADIUS + 2.4), POND + dir * (POND_RADIUS - 3.0) + Vector3(0, -0.5, 0))
 	# Reeds on the shore
@@ -415,7 +415,7 @@ func _stable_sign(centre: Vector3) -> void:
 	var height := 3.3
 	var board := MeshKit.new()
 	board.box(centre, Vector3(width, height, 0.3), Basis.IDENTITY, 1.0)
-	board.attach(self, Mat.surface(2, Color(0.62, 0.5, 0.34), Color(0.45, 0.34, 0.22), 0.5))
+	board.attach(self, Mat.surface(2, Color(0.62, 0.5, 0.34), Color(0.45, 0.34, 0.22), 0.5, 0.85, &"planks", 1.0))
 	var rust := Mat.shader("rust")
 	var iron := MeshKit.new()
 	# Iron frame, bands and rivets
@@ -493,12 +493,12 @@ func _trees() -> void:
 			var off := Vector3(rng.randf_range(-4.5, 4.5), rng.randf_range(-1.5, 3.5), rng.randf_range(-4.5, 4.5)) * s
 			var r := rng.randf_range(3.2, 5.0) * s
 			kc.sphere(top + off, Vector3(r, r * 0.8, r), 6, 10)
-	kt.attach(self, Mat.surface(4, Color(0.3, 0.2, 0.12), Color(0.18, 0.12, 0.07), 0.9))
+	kt.attach(self, Mat.surface(4, Color(0.3, 0.2, 0.12), Color(0.18, 0.12, 0.07), 0.9, 0.85, &"bark", 1.5))
 	kc.attach(self, Mat.surface(0, Color(0.12, 0.3, 0.07), Color(0.28, 0.44, 0.12), 0.7, 0.9))
 	# Conifer forest on the surrounding hills
 	var trunk := MeshKit.new()
 	trunk.cylinder(Vector3(0, -1.0, 0), Vector3(0, 3.4, 0), 0.5, 0.32, 6, false)
-	var mesh := trunk.commit(Mat.std(Color(0.2, 0.13, 0.08), 0.9))
+	var mesh := trunk.commit(Mat.std_photo(Color(0.2, 0.13, 0.08), 0.9, &"bark", 1.5))
 	var crown := MeshKit.new()
 	for c in 3:
 		crown.cylinder(Vector3(0, 2.2 + c * 2.7, 0), Vector3(0, 7.0 + c * 2.7, 0), 3.0 - c * 0.75, 0.05, 8, true)
@@ -610,9 +610,9 @@ func _riders_house() -> void:
 	var glass := MeshKit.new()
 	# The base is white like the walls; the chimney is built separately (see below).
 	_house(pos, b, size.x, size.z, size.y, walls, roof, walls, wood, glass, MeshKit.new())
-	walls.attach(self, Mat.std(Color(0.95, 0.95, 0.93), 0.9)).name = "RidersHouseWalls"
-	roof.attach(self, Mat.surface(3, Color(0.2, 0.38, 0.75), Color(0.11, 0.22, 0.52), 0.6)).name = "RidersHouseRoof"
-	wood.attach(self, Mat.surface(2, Color(0.46, 0.29, 0.15), Color(0.3, 0.18, 0.09), 0.6)).name = "RidersHouseDoor"
+	walls.attach(self, Mat.std_photo(Color(0.95, 0.95, 0.93), 0.9, &"plaster", 2.0)).name = "RidersHouseWalls"
+	roof.attach(self, Mat.surface(3, Color(0.2, 0.38, 0.75), Color(0.11, 0.22, 0.52), 0.6, 0.85, &"roof", 1.6)).name = "RidersHouseRoof"
+	wood.attach(self, Mat.surface(2, Color(0.46, 0.29, 0.15), Color(0.3, 0.18, 0.09), 0.6, 0.85, &"planks", 1.0)).name = "RidersHouseDoor"
 	glass.attach(self, Mat.std(Color(0.1, 0.14, 0.2), 0.12, 0.35)).name = "RidersHouseWindows"
 	_chimney()
 
@@ -841,17 +841,17 @@ func _village() -> void:
 			var b := Basis(Vector3.UP, PI - a + rng.randf_range(-0.12, 0.12))
 			_house(pos, b, w, d, wall_h, plaster[rng.randi() % 3], roofs[rng.randi() % 2], stone, wood, glass)
 			buildings.append(Vector3(x, maxf(w, d) * 0.72, z))
-	plaster[0].attach(self, Mat.surface(5, Color(0.88, 0.84, 0.72), Color(0.22, 0.14, 0.08), 0.9))
-	plaster[1].attach(self, Mat.surface(5, Color(0.93, 0.92, 0.88), Color(0.16, 0.1, 0.07), 0.9))
-	plaster[2].attach(self, Mat.surface(5, Color(0.8, 0.66, 0.44), Color(0.24, 0.15, 0.09), 0.9))
-	roofs[0].attach(self, Mat.surface(3, Color(0.52, 0.2, 0.12), Color(0.36, 0.12, 0.08), 0.6))
-	roofs[1].attach(self, Mat.surface(3, Color(0.36, 0.2, 0.14), Color(0.24, 0.13, 0.1), 0.6))
+	plaster[0].attach(self, Mat.surface(5, Color(0.88, 0.84, 0.72), Color(0.22, 0.14, 0.08), 0.9, 0.85, &"plaster", 2.0))
+	plaster[1].attach(self, Mat.surface(5, Color(0.93, 0.92, 0.88), Color(0.16, 0.1, 0.07), 0.9, 0.85, &"plaster", 2.0))
+	plaster[2].attach(self, Mat.surface(5, Color(0.8, 0.66, 0.44), Color(0.24, 0.15, 0.09), 0.9, 0.85, &"plaster", 2.0))
+	roofs[0].attach(self, Mat.surface(3, Color(0.52, 0.2, 0.12), Color(0.36, 0.12, 0.08), 0.6, 0.85, &"roof", 2.0))
+	roofs[1].attach(self, Mat.surface(3, Color(0.36, 0.2, 0.14), Color(0.24, 0.13, 0.1), 0.6, 0.85, &"roof", 2.0))
 	stone.attach(self, _stone)
 	wood.attach(self, _wood_dark)
 	glass.attach(self, Mat.std(Color(0.1, 0.14, 0.2), 0.12, 0.35))
 
 	# Village road in an arc behind the meadow and spur road to the church
-	var gravel := Mat.surface(0, Color(0.6, 0.53, 0.4), Color(0.48, 0.42, 0.32), 0.5)
+	var gravel := Mat.surface(0, Color(0.6, 0.53, 0.4), Color(0.48, 0.42, 0.32), 0.5, 0.85, &"gravel", 1.0)
 	var road: Array[Vector3] = []
 	var a := deg_to_rad(18.0)
 	while a > deg_to_rad(-198.0):
@@ -973,8 +973,8 @@ func _church(stone: MeshKit, wood: MeshKit, glass: MeshKit) -> void:
 	for i in 14:
 		var g := c + Vector3(rng.randf_range(-6.0, 24.0), 0.9, rng.randf_range(-17.0, -9.5))
 		stone.box(g, Vector3(0.9, rng.randf_range(1.2, 1.9), 0.25), Basis(Vector3.UP, rng.randf_range(-0.2, 0.2)))
-	white.attach(self, Mat.surface(1, Color(0.86, 0.84, 0.78), Color(0.76, 0.74, 0.68), 0.45))
-	slate.attach(self, Mat.surface(3, Color(0.22, 0.26, 0.33), Color(0.14, 0.17, 0.23), 0.55))
+	white.attach(self, Mat.surface(1, Color(0.86, 0.84, 0.78), Color(0.76, 0.74, 0.68), 0.45, 0.85, &"ashlar", 1.5))
+	slate.attach(self, Mat.surface(3, Color(0.22, 0.26, 0.33), Color(0.14, 0.17, 0.23), 0.55, 0.85, &"roof", 2.0))
 	var gold_mat := Mat.std(Color(1.0, 0.8, 0.3), 0.3, 1.0)
 	gold.attach(self, gold_mat)
 	face.attach(self, Mat.std(Color(0.95, 0.94, 0.88), 0.6))

@@ -2,6 +2,7 @@ shader_type spatial;
 // Ground of the future city: dark plates, streets in a grid with glowing guide lines.
 
 #include "noise.gdshaderinc"
+#include "detail.gdshaderinc"
 
 uniform float grid = 85.0;
 uniform vec3 line_color : source_color = vec3(0.1, 0.8, 1.0);
@@ -34,4 +35,15 @@ void fragment() {
 	// scattered glowing ground plates
 	glow += mix(line_color, accent_color, hash12(plate + 9.0)) * step(0.992, tone) * (1.0 - street) * 2.0;
 	EMISSION = glow * far_fade + line_color * 0.012;
+
+	// Photographed detail (from the graphics level "Hoch" on, see detail.gdshaderinc).
+	if (detail_amount > 0.0) {
+		vec3 d_albedo = ALBEDO;
+		float d_rough = ROUGHNESS;
+		vec3 d_normal;
+		photo_detail_top(wpos, 1.0, d_albedo, d_rough, d_normal);
+		ALBEDO = d_albedo;
+		ROUGHNESS = d_rough;
+		NORMAL = normalize((VIEW_MATRIX * vec4(d_normal, 0.0)).xyz);
+	}
 }

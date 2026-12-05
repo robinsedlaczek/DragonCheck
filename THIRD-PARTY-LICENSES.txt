@@ -22,20 +22,34 @@ The surfaces of ground, rock, walls, wood and roofs come from
 Poly Haven and ambientCG, released under CC0 1.0 Universal
 (public domain dedication):
 
+Sandstone Blocks 08 - by Rob Tuytel, Poly Haven
+    https://polyhaven.com/a/sandstone_blocks_08
+Asphalt 02 - by Rob Tuytel, Poly Haven
+    https://polyhaven.com/a/asphalt_02
 Bark Brown 02 - by Rob Tuytel, Poly Haven
     https://polyhaven.com/a/bark_brown_02
+Red Brick 03 - by Rob Tuytel, Poly Haven
+    https://polyhaven.com/a/red_brick_03
+Concrete Wall 008 - by Charlotte Baglioni, Dario Barresi, Poly Haven
+    https://polyhaven.com/a/concrete_wall_008
 Grass 004 - by ambientCG
     https://ambientcg.com/a/Grass004
+Gravel Floor 02 - by Dimitrios Savva, Jenelle van Heerden, Poly Haven
+    https://polyhaven.com/a/gravel_floor_02
 Medieval Blocks 05 - by Rob Tuytel, Poly Haven
     https://polyhaven.com/a/medieval_blocks_05
+Metal Plate 02 - by Rob Tuytel, Poly Haven
+    https://polyhaven.com/a/metal_plate_02
 Weathered Brown Planks - by Dimitrios Savva, Rico Cilliers, Poly Haven
     https://polyhaven.com/a/weathered_brown_planks
-White Rough Plaster - by Rob Tuytel, Poly Haven
-    https://polyhaven.com/a/white_rough_plaster
+Painted Plaster Wall - by Amal Kumar, Poly Haven
+    https://polyhaven.com/a/painted_plaster_wall
 Rock Face 03 - by Dario Barresi, Rico Cilliers, Poly Haven
     https://polyhaven.com/a/rock_face_03
 Clay Roof Tiles 02 - by Amal Kumar, Poly Haven
     https://polyhaven.com/a/clay_roof_tiles_02
+Thatch Roof Angled - by Dimitrios Savva, Rob Tuytel, Poly Haven
+    https://polyhaven.com/a/thatch_roof_angled
 
 Poly Haven: https://polyhaven.com/license
 ambientCG: https://docs.ambientcg.com/license/

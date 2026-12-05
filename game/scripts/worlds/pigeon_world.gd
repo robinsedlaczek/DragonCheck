@@ -43,10 +43,10 @@ func build() -> void:
 		"ambient": 1.0, "fog_color": Color(0.92, 0.8, 0.66), "fog_density": 0.00032, "aerial": 0.6,
 		"volumetric": 0.0003, "glow": 0.4, "shadow_distance": 800.0,
 	})
-	_stone = Mat.surface(1, Color(0.74, 0.7, 0.62), Color(0.6, 0.57, 0.5), 0.35)
-	_sand = Mat.surface(1, Color(0.84, 0.74, 0.56), Color(0.72, 0.62, 0.46), 0.35)
+	_stone = Mat.surface(1, Color(0.74, 0.7, 0.62), Color(0.6, 0.57, 0.5), 0.35, 0.85, &"ashlar", 1.5)
+	_sand = Mat.surface(1, Color(0.84, 0.74, 0.56), Color(0.72, 0.62, 0.46), 0.35, 0.85, &"ashlar", 1.5)
 
-	flat_ground(4200.0, Mat.shader("city_ground", {"grid": GRID, "park": PARK, "avenue": Vector3(1, 0, 0)}))
+	flat_ground(4200.0, Mat.detail(Mat.shader("city_ground", {"grid": GRID, "park": PARK, "avenue": Vector3(1, 0, 0)}), &"asphalt", 2.0))
 	_plaza()
 	_fountain()
 	_market()
@@ -69,12 +69,12 @@ func _plaza() -> void:
 		var a1 := TAU * (i + 1) / n
 		k.tri_out(Vector3(0, 0.08, 0), Vector3(cos(a1), 0, sin(a1)) * PLAZA_RADIUS + Vector3(0, 0.08, 0),
 				Vector3(cos(a0), 0, sin(a0)) * PLAZA_RADIUS + Vector3(0, 0.08, 0), Vector3.UP)
-	k.attach(self, Mat.surface(1, Color(0.7, 0.66, 0.58), Color(0.56, 0.52, 0.46), 0.5), false)
+	k.attach(self, Mat.surface(1, Color(0.7, 0.66, 0.58), Color(0.56, 0.52, 0.46), 0.5, 0.85, &"ashlar", 1.0), false)
 	# Houses around the square: closed front with four access roads
 	var box := MeshKit.new()
 	box.color = Color.WHITE
 	box.box(Vector3(0, 0.5, 0), Vector3.ONE)
-	var mesh := box.commit(Mat.shader("block"))
+	var mesh := box.commit(Mat.detail(Mat.shader("block"), &"plaster", 3.0))
 	var xfs: Array[Transform3D] = []
 	var cols: Array[Color] = []
 	var palette := [Color(0.9, 0.78, 0.56), Color(0.86, 0.66, 0.5), Color(0.92, 0.88, 0.76), Color(0.8, 0.6, 0.46), Color(0.88, 0.82, 0.62)]
@@ -155,7 +155,7 @@ func _market() -> void:
 			var b := Basis(Vector3.UP, -a + PI * 0.5).scaled(Vector3.ONE * 1.7)
 			_stall(p, b, wood, white, cloth[rng.randi() % 4], goods)
 			stalls += 1
-	wood.attach(self, Mat.surface(2, Color(0.5, 0.34, 0.2), Color(0.34, 0.22, 0.12), 0.7))
+	wood.attach(self, Mat.surface(2, Color(0.5, 0.34, 0.2), Color(0.34, 0.22, 0.12), 0.7, 0.85, &"planks", 1.0))
 	white.attach(self, Mat.std(Color(0.95, 0.93, 0.88), 0.9))
 	var cloth_colors := [Color(0.78, 0.14, 0.12), Color(0.15, 0.45, 0.2), Color(0.95, 0.7, 0.12), Color(0.16, 0.36, 0.7)]
 	var good_colors := [Color(0.9, 0.2, 0.1), Color(0.95, 0.6, 0.1), Color(0.4, 0.7, 0.15), Color(0.95, 0.85, 0.3)]
@@ -215,7 +215,7 @@ func _town_hall() -> void:
 		gold.box(t + Vector3(0, 76, 0) + side * 8.3 + cross * 1.4, Vector3(0.36, 0.36, 0.36) + cross.abs() * 2.8)
 	gold.sphere(t + Vector3(0, 119, 0), Vector3.ONE * 1.4, 6, 10)
 	k.attach(self, _sand)
-	roof.attach(self, Mat.surface(3, Color(0.5, 0.2, 0.13), Color(0.34, 0.13, 0.09), 0.3))
+	roof.attach(self, Mat.surface(3, Color(0.5, 0.2, 0.13), Color(0.34, 0.13, 0.09), 0.3, 0.85, &"roof", 2.2))
 	face.attach(self, Mat.std(Color(0.96, 0.95, 0.9), 0.5))
 	gold.attach(self, Mat.std(Color(1.0, 0.8, 0.3), 0.3, 1.0))
 	add_obstacle(Vector2(c.x, c.z), Vector2(48, 20), 0.0, 44.0)
@@ -260,7 +260,7 @@ func _blocks() -> void:
 	var box := MeshKit.new()
 	box.color = Color.WHITE
 	box.box(Vector3(0, 0.5, 0), Vector3.ONE)
-	var mesh := box.commit(Mat.shader("block"))
+	var mesh := box.commit(Mat.detail(Mat.shader("block"), &"plaster", 3.0))
 	var palette := [Color(0.9, 0.78, 0.58), Color(0.84, 0.66, 0.5), Color(0.9, 0.86, 0.76), Color(0.78, 0.58, 0.46),
 			Color(0.86, 0.8, 0.62), Color(0.74, 0.7, 0.66), Color(0.86, 0.6, 0.44)]
 	var xfs: Array[Transform3D] = []
@@ -295,7 +295,7 @@ func _skyline() -> void:
 	var box := MeshKit.new()
 	box.color = Color.WHITE
 	box.box(Vector3(0, 0.5, 0), Vector3.ONE)
-	var mesh := box.commit(Mat.shader("block", {"glassiness": 1.0, "window_size": Vector2(3.0, 3.4)}))
+	var mesh := box.commit(Mat.detail(Mat.shader("block", {"glassiness": 1.0, "window_size": Vector2(3.0, 3.4)}), &"concrete", 2.0))
 	var xfs: Array[Transform3D] = []
 	var cols: Array[Color] = []
 	for i in 70:

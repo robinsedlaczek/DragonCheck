@@ -3,6 +3,7 @@ shader_type spatial;
 // Each field has its own color and furrow direction.
 
 #include "noise.gdshaderinc"
+#include "detail.gdshaderinc"
 
 uniform float field_size = 190.0;
 uniform float frost = 0.45;
@@ -37,4 +38,15 @@ void fragment() {
 	col = mix(col, vec3(0.78, 0.84, 0.92), rime * 0.7);
 	ALBEDO = col * brightness * (0.85 + 0.3 * fbm(p * 0.4));
 	ROUGHNESS = mix(0.95, 0.6, rime);
+
+	// Photographed detail (from the graphics level "Hoch" on, see detail.gdshaderinc).
+	if (detail_amount > 0.0) {
+		vec3 d_albedo = ALBEDO;
+		float d_rough = ROUGHNESS;
+		vec3 d_normal;
+		photo_detail_top(wpos, 1.0 - 0.7 * rime, d_albedo, d_rough, d_normal);
+		ALBEDO = d_albedo;
+		ROUGHNESS = d_rough;
+		NORMAL = normalize((VIEW_MATRIX * vec4(d_normal, 0.0)).xyz);
+	}
 }

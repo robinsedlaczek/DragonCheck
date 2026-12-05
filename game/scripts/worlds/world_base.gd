@@ -250,7 +250,7 @@ func ribbon(points: Array[Vector3], width: float, material: Material) -> void:
 func pine_mesh(dark: Color = Color(0.07, 0.2, 0.08), light: Color = Color(0.16, 0.3, 0.1)) -> ArrayMesh:
 	var trunk := MeshKit.new()
 	trunk.cylinder(Vector3(0, -1.0, 0), Vector3(0, 3.4, 0), 0.5, 0.32, 6, false)
-	var mesh := trunk.commit(Mat.std(Color(0.2, 0.13, 0.08), 0.9))
+	var mesh := trunk.commit(Mat.std_photo(Color(0.2, 0.13, 0.08), 0.9, &"bark", 1.5))
 	var crown := MeshKit.new()
 	for c in 3:
 		crown.cylinder(Vector3(0, 2.2 + c * 2.7, 0), Vector3(0, 7.0 + c * 2.7, 0), 3.0 - c * 0.75, 0.05, 8, true)
@@ -262,7 +262,7 @@ func pine_mesh(dark: Color = Color(0.07, 0.2, 0.08), light: Color = Color(0.16, 
 func round_tree_mesh(dark: Color = Color(0.1, 0.26, 0.07), light: Color = Color(0.25, 0.4, 0.12)) -> ArrayMesh:
 	var trunk := MeshKit.new()
 	trunk.cylinder(Vector3(0, -1.0, 0), Vector3(0, 4.5, 0), 0.55, 0.38, 6, false)
-	var mesh := trunk.commit(Mat.std(Color(0.22, 0.15, 0.09), 0.9))
+	var mesh := trunk.commit(Mat.std_photo(Color(0.22, 0.15, 0.09), 0.9, &"bark", 1.5))
 	var crown := MeshKit.new()
 	crown.sphere(Vector3(0, 6.6, 0), Vector3(3.6, 3.0, 3.6), 5, 8)
 	crown.sphere(Vector3(1.4, 5.6, 0.8), Vector3(2.4, 2.0, 2.4), 4, 7)

@@ -21,7 +21,7 @@ what that license demands and how the project meets it. It is a careful summary,
 | **Godot Engine 4.7.2** – the EXE is the engine with the game packed into it | MIT (called "Expat" in the engine's own list) | The copyright notice and the license text go with every copy. | Complete text in the game ("Lizenzen") and in `THIRD-PARTY-LICENSES.txt` |
 | **Components built into the engine** – about 100, e.g. FreeType and HarfBuzz (text), Mbed TLS, zlib, Jolt Physics, the decoders for Ogg music, the fonts of the engine | permissive licenses: mostly MIT, BSD, Apache-2.0, Zlib; also FTL, OFL-1.1, MPL-2.0, BSL-1.0, CC-BY-4.0 and a few others | Their notices and license texts go with every copy. None of them demands that the game's own code be published. | Same places: the list of components and all license texts are asked from the engine itself, so they fit the engine version exactly |
 | **Recorded instruments** (strings, harp, woodwinds, brass, mallets, percussion) – VSCO 2: Community Edition, Versilian Studios LLC / Sam Gossner. The game contains only the finished music (`game/audio/music/*.ogg`), not the recordings themselves | CC0 1.0 (public domain dedication) | Nothing. The makers ask for a credit and a link. | Credit and link at the top of the same text |
-| **Surfaces** (grass, rock, masonry, planks, roof tiles, plaster, bark) – pictures from Poly Haven (polyhaven.com) and ambientCG (ambientcg.com), in `game/textures/`; each one with its author and page in [`game/textures/sources.json`](../game/textures/sources.json). The grass is a generated picture, the others are photographed | CC0 1.0 (public domain dedication); terms checked on 2026-12-05 at polyhaven.com/license and docs.ambientcg.com/license | Nothing. A credit is asked for, not demanded. | Every surface with author and link in the same text ("Lizenzen" and `THIRD-PARTY-LICENSES.txt`), built from `sources.json` |
+| **Surfaces** (grass, rock, masonry, stone blocks, brick, concrete, asphalt, gravel, metal plates, planks, roof tiles, thatch, plaster, bark) – pictures from Poly Haven (polyhaven.com) and ambientCG (ambientcg.com), in `game/textures/`; each one with its author and page in [`game/textures/sources.json`](../game/textures/sources.json). The grass is a generated picture, the others are photographed | CC0 1.0 (public domain dedication); terms checked on 2026-12-05 at polyhaven.com/license and docs.ambientcg.com/license | Nothing. A credit is asked for, not demanded. | Every surface with author and link in the same text ("Lizenzen" and `THIRD-PARTY-LICENSES.txt`), built from `sources.json` |
 | **Fonts** | – | – | The game ships no fonts of its own. Texts use fonts of the player's computer or the fonts inside the engine (covered above). |
 
 Everything else – program code, dragons, the shapes of the tracks and worlds, sound effects, the 8-bit music and the notes of
@@ -47,7 +47,7 @@ are not part of the repository. Since version 1.9 more instruments of the same c
 stay as they are.
 
 The surfaces are downloaded into `external/textures/` (ignored by git); the pictures the game uses
-(1024 pixels, about 13 MB for the seven surfaces of the trial world) are copied unchanged into
+(1024 pixels, about 27 MB for the fourteen surfaces of all worlds) are copied unchanged into
 `game/textures/` and are part of the repository. `tools/textures/fetch.py` holds the list.
 
 ## Rules for the future

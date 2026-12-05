@@ -36,7 +36,7 @@ func build() -> void:
 
 	var ground := MeshKit.new()
 	ground.face(Vector3.ZERO, Vector3(3600, 0, 0), Vector3(0, 0, -3600))
-	ground.attach(self, Mat.shader("scifi_ground", {"grid": GRID}), false)
+	ground.attach(self, Mat.detail(Mat.shader("scifi_ground", {"grid": GRID}), &"asphalt", 2.0, 0.6), false)
 
 	_city()
 	_central_tower()

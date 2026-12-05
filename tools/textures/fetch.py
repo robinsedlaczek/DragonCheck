@@ -30,8 +30,16 @@ SURFACES = {
     "masonry": "medieval_blocks_05",
     "planks": "weathered_brown_planks",
     "roof": "clay_roof_tiles_02",
-    "plaster": "white_rough_plaster",
+    "plaster": "painted_plaster_wall",
     "bark": "bark_brown_02",
+    # the cities, the night of the fireworks, the meadow, the space station
+    "brick": "red_brick_03",
+    "ashlar": "sandstone_blocks_08",
+    "concrete": "concrete_wall_008",
+    "asphalt": "asphalt_02",
+    "metal": "metal_plate_02",
+    "thatch": "thatch_roof_angled",
+    "gravel": "gravel_floor_02",
 }
 RESOLUTION = "1k"
 # what the service calls the pictures -> ending in the game

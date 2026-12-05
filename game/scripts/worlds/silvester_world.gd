@@ -37,7 +37,7 @@ func build() -> void:
 	})
 	_window = Mat.glow(Color(1.0, 0.78, 0.4), 3.0, true)
 
-	build_terrain(4600.0, 150, Mat.shader("fields", {"brightness": 0.9}))
+	build_terrain(4600.0, 150, Mat.detail(Mat.shader("fields", {"brightness": 0.9}), &"grass", 3.0, 0.8))
 	_village()
 	_farm_and_pasture()
 	_woods()
@@ -88,9 +88,9 @@ func _village() -> void:
 		lights.cylinder(c + Vector3(s * 4.02, 25, -8), c + Vector3(s * 4.12, 25, -8), 1.5, 1.5, 12)
 		lights.cylinder(c + Vector3(0, 25, -8 + s * 4.02), c + Vector3(0, 25, -8 + s * 4.12), 1.5, 1.5, 12)
 	add_obstacle(Vector2(c.x, c.z - 8), Vector2(5, 5), 0.0, 48.0)
-	walls.attach(self, Mat.surface(5, Color(0.5, 0.48, 0.44), Color(0.12, 0.08, 0.06), 0.9))
-	roofs.attach(self, Mat.surface(3, Color(0.25, 0.1, 0.08), Color(0.16, 0.07, 0.06), 0.7))
-	stone.attach(self, Mat.surface(1, Color(0.4, 0.4, 0.42), Color(0.28, 0.28, 0.3), 0.5))
+	walls.attach(self, Mat.surface(5, Color(0.5, 0.48, 0.44), Color(0.12, 0.08, 0.06), 0.9, 0.85, &"plaster", 2.0))
+	roofs.attach(self, Mat.surface(3, Color(0.25, 0.1, 0.08), Color(0.16, 0.07, 0.06), 0.7, 0.85, &"roof", 2.2))
+	stone.attach(self, Mat.surface(1, Color(0.4, 0.4, 0.42), Color(0.28, 0.28, 0.3), 0.5, 0.85, &"masonry", 2.0))
 	lights.attach(self, _window, false)
 	# Decorated tree on the village square
 	var tree := MeshInstance3D.new()
@@ -160,10 +160,10 @@ func _farm_and_pasture() -> void:
 	for i in 4:
 		var hp := PASTURE + Vector3(-50 + i * 4.2, ground + 1.5, 40)
 		hay.cylinder(hp + Vector3(0, 0, -1.6), hp + Vector3(0, 0, 1.6), 1.6, 1.6, 12)
-	hay.attach(self, Mat.surface(6, Color(0.7, 0.58, 0.28), Color(0.5, 0.38, 0.16), 0.5))
-	walls.attach(self, Mat.surface(5, Color(0.52, 0.5, 0.46), Color(0.12, 0.08, 0.06), 0.9))
-	roofs.attach(self, Mat.surface(3, Color(0.25, 0.1, 0.08), Color(0.16, 0.07, 0.06), 0.7))
-	wood.attach(self, Mat.surface(2, Color(0.4, 0.27, 0.16), Color(0.25, 0.16, 0.09), 0.6))
+	hay.attach(self, Mat.surface(6, Color(0.7, 0.58, 0.28), Color(0.5, 0.38, 0.16), 0.5, 0.85, &"thatch", 3.0))
+	walls.attach(self, Mat.surface(5, Color(0.52, 0.5, 0.46), Color(0.12, 0.08, 0.06), 0.9, 0.85, &"plaster", 2.0))
+	roofs.attach(self, Mat.surface(3, Color(0.25, 0.1, 0.08), Color(0.16, 0.07, 0.06), 0.7, 0.85, &"roof", 2.2))
+	wood.attach(self, Mat.surface(2, Color(0.4, 0.27, 0.16), Color(0.25, 0.16, 0.09), 0.6, 0.85, &"planks", 1.5))
 	lights.attach(self, _window, false)
 	lamps.attach(self, Mat.glow(Color(1.0, 0.8, 0.5), 6.0, true), false)
 	# A few real light sources so that the cows are easy to see

@@ -4,6 +4,7 @@ shader_type spatial;
 // from the instance color (rgb = light color, a = random value).
 
 #include "noise.gdshaderinc"
+#include "detail.gdshaderinc"
 
 uniform vec3 wall_color : source_color = vec3(0.025, 0.03, 0.045);
 uniform float window_size = 4.2;
@@ -41,4 +42,15 @@ void fragment() {
 	METALLIC = 0.75;
 	ROUGHNESS = mix(0.4, 0.12, win * detail);
 	EMISSION = glow * brightness * side;
+
+	// Photographed detail (from the graphics level "Hoch" on, see detail.gdshaderinc).
+	if (detail_amount > 0.0) {
+		vec3 d_albedo = ALBEDO;
+		float d_rough = ROUGHNESS;
+		vec3 d_normal;
+		photo_detail(wpos, normalize(wnrm), 1.0 - win * detail, d_albedo, d_rough, d_normal);
+		ALBEDO = d_albedo;
+		ROUGHNESS = d_rough;
+		NORMAL = normalize((VIEW_MATRIX * vec4(d_normal, 0.0)).xyz);
+	}
 }

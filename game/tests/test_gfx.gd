@@ -233,13 +233,85 @@ func test_photographed_surfaces_from_the_level_hoch_on() -> void:
 	var mean: Vector3 = photo.get_shader_parameter("mean_color")
 	ok(mean.x > 0.02 and mean.x < 0.9, "the mean color of the picture was measured")
 	var plain := Mat.surface(1, red, red, 0.45)
-	ok(plain.shader.resource_path.ends_with("surface.gdshader"), "a surface that names no picture stays computed (the other worlds)")
+	ok(plain.shader.resource_path.ends_with("surface.gdshader"), "a surface that names no picture stays computed")
 	var ground := Mat.terrain({"snow_height": 270.0}, true)
-	ok(ground.shader.resource_path.ends_with("terrain_photo.gdshader"), "the terrain of the trial world is photographed")
+	ok(ground.shader.resource_path.ends_with("terrain_photo.gdshader"), "a terrain that asks for it is photographed")
 	near(ground.get_shader_parameter("snow_height"), 270.0, 0.001, "and keeps the settings of the world")
-	ok(Mat.terrain({}).shader.resource_path.ends_with("terrain.gdshader"), "the terrain of the other worlds stays computed")
+	ok(Mat.terrain({}).shader.resource_path.ends_with("terrain.gdshader"), "a terrain that does not ask stays computed")
 	for surface: String in Mat.photos():
 		var entry: Dictionary = Mat.photos()[surface]
 		ok(float(entry["metres"]) > 0.3 and (entry["mean"] as Array).size() == 3, "%s has its size and its mean color" % surface)
 	Gfx.allowed = false
 	ok(not Mat.uses_photo(&"masonry"), "in VR the surfaces stay computed")
+
+
+func test_computed_surfaces_take_photographed_detail() -> void:
+	var grey := Color(0.74, 0.74, 0.72)
+	Gfx.set_level(0)
+	var plain := Mat.detail(Mat.shader("block"), &"plaster", 3.0)
+	ok(plain.get_shader_parameter("detail_amount") == null, "standard: a house front stays as computed")
+	ok(Mat.std_photo(grey, 0.7, &"concrete", 2.0) is StandardMaterial3D, "and plain concrete stays plain")
+	Gfx.set_level(Gfx.DEFAULT_LEVEL)
+	for shader: String in ["block", "city", "city_ground", "scifi_ground", "deathstar", "fields"]:
+		var front := Mat.detail(Mat.shader(shader), &"plaster", 3.0, 0.8)
+		near(front.get_shader_parameter("detail_amount"), 0.8, 0.001, "%s takes the grain of a photographed surface" % shader)
+		ok(front.get_shader_parameter("detail_albedo") is Texture2D and front.get_shader_parameter("detail_normal") is Texture2D, "with its pictures")
+		near(front.get_shader_parameter("detail_tile"), float(Mat.photos()["plaster"]["metres"]) * 3.0, 0.001, "at the size asked for")
+	ok(Mat.detail(Mat.shader("block"), &"marzipan").get_shader_parameter("detail_amount") == null, "a picture that does not exist changes nothing")
+	var concrete := Mat.std_photo(grey, 0.7, &"concrete", 2.0) as ShaderMaterial
+	ok(concrete != null and concrete.shader.resource_path.ends_with("surface_photo.gdshader"), "plain concrete becomes photographed concrete")
+	eq(concrete.get_shader_parameter("color_a"), grey, "in the color it had")
+
+
+## How many surfaces under this node are photographed or carry photographed detail.
+func _photographed(node: Node) -> int:
+	var count := 0
+	for found: Node in node.find_children("*", "MeshInstance3D", true, false):
+		var instance := found as MeshInstance3D
+		var materials: Array[Material] = [instance.material_override]
+		if instance.mesh != null:
+			for i in instance.mesh.get_surface_count():
+				materials.append(instance.get_active_material(i))
+		if instance.get_parent() is MultiMeshInstance3D:
+			continue
+		for material: Material in materials:
+			var shaded := material as ShaderMaterial
+			if shaded == null or shaded.shader == null:
+				continue
+			var path := shaded.shader.resource_path
+			var detail: Variant = shaded.get_shader_parameter("detail_amount")
+			if path.ends_with("_photo.gdshader") or (detail != null and float(detail) > 0.0):
+				count += 1
+	for found: Node in node.find_children("*", "MultiMeshInstance3D", true, false):
+		var many := found as MultiMeshInstance3D
+		var shaded := many.material_override as ShaderMaterial
+		if shaded == null and many.multimesh != null and many.multimesh.mesh != null and many.multimesh.mesh.get_surface_count() > 0:
+			shaded = many.multimesh.mesh.surface_get_material(0) as ShaderMaterial
+		if shaded != null and shaded.shader != null:
+			var detail: Variant = shaded.get_shader_parameter("detail_amount")
+			if shaded.shader.resource_path.ends_with("_photo.gdshader") or (detail != null and float(detail) > 0.0):
+				count += 1
+	return count
+
+
+func test_every_world_has_photographed_surfaces_from_hoch_on() -> void:
+	Game.opts["autopilot"] = "1"
+	for track: TrackDefinition in Tracks.all():
+		Game.track_id = track.id
+		Gfx.set_level(0)
+		Game.start_race()
+		eq(_photographed(Game.current), 0, "%s: standard keeps the computed surfaces" % track.id)
+		Gfx.set_level(Gfx.DEFAULT_LEVEL)
+		Game.start_race()
+		var count := _photographed(Game.current)
+		ok(count > 0, "%s: from \"Hoch\" on it has photographed surfaces (%d)" % [track.id, count])
+	Gfx.set_level(0)
+	Game.show_meadow()
+	eq(_photographed(Game.current), 0, "the dragon meadow: standard keeps the computed surfaces")
+	Gfx.set_level(Gfx.DEFAULT_LEVEL)
+	Game.show_meadow()
+	ok(_photographed(Game.current) > 5, "the dragon meadow has photographed surfaces from \"Hoch\" on (%d)" % _photographed(Game.current))
+	Game.close_current()
+	Game.opts.erase("autopilot")
+	Game.track_id = &"medieval"
+

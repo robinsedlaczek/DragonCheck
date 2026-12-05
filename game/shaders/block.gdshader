@@ -3,6 +3,7 @@ shader_type spatial;
 // The color comes per house from the instance color (rgb = facade, a = random value).
 
 #include "noise.gdshaderinc"
+#include "detail.gdshaderinc"
 
 uniform vec2 window_size = vec2(3.4, 3.6);
 uniform float glassiness = 0.0;
@@ -36,4 +37,15 @@ void fragment() {
 	ALBEDO = mix(col, roof * (0.9 + 0.2 * fbm(wpos.xz * 0.3)), top);
 	ROUGHNESS = mix(0.85, 0.15, win * detail * (1.0 - top));
 	METALLIC = 0.4 * win * detail * (1.0 - top) * (0.4 + glassiness);
+
+	// Photographed detail (from the graphics level "Hoch" on, see detail.gdshaderinc).
+	if (detail_amount > 0.0) {
+		vec3 d_albedo = ALBEDO;
+		float d_rough = ROUGHNESS;
+		vec3 d_normal;
+		photo_detail(wpos, normalize(wnrm), (1.0 - top) * (1.0 - win * detail), d_albedo, d_rough, d_normal);
+		ALBEDO = d_albedo;
+		ROUGHNESS = d_rough;
+		NORMAL = normalize((VIEW_MATRIX * vec4(d_normal, 0.0)).xyz);
+	}
 }

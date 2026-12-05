@@ -3,6 +3,7 @@ shader_type spatial;
 // and a wide avenue along the x axis.
 
 #include "noise.gdshaderinc"
+#include "detail.gdshaderinc"
 
 uniform float grid = 70.0;
 // Park as a rectangle: min x, min z, max x, max z
@@ -47,4 +48,15 @@ void fragment() {
 
 	ALBEDO = col;
 	ROUGHNESS = 0.9;
+
+	// Photographed detail (from the graphics level "Hoch" on, see detail.gdshaderinc).
+	if (detail_amount > 0.0) {
+		vec3 d_albedo = ALBEDO;
+		float d_rough = ROUGHNESS;
+		vec3 d_normal;
+		photo_detail_top(wpos, 1.0 - in_park, d_albedo, d_rough, d_normal);
+		ALBEDO = d_albedo;
+		ROUGHNESS = d_rough;
+		NORMAL = normalize((VIEW_MATRIX * vec4(d_normal, 0.0)).xyz);
+	}
 }

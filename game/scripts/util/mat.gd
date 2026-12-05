@@ -8,7 +8,7 @@ static var _shaders: Dictionary = {}
 static var _photos: Dictionary = {}
 static var _photo_textures: Dictionary = {}
 ## How strongly the relief of a photographed surface shows (1 = as photographed).
-const PHOTO_RELIEF := {&"roof": 1.8, &"planks": 1.3}
+const PHOTO_RELIEF := {&"roof": 1.8, &"planks": 1.3, &"thatch": 1.5, &"brick": 1.4}
 
 
 static func shader(shader_name: String, params: Dictionary = {}) -> ShaderMaterial:
@@ -92,6 +92,28 @@ static func photographed(photo: StringName, color_a: Color, color_b: Color, size
 		"tile": float(photos()[String(photo)].get("metres", 2.0)) * size,
 		"color_a": color_a, "color_b": color_b, "mode": mode, "scale": scale,
 	})
+
+
+## Like std, but from the graphics level "Hoch" on the photographed surface in this color
+## (for things without metal: concrete, asphalt, bark).
+static func std_photo(albedo: Color, roughness: float, photo: StringName, photo_size: float = 1.0) -> Material:
+	if uses_photo(photo):
+		return photographed(photo, albedo, albedo.darkened(0.15), photo_size)
+	return std(albedo, roughness)
+
+
+## Lends a computed surface (a shader with detail.gdshaderinc) the grain, relief and roughness of a
+## photographed one, from the graphics level "Hoch" on. size: how many times its true size.
+static func detail(material: ShaderMaterial, photo: StringName, size: float = 1.0, amount: float = 1.0, relief: float = 1.0) -> ShaderMaterial:
+	if uses_photo(photo):
+		material.set_shader_parameter("detail_albedo", photo_texture(photo, "albedo"))
+		material.set_shader_parameter("detail_normal", photo_texture(photo, "normal"))
+		material.set_shader_parameter("detail_orm", photo_texture(photo, "orm"))
+		material.set_shader_parameter("detail_mean", photo_mean(photo))
+		material.set_shader_parameter("detail_tile", float(photos()[String(photo)].get("metres", 2.0)) * size)
+		material.set_shader_parameter("detail_amount", amount)
+		material.set_shader_parameter("detail_relief", relief)
+	return material
 
 
 ## The terrain: computed (shaders/terrain.gdshader), or with photographed grass and rock from the

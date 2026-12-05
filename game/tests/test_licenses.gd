@@ -40,7 +40,7 @@ func test_license_file_is_the_text_the_game_builds() -> void:
 			missing += 1
 	eq(missing, 0, "and every license text in full")
 	var photos := Mat.photos()
-	ok(photos.size() >= 7, "the surfaces from others are listed (%d)" % photos.size())
+	ok(photos.size() >= 14, "the surfaces from others are listed (%d)" % photos.size())
 	for surface: String in photos:
 		var entry: Dictionary = photos[surface]
 		eq(entry["license"], "CC0 1.0", "%s is free of conditions" % surface)

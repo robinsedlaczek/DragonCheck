@@ -22,7 +22,7 @@ computer, with two players in split screen, or in training. The game is played w
 | 1.7 House next to the stable, stroking, chimney smoke, string music (the faster flight under throttle was withdrawn) | [requirements-v1.7.md](docs/requirements/requirements-v1.7.md) | [implementation-plan-v1.7.md](docs/plan/implementation-plan-v1.7.md) |
 | 1.8 Music played by recorded string instruments, license notes | [requirements-v1.8.md](docs/requirements/requirements-v1.8.md) | [implementation-plan-v1.8.md](docs/plan/implementation-plan-v1.8.md) |
 | 1.9 Composed music for every track and the victory ceremony (drafts) | [requirements-v1.9.md](docs/requirements/requirements-v1.9.md) | [implementation-plan-v1.9.md](docs/plan/implementation-plan-v1.9.md) |
-| 1.12 Photographed surfaces and finer models (trial world Burg Drachenfels done) | [requirements-v1.12.md](docs/requirements/requirements-v1.12.md) | [implementation-plan-v1.12.md](docs/plan/implementation-plan-v1.12.md) |
+| 1.12 Photographed surfaces and finer models (surfaces in all worlds; dragons open) | [requirements-v1.12.md](docs/requirements/requirements-v1.12.md) | [implementation-plan-v1.12.md](docs/plan/implementation-plan-v1.12.md) |
 | 1.13 Loading screens | [requirements-v1.13.md](docs/requirements/requirements-v1.13.md) | [implementation-plan-v1.13.md](docs/plan/implementation-plan-v1.13.md) |
 | 1.11 More photorealistic graphics, as far as performance allows | [requirements-v1.11.md](docs/requirements/requirements-v1.11.md) | [implementation-plan-v1.11.md](docs/plan/implementation-plan-v1.11.md) |
 | 1.10 Animated splash screen | [requirements-v1.10.md](docs/requirements/requirements-v1.10.md) | [implementation-plan-v1.10.md](docs/plan/implementation-plan-v1.10.md) |
@@ -91,8 +91,8 @@ cards and stops on one of them.
 - The **result** is a tall banner of dragon leather at the right edge of the screen: place, name and time
   of each dragon, best time, and the menu. The middle of the picture stays free.
 - **Graphics:** three levels in the settings ("Grafik"): Standard, Hoch (the start setting: finer
-  shadows, haze, softer light in corners, photographic colors; large screens are upscaled; in Burg
-  Drachenfels photographed surfaces and finer firs as a trial) and Ultra
+  shadows, haze, softer light in corners, photographic colors; large screens are upscaled;
+  photographed surfaces in all worlds) and Ultra
   (bounced light, reflections, blur in the distance – for strong graphics cards).
 - **Splash screen:** the game opens with a short animation – a golden ring in the night, the two
   dragons fly through it towards the viewer one after the other, then the title appears. The finished picture waits for a key or button
@@ -273,6 +273,17 @@ The report with a traffic-light rating per scene lands in `docs/tests/benchmarks
 For the numbers to be right: plug in the power supply, keep the game window in the foreground, do not
 lock the screen, do not use the mouse or keyboard. Esc aborts. Targets and background are described in the
 [performance testing concept](docs/tests/performance-concept.md).
+
+### Photographed surfaces
+
+The surfaces of the worlds (from the graphics level "Hoch" on) are CC0 pictures from Poly Haven and
+ambientCG. They are part of the repository (`game/textures/`); these tools fetch and prepare them again:
+
+```bash
+python -I tools/textures/fetch.py    # downloads what is missing into external/textures/, copies into game/textures/
+tools/textures/prepare.sh            # import settings, mean colors
+tools/textures/compare.sh berlin     # comparison pictures "Standard" / "Hoch" of a world (without a name: all)
+```
 
 Further options: `--bench-seconds=<s>`, `--bench-warmup=<s>`, `--bench-scale=1,0.5` (size of the 3D image
 per pass), `--windowed`, `--screen=<number>`, `--bench-out=<folder>`.

@@ -88,7 +88,7 @@ func build() -> void:
 		"ambient": 0.6, "ambient_color": Color(0.34, 0.38, 0.48), "fog_color": Color(0.04, 0.05, 0.07), "fog_density": 0.00012, "aerial": 0.0,
 		"volumetric": 0.0, "glow": 0.8, "exposure": 1.0, "shadow_distance": 900.0,
 	})
-	_metal = Mat.shader("deathstar", {"dish": Vector3(DISH.x, DISH_RADIUS, DISH.z)})
+	_metal = Mat.detail(Mat.shader("deathstar", {"dish": Vector3(DISH.x, DISH_RADIUS, DISH.z)}), &"metal", 4.0, 0.8)
 	_surface()
 	_exhaust_port()
 	_superlaser()
@@ -207,7 +207,7 @@ func _exhaust_port() -> void:
 		shaft.quad_out(ring[0], ring[1], ring[1] + Vector3(0, -depth, 0), ring[0] + Vector3(0, -depth, 0),
 				Vector3(-cos(mid), 0, -sin(mid)))
 	plate.attach(self, _metal)
-	shaft.attach(self, Mat.shader("deathstar", {"base": Color(0.2, 0.2, 0.22), "lights": 0.4}), false)
+	shaft.attach(self, Mat.detail(Mat.shader("deathstar", {"base": Color(0.2, 0.2, 0.22), "lights": 0.4}), &"metal", 4.0, 0.8), false)
 
 	var base := Vector3(PORT.x, floor_y.call(PORT.x, PORT.z), PORT.z)
 	# Collar around the opening and four supports

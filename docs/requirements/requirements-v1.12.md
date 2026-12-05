@@ -1,6 +1,6 @@
 # DragonCheck – Requirements Version 1.12
 
-As of: 2026-12-05 · Status: the trial world (Burg Drachenfels) is done; waiting for the decision whether to carry it over to the other worlds (decision 3). The frame rate could only be compared, not confirmed: the graphics card ran hot
+As of: 2026-12-05 · Status: the surfaces are carried over to all eight worlds and the dragon meadow (PH-01); finer shapes only for the firs of Burg Drachenfels (PH-02), the dragons are open (PH-03). The frame rate was compared run against run, see the plan
 
 Basis: versions [1](requirements.md) to [1.11](requirements-v1.11.md).
 Implementation: [Implementation plan Version 1.12](../plan/implementation-plan-v1.12.md).
@@ -37,8 +37,8 @@ These points are settled as follows unless decided otherwise:
 5. **The dragons stay built by code** (`DragonBuilder`), because their movements depend on it.
    "Finer" means more segments and photographed or computed detail in the skin, not models from elsewhere.
 6. **Size:** surfaces at 1024 pixels (changed from 2048 while building: seen from a flying dragon the
-   difference does not show, and the files are a quarter of the size). The trial world has seven
-   surfaces, 12 MB in the repository. Expected for all worlds: about 60 to 80 MB.
+   difference does not show, and the files are a quarter of the size). All worlds together use
+   fourteen surfaces, 27 MB in the repository.
 7. **Levels of graphics:** "Standard" keeps the computed surfaces, so that weak machines lose nothing;
    the photographed ones belong to "Hoch" and "Ultra".
 8. **Not part of this version:** people and animals from elsewhere, animations from elsewhere, new tracks.
@@ -49,4 +49,4 @@ These points are settled as follows unless decided otherwise:
 |-----|----------|----------|
 | 1 | May surfaces, models and skies be downloaded from Poly Haven and ambientCG (CC0)? | **Approved on 2026-12-05** for the trial world |
 | 2 | Which world is the trial? | Burg Drachenfels (done) |
-| 3 | After the trial: carry over to all worlds, or stop? | **Open.** Pictures: `docs/images/photo-castle-before.png` / `-after.png`, `photo-village-before.png` / `-after.png`; numbers in the plan |
+| 3 | After the trial: carry over to all worlds, or stop? | **Carry over** (decided on 2026-12-05). Pictures: `docs/images/photo-castle-before.png` / `-after.png`, `photo-village-before.png` / `-after.png`; numbers in the plan |
