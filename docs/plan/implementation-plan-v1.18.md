@@ -13,7 +13,7 @@ Legend: ⬜ open · 🔄 in progress · ✅ done · ⚠️ done with limitations
 | 3 | Wolkenreich clearer and richer in contrast (CL-01, CL-02) | ✅ | `docs/images/clouds-clear-before.png`, `clouds-clear-after.png` |
 | 4 | Whether "Hoch" stays the default; picture size that adapts by itself | ⬜ | Open: to be discussed with Robin first |
 
-## 1. What was measured (2026-12-06, night)
+## 1. What was measured (2026-12-06)
 
 Short runs as in version 1.11 (2 s warm-up, 6 s per scene, window 3840 × 1080 in full screen, mains
 power, development build). Average frames per second, single player:
@@ -27,7 +27,7 @@ power, development build). Average frames per second, single player:
 
 Three things add up:
 
-1. **The machine was slow that night.** The version of 2026-12-04 (before the graphics levels),
+1. **The machine was slow that day.** The version of 2026-12-04 (before the graphics levels),
    checked out again and measured between the other runs, reached 61 fps in Wolkenreich – the same
    program had reached 110 on 2026-12-02. The graphics card stood at 75 to 85 °C between the runs.
    This is the heat already noted for version 1.11; it is not a matter of the game's code. It is the
@@ -40,7 +40,7 @@ Three things add up:
    Then the level was measured on the laptop screen (3840 × 2400), where it works out a smaller
    picture and enlarges it. On the wide screen (3840 × 1080, exactly the budget of pixels) every
    pixel is worked out, and finer shadows, bounced light and photographed surfaces cost 10 to 30 %
-   against "Standard" that night.
+   against "Standard" that day.
 
 ## 2. The fix
 
