@@ -46,6 +46,7 @@ func build() -> void:
 	_lava_lake_and_rivers()
 	_plants()
 	_sea_stacks()
+	_life()
 
 
 func height_at(x: float, z: float) -> float:
@@ -186,3 +187,39 @@ func make_treat() -> Node3D:
 		halo.sphere(Vector3.ZERO, Vector3.ONE * 4.6, 8, 14)
 		halo.attach(_treat_proto, Mat.halo(Color(1.0, 0.45, 0.15, 0.2), 1.0), false)
 	return _treat_proto.duplicate()
+
+
+# ---------------------------------------------------------------- Life
+
+## Pterosaurs around the crater, fire birds over the lava, gulls at the coast, sailing boats and
+## fishing boats on the sea.
+func _life() -> void:
+	begin_life()
+	var saur := {"size": Vector2(1.6, 2.4), "tints": [Color(0.5, 0.38, 0.3), Color(0.4, 0.45, 0.35), Color(0.6, 0.45, 0.3)], "height": 50.0, "spread": 0.2}
+	life.circle(&"pterosaur", Vector3(0, 372, 0), CRATER * 1.5, 9, 16.0, saur)
+	life.circle(&"pterosaur", Vector3(0, 300, 0), CRATER * 3.0, 8, 16.0, saur)
+	life.circle(&"pterosaur", Vector3(0, 190, 0), CRATER * 5.0, 8, 16.0, saur)
+	# Fire birds rise from the lava lake - they glow
+	var fire := {"size": Vector2(2.6, 3.6), "tints": [Color(1.0, 0.5, 0.12), Color(1.0, 0.75, 0.2), Color(1.0, 0.3, 0.1)], "glow": 0.75, "height": 26.0}
+	life.circle(&"phoenix", Vector3(0, LAVA_Y + 30.0, 0), CRATER * 0.5, 14, 12.0, fire)
+	life.circle(&"phoenix", Vector3(0, LAVA_Y + 110.0, 0), CRATER * 1.1, 8, 12.0, fire)
+	# Gulls along the coast
+	var gull := {"size": Vector2(2.0, 2.6), "tints": [Color(0.95, 0.95, 0.95), Color(0.8, 0.82, 0.85)], "height": 24.0}
+	for i in 8:
+		var a := TAU * i / 8.0 + 0.3
+		life.circle(&"bird", Vector3(cos(a) * 520.0 * S, 46.0, sin(a) * 520.0 * S), 60.0, 9, 10.0, gull)
+	# Boats sail around the island, outside the rock needles
+	var sails := {"size": Vector2(1.6, 2.2), "tints": [Color(0.95, 0.93, 0.85), Color(0.9, 0.5, 0.3), Color(0.85, 0.8, 0.5)]}
+	var corners := 7
+	for ring in 2:
+		var r := (960.0 + ring * 170.0) * S
+		for i in corners:
+			var a0 := TAU * i / corners + ring * 0.4
+			var a1 := TAU * (i + 1) / corners + ring * 0.4
+			var p0 := Vector3(cos(a0) * r, 0.2, sin(a0) * r)
+			var p1 := Vector3(cos(a1) * r, 0.2, sin(a1) * r)
+			if ring == 0:
+				life.lane(&"sailboat", p0, p1, 2, 5.0, sails)
+			else:
+				life.lane(&"sailboat", p1, p0, 2, 5.0, sails)
+	life.commit()

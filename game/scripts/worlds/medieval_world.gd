@@ -1,8 +1,17 @@
+class_name MedievalWorld
 extends WorldBase
-## World 1 - Middle Ages: castle on the mountain, village, forest, lake, mountains and floating rock islands.
+## World 1 - Middle Ages: a large castle on the mountain, village, forest, lake, mountains and
+## floating rock islands. The track leads through the Drachentor into the courtyard, around the
+## keep and along the outside of the walls. North is -z, the gate looks south (+z).
 ## Everything is generated from noise and simple building blocks.
 
 const CASTLE_Y := 58.0
+## The curtain wall stands this far from the middle of the castle; the castle is a square.
+const WALL := 96.0
+## The flat top of the castle hill reaches this far.
+const PLATEAU := 150.0
+## Half the width of the opening of the Drachentor (in the south wall).
+const GATE_HALF := 28.0
 ## Ring in the XY plane (for gates).
 const RING := Basis(Vector3.RIGHT, Vector3.BACK, Vector3.UP)
 
@@ -64,6 +73,7 @@ func build() -> void:
 	_islands()
 	_forest()
 	_place_flags()
+	_life()
 
 
 func height_at(x: float, z: float) -> float:
@@ -76,7 +86,7 @@ func height_at(x: float, z: float) -> float:
 	var lake := Vector2(x - 400.0, z - 340.0).length()
 	h -= 48.0 * smoothstep(310.0, 70.0, lake)
 	# Castle hill in the middle with a flat top
-	h = lerpf(h, CASTLE_Y, smoothstep(155.0, 50.0, r))
+	h = lerpf(h, CASTLE_Y, smoothstep(PLATEAU + 120.0, PLATEAU, r))
 	return h
 
 
@@ -105,24 +115,63 @@ func _castle() -> void:
 	var kr := MeshKit.new()
 	var kb := MeshKit.new()
 	var kw := MeshKit.new()
-	var half := 44.0
+	var kp := MeshKit.new()
+	# Paved courtyard
+	var yard := MeshKit.new()
+	yard.face(Vector3(0, y0 + 0.25, 0), Vector3(WALL, 0, 0), Vector3(0, 0, -WALL), 0.08)
+	yard.attach(self, Mat.surface(1, Color(0.5, 0.46, 0.4), Color(0.4, 0.37, 0.32), 0.3, 0.9, &"ashlar", 2.5), false)
 	for side in 4:
 		var b := Basis(Vector3.UP, side * PI * 0.5)
-		var c := b * Vector3(0, 0, half)
+		var c := b * Vector3(0, 0, WALL)
 		c.y = y0
-		# Curtain wall with battlements
-		ks.box(c + Vector3(0, 4.0, 0), Vector3(half * 2.0, 18.0, 4.4), b, 1.0)
-		for m in 15:
-			var off := -half + 2.0 + m * 6.0
+		# Curtain wall with battlements; the south wall (side 0) leaves room for the Drachentor
+		if side == 0:
+			var piece := WALL - GATE_HALF - 8.0
+			for sx: float in [-1.0, 1.0]:
+				var mid := sx * (WALL - piece * 0.5)
+				ks.box(c + Vector3(mid, 4.0, 0), Vector3(piece, 18.0, 4.4), b, 1.0)
+				add_obstacle(Vector2(mid, WALL), Vector2(piece * 0.5, 2.8), 0.0, y0 + 15.5)
+		else:
+			ks.box(c + Vector3(0, 4.0, 0), Vector3(WALL * 2.0, 18.0, 4.4), b, 1.0)
+			var along := Vector2(absf(b.x.x), absf(b.x.z))
+			add_obstacle(Vector2(c.x, c.z), along * WALL + Vector2(along.y, along.x) * 2.8, 0.0, y0 + 15.5)
+			_tower(ks, kr, Vector3(c.x, y0 - 6.0, c.z), 7.0, 32.0, 12.0)
+			_tower_obstacle(c.x, c.z, 7.0, y0 + 26.0, 12.0)
+		for m in 32:
+			var off := -WALL + 3.0 + m * 6.0
+			if side == 0 and absf(off) < GATE_HALF + 20.0:
+				continue
 			ks.box(c + Vector3(0, 14.1, 0) + b.x * off + b.z * 1.5, Vector3(3.2, 2.2, 1.3), b, 1.0)
-		var corner := b * Vector3(half, 0, half)
-		_tower(ks, kr, Vector3(corner.x, y0 - 6.0, corner.z), 7.5, 34.0, 13.0)
-	# Gatehouse on the south wall
-	ks.box(Vector3(0, y0 + 9.0, half), Vector3(18, 24, 10))
-	kw.box(Vector3(0, y0 + 4.5, half + 5.05), Vector3(8, 11, 0.4))
-	kr.gable(Vector3(0, y0 + 21.0, half), Vector3(18, 8, 10), Basis(Vector3.UP, PI * 0.5), 1.2)
+		var corner := b * Vector3(WALL, 0, WALL)
+		_tower(ks, kr, Vector3(corner.x, y0 - 6.0, corner.z), 8.5, 36.0, 14.0)
+		_tower_obstacle(corner.x, corner.z, 8.5, y0 + 30.0, 14.0)
+	# The Drachentor in the south wall: two tall towers and a bridge high above the opening
+	for sx: float in [-1.0, 1.0]:
+		var gx := sx * (GATE_HALF + 10.0)
+		_tower(ks, kb, Vector3(gx, y0 - 6.0, WALL), 10.0, 68.0, 20.0)
+		_tower_obstacle(gx, WALL, 10.0, y0 + 62.0, 20.0)
+		# Corbels that carry the bridge
+		for step in 3:
+			ks.box(Vector3(sx * (GATE_HALF - 1.0 - step * 3.5), y0 + 49.0 - step * 5.0, WALL),
+					Vector3(4.5, 5.0, 8.0 - step), Basis.IDENTITY, 1.0)
+		# Long banners down the towers
+		var n := 8
+		for j in n:
+			var v0 := float(j) / n
+			var v1 := float(j + 1) / n
+			var top := Vector3(gx, y0 + 52.0, WALL + 11.2)
+			kp.quad(top + Vector3(-3.0, -v0 * 30.0, 0), top + Vector3(-3.0, -v1 * 30.0, 0),
+					top + Vector3(3.0, -v1 * 30.0, 0), top + Vector3(3.0, -v0 * 30.0, 0),
+					Vector2(v0, 0), Vector2(v1, 0), Vector2(v1, 1), Vector2(v0, 1))
+	ks.box(Vector3(0, y0 + 56.0, WALL), Vector3(GATE_HALF * 2.0 + 4.0, 10.0, 9.0), Basis.IDENTITY, 1.0)
+	for m in 10:
+		for sz: float in [-1.0, 1.0]:
+			ks.box(Vector3(-GATE_HALF + 3.0 + m * 5.6, y0 + 62.1, WALL + sz * 3.9), Vector3(3.0, 2.2, 1.2), Basis.IDENTITY, 1.0)
+	add_obstacle(Vector2(0, WALL), Vector2(GATE_HALF + 2.0, 5.5), y0 + 40.0, y0 + 64.0)
+	kp.attach(self, Mat.shader("flag", {"wave": 0.2, "stripes": 3.0, "color_a": Color(0.7, 0.1, 0.08), "color_b": Color(0.95, 0.75, 0.2)}), false)
 	# Keep with four corner towers and the big tower
 	ks.box(Vector3(0, y0 + 17.0, 0), Vector3(32, 38, 32), Basis.IDENTITY, 1.0)
+	add_obstacle(Vector2.ZERO, Vector2(17.5, 17.5), 0.0, y0 + 39.5)
 	for m in 6:
 		for side in 4:
 			var b := Basis(Vector3.UP, side * PI * 0.5)
@@ -130,19 +179,45 @@ func _castle() -> void:
 	for sx: float in [-1.0, 1.0]:
 		for sz: float in [-1.0, 1.0]:
 			_tower(ks, kr, Vector3(16.0 * sx, y0, 16.0 * sz), 5.5, 52.0, 12.0)
+			_tower_obstacle(16.0 * sx, 16.0 * sz, 5.5, y0 + 52.0, 12.0)
 	_tower(ks, kb, Vector3(0, y0 + 30.0, 0), 8.5, 46.0, 24.0)
-	# Great hall and chapel in the courtyard
-	ks.box(Vector3(-26, y0 + 7.0, 20), Vector3(16, 16, 30), Basis.IDENTITY, 1.0)
-	kr.gable(Vector3(-26, y0 + 15.0, 20), Vector3(16, 9, 30), Basis.IDENTITY, 1.2)
-	ks.box(Vector3(27, y0 + 6.0, -22), Vector3(14, 14, 22), Basis.IDENTITY, 1.0)
-	kb.gable(Vector3(27, y0 + 13.0, -22), Vector3(14, 10, 22), Basis.IDENTITY, 1.0)
+	_tower_obstacle(0.0, 0.0, 8.5, y0 + 76.0, 24.0)
+	# Great hall and chapel in the southern corners of the courtyard
+	ks.box(Vector3(-78, y0 + 7.0, 66), Vector3(20, 16, 38), Basis.IDENTITY, 1.0)
+	kr.gable(Vector3(-78, y0 + 15.0, 66), Vector3(20, 10, 38), Basis.IDENTITY, 1.2)
+	add_obstacle(Vector2(-78, 66), Vector2(11.5, 20.5), 0.0, y0 + 25.0)
+	ks.box(Vector3(77, y0 + 6.0, 68), Vector3(16, 14, 28), Basis.IDENTITY, 1.0)
+	kb.gable(Vector3(77, y0 + 13.0, 68), Vector3(16, 10, 28), Basis.IDENTITY, 1.0)
+	ks.box(Vector3(77, y0 + 11.0, 50), Vector3(7, 24, 7), Basis.IDENTITY, 1.0)
+	kb.cylinder(Vector3(77, y0 + 23.0, 50), Vector3(77, y0 + 33.0, 50), 5.4, 0.1, 4)
+	add_obstacle(Vector2(77, 66), Vector2(9.0, 20.5), 0.0, y0 + 33.0)
+	# Stables and sheds along the north wall, a well and market stalls in the east of the courtyard
+	for x: float in [-66.0, -40.0, 24.0, 50.0, 72.0]:
+		kp.box(Vector3(x, y0 + 3.0, -88.5), Vector3(20, 7, 10), Basis.IDENTITY, 1.0)
+		kw.gable(Vector3(x, y0 + 6.5, -88.5), Vector3(20, 4, 10), Basis(Vector3.UP, PI * 0.5), 0.8)
+	add_obstacle(Vector2(3, -88.5), Vector2(80.0, 6.0), 0.0, y0 + 11.0)
+	ks.cylinder(Vector3(46, y0, 44), Vector3(46, y0 + 1.6, 44), 2.6, 2.6, 12)
+	for post: float in [-1.0, 1.0]:
+		kw.box(Vector3(46 + post * 2.2, y0 + 2.6, 44), Vector3(0.4, 3.6, 0.4))
+	kw.gable(Vector3(46, y0 + 4.4, 44), Vector3(6.0, 1.6, 3.4), Basis.IDENTITY, 0.3)
+	for i in 7:
+		var sp := Vector3(60.0 + (i % 2) * 14.0, y0, -34.0 + i * 9.0)
+		kw.box(sp + Vector3(0, 0.9, 0), Vector3(5.0, 0.3, 3.0))
+		for cx: float in [-1.0, 1.0]:
+			for cz: float in [-1.0, 1.0]:
+				kw.box(sp + Vector3(cx * 2.3, 1.5, cz * 1.3), Vector3(0.25, 3.0, 0.25))
+		kr.gable(sp + Vector3(0, 3.0, 0), Vector3(5.6, 1.4, 3.6), Basis.IDENTITY, 0.3)
 	ks.attach(self, _stone)
 	kr.attach(self, _roof)
 	kb.attach(self, _slate)
 	kw.attach(self, _wood)
-	add_obstacle(Vector2.ZERO, Vector2(48, 48), 0.0, y0 + 30.0)
-	add_obstacle(Vector2.ZERO, Vector2(22, 22), 0.0, y0 + 66.0)
-	add_obstacle(Vector2.ZERO, Vector2(10, 10), 0.0, y0 + 100.0)
+	kp.attach(self, _plaster)
+
+
+## A tower is an obstacle up to its wall walk; its pointed roof is one of half the width.
+func _tower_obstacle(x: float, z: float, r: float, top: float, roof_h: float) -> void:
+	add_obstacle(Vector2(x, z), Vector2(r, r) * 1.25, 0.0, top + 4.0)
+	add_obstacle(Vector2(x, z), Vector2(r, r) * 0.6, top + 4.0, top + 1.2 + roof_h * 0.6)
 
 
 func _place_flags() -> void:
@@ -159,6 +234,71 @@ func _place_flags() -> void:
 				Vector2(u0, 0), Vector2(u0, 1), Vector2(u1, 1), Vector2(u1, 0))
 	flag.commit_into(mesh, Mat.shader("flag", {"wave": 0.55}))
 	scatter(mesh, _flags)
+
+
+# ---------------------------------------------------------------- Life
+
+const CLOTHES := [Color(0.62, 0.2, 0.16), Color(0.25, 0.4, 0.6), Color(0.3, 0.5, 0.25), Color(0.75, 0.62, 0.3),
+		Color(0.55, 0.4, 0.28), Color(0.8, 0.78, 0.7), Color(0.45, 0.3, 0.5)]
+const RAVEN := [Color(0.07, 0.07, 0.09), Color(0.1, 0.1, 0.13)]
+
+
+## Guards on the walls, people, carts and riders in and around the castle, villagers, sheep on
+## the hill, ravens around the towers.
+func _life() -> void:
+	begin_life()
+	var y0 := CASTLE_Y
+	var walk := y0 + 13.0
+	var big := Vector2(1.5, 1.8)
+	var guard := {"back": true, "size": big, "tints": [Color(0.7, 0.12, 0.1), Color(0.75, 0.6, 0.15)]}
+	# Wall walks: the south wall in two pieces beside the Drachentor
+	life.lane(&"guard", Vector3(-88, walk, -WALL), Vector3(88, walk, -WALL), 7, 1.2, guard)
+	life.lane(&"guard", Vector3(-WALL, walk, -88), Vector3(-WALL, walk, 88), 7, 1.2, guard)
+	life.lane(&"guard", Vector3(WALL, walk, -88), Vector3(WALL, walk, 88), 7, 1.2, guard)
+	for sx: float in [-1.0, 1.0]:
+		life.lane(&"guard", Vector3(sx * 88, walk, WALL), Vector3(sx * (GATE_HALF + 22.0), walk, WALL), 3, 1.2, guard)
+	life.lane(&"guard", Vector3(-GATE_HALF, y0 + 61.0, WALL), Vector3(GATE_HALF, y0 + 61.0, WALL), 3, 1.0, guard)
+	# Courtyard: from the gate to the keep, across the yard, along the market stalls
+	var folk := {"back": true, "side": 1.2, "spread": 1.5, "size": big, "tints": CLOTHES}
+	var floor := y0 + 0.3
+	life.lane(&"person", Vector3(0, floor, 92), Vector3(0, floor, 26), 10, 1.5, folk)
+	life.lane(&"person", Vector3(-64, floor, 58), Vector3(70, floor, 60), 12, 1.4, folk)
+	life.lane(&"person", Vector3(-70, floor, -70), Vector3(76, floor, -72), 12, 1.4, folk)
+	life.lane(&"person", Vector3(-62, floor, -66), Vector3(-66, floor, 44), 8, 1.4, folk)
+	life.lane(&"person", Vector3(53, floor, -40), Vector3(53, floor, 28), 9, 1.0, folk)
+	life.lane(&"person", Vector3(81, floor, -40), Vector3(81, floor, 28), 7, 1.0, folk)
+	var cart := {"back": true, "side": 2.4, "size": Vector2(1.4, 1.6), "tints": [Color(0.85, 0.75, 0.4), Color(0.6, 0.5, 0.4), Color(0.75, 0.3, 0.2)]}
+	life.lane(&"cart", Vector3(0, floor, 146), Vector3(0, floor, 34), 4, 2.4, cart)
+	life.lane(&"cart", Vector3(30, floor, -76), Vector3(36, floor, 70), 2, 2.2, cart)
+	# Riders patrol around the walls, sheep graze on the hilltop
+	var rider := {"back": true, "side": 2.0, "size": Vector2(1.5, 1.7), "tints": CLOTHES}
+	for sx: float in [-1.0, 1.0]:
+		life.lane(&"rider", Vector3(sx * 116, floor, -92), Vector3(sx * 116, floor, 92), 3, 6.0, rider)
+	life.lane(&"rider", Vector3(-90, floor, -116), Vector3(90, floor, -116), 3, 6.0, rider)
+	var sheep := {"back": true, "spread": 7.0, "size": Vector2(1.6, 2.2), "tints": [Color(0.95, 0.93, 0.88), Color(0.85, 0.82, 0.76)]}
+	life.lane(&"sheep", Vector3(-132, floor, -52), Vector3(-132, floor, 52), 22, 0.35, sheep)
+	life.lane(&"sheep", Vector3(40, floor, 126), Vector3(84, floor, 112), 14, 0.35, sheep)
+	# The road down to the village and the village itself
+	var church := Vector2(cos(deg_to_rad(230.0)), -sin(deg_to_rad(230.0))) * 372.0
+	ground_lane(&"cart", Vector2(-8, 150), church + Vector2(30, -20), 8, 2.4, cart, 0.3)
+	ground_lane(&"person", Vector2(-4, 150), church + Vector2(34, -20), 14, 1.5, folk, 0.3)
+	for a: float in [0.3, 1.5, 2.6, 3.9, 5.2]:
+		var out := church + Vector2.from_angle(a) * 95.0
+		ground_lane(&"person", church + Vector2.from_angle(a) * 16.0, out, 8, 1.4, folk, 0.3)
+	# Ravens around the big tower, the towers of the keep and of the gate; swallows in the yard
+	var raven := {"size": Vector2(1.6, 2.2), "tints": RAVEN}
+	life.circle(&"bird", Vector3(0, y0 + 96.0, 0), 24.0, 16, 9.0, raven)
+	life.circle(&"bird", Vector3(0, y0 + 60.0, 0), 34.0, 10, 9.0, raven)
+	for sx: float in [-1.0, 1.0]:
+		life.circle(&"bird", Vector3(sx * (GATE_HALF + 10.0), y0 + 76.0, WALL), 17.0, 6, 8.0, raven)
+		for sz: float in [-1.0, 1.0]:
+			life.circle(&"bird", Vector3(sx * WALL, y0 + 40.0, sz * WALL), 14.0, 4, 8.0, raven)
+	var swallow := {"size": Vector2(0.9, 1.1), "tints": [Color(0.15, 0.2, 0.35), Color(0.9, 0.9, 0.92)], "height": 10.0}
+	life.circle(&"bird", Vector3(48, y0 + 16.0, 40), 22.0, 12, 13.0, swallow)
+	life.circle(&"bird", Vector3(-50, y0 + 14.0, -40), 20.0, 10, 13.0, swallow)
+	# Eagles high above the floating rocks
+	life.circle(&"bird", Vector3(-110, 240, -210), 60.0, 4, 11.0, {"size": Vector2(4.0, 5.0), "tints": [Color(0.4, 0.28, 0.16)]})
+	life.commit()
 
 
 # ---------------------------------------------------------------- Village
@@ -215,7 +355,7 @@ func _village() -> void:
 func _islands() -> void:
 	# [angle in degrees, distance to the center, height, size]
 	var spots := [
-		[20, 400, 150, 46], [75, 365, 122, 38], [128, 405, 138, 52], [165, 118, 182, 28],
+		[20, 400, 150, 46], [75, 365, 122, 38], [118, 240, 188, 40], [165, 118, 182, 28],
 		[205, 372, 162, 44], [250, 400, 112, 36], [292, 116, 196, 27], [318, 374, 144, 48],
 		[48, 110, 208, 25], [350, 470, 200, 60], [105, 500, 220, 55], [225, 520, 240, 62],
 	]
@@ -280,7 +420,7 @@ func _forest() -> void:
 		var x := rng.randf_range(-1500.0, 1500.0)
 		var z := rng.randf_range(-1500.0, 1500.0)
 		var r := sqrt(x * x + z * z)
-		if r < 66.0:
+		if r < PLATEAU + 4.0:
 			continue
 		if _hills.get_noise_2d(x * 2.6 + 900.0, z * 2.6) < -0.08:
 			continue

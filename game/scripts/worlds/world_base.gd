@@ -19,6 +19,9 @@ var highlight_a := Color(1.0, 0.85, 0.3)
 var highlight_b := Color(1.0, 0.45, 0.1)
 var highlight_style := 0
 
+## Moving background life (people, vehicles, animals), see Life. Null until begin_life().
+var life: Life
+
 var _obstacles: Dictionary = {}
 var _gate_proto: Node3D
 var _treat_proto: Node3D
@@ -84,6 +87,34 @@ func make_highlight(radius: float) -> Node3D:
 ## Decoration along the track (lanterns, light trails ...).
 func decorate_track() -> void:
 	pass
+
+
+# ---------------------------------------------------------------- Life
+
+## Starts the description of what moves in this world. night: how much everything glows by
+## itself (for worlds in the dark). The world calls life.commit() when it is done.
+func begin_life(night: float = 0.0) -> Life:
+	life = Life.new()
+	life.name = "Life"
+	life.night = night
+	add_child(life)
+	return life
+
+
+## A lane on the ground from a to b (x, z): it follows the terrain in straight pieces, `lift`
+## metres above it. count is the number of things on the whole way.
+func ground_lane(kind: StringName, a: Vector2, b: Vector2, count: int, speed: float, options: Dictionary = {}, lift: float = 0.15, depth: int = 0) -> void:
+	var mid := (a + b) * 0.5
+	var ya := height_at(a.x, a.y)
+	var yb := height_at(b.x, b.y)
+	if depth < 4 and a.distance_to(b) > 24.0 and absf(height_at(mid.x, mid.y) - (ya + yb) * 0.5) > 0.5:
+		ground_lane(kind, a, mid, (count + 1) / 2, speed, options, lift, depth + 1)
+		ground_lane(kind, mid, b, count / 2, speed, options, lift, depth + 1)
+		return
+	var on_ground := options.duplicate()
+	on_ground["ground"] = height_at
+	on_ground["lift"] = lift
+	life.lane(kind, Vector3(a.x, ya + lift, a.y), Vector3(b.x, yb + lift, b.y), count, speed, on_ground)
 
 
 # ---------------------------------------------------------------- Obstacles

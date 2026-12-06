@@ -57,6 +57,7 @@ func build() -> void:
 	_rathaus_und_hochhaeuser()
 	_blocks()
 	_trees()
+	_life()
 
 
 func _near_river(x: float, z: float, margin: float) -> bool:
@@ -407,3 +408,58 @@ func make_treat() -> Node3D:
 		halo.sphere(Vector3.ZERO, Vector3.ONE * 4.6, 8, 14)
 		halo.attach(_treat_proto, Mat.halo(Color(1.0, 0.8, 0.3, 0.18), 1.0), false)
 	return _treat_proto.duplicate()
+
+
+# ---------------------------------------------------------------- Life
+
+const PAINT := [Color(0.85, 0.85, 0.88), Color(0.15, 0.15, 0.18), Color(0.6, 0.62, 0.66), Color(0.7, 0.1, 0.1),
+		Color(0.15, 0.3, 0.6), Color(0.9, 0.9, 0.85), Color(0.2, 0.4, 0.3)]
+const COATS := [Color(0.25, 0.3, 0.45), Color(0.6, 0.2, 0.2), Color(0.85, 0.8, 0.7), Color(0.3, 0.45, 0.35),
+		Color(0.15, 0.15, 0.18), Color(0.8, 0.6, 0.25), Color(0.5, 0.35, 0.55)]
+
+
+## Cars and yellow double-deckers on the avenue and in the streets, people on Pariser Platz, on
+## Unter den Linden and in the Tiergarten, excursion boats on the Spree, birds over the park.
+func _life() -> void:
+	begin_life()
+	var car := {"back": true, "side": 4.5, "spread": 1.2, "size": Vector2(1.5, 1.7), "tints": PAINT}
+	var bus := {"back": true, "side": 9.5, "size": Vector2(1.3, 1.4), "tints": [Color(0.95, 0.78, 0.1)]}
+	var folk := {"back": true, "spread": 2.0, "size": Vector2(1.7, 2.0), "tints": COATS}
+	# The avenue: Strasse des 17. Juni west of the gate, Unter den Linden east of it
+	life.lane(&"car", Vector3(-1120, 0.1, 0), Vector3(-880, 0.1, 0), 8, 13.0, car)
+	life.lane(&"car", Vector3(-760, 0.1, 0), Vector3(-60, 0.1, 0), 26, 13.0, car)
+	life.lane(&"car", Vector3(70, 0.1, 0), Vector3(770, 0.1, 0), 26, 12.0, car)
+	life.lane(&"bus", Vector3(-760, 0.1, 0), Vector3(-60, 0.1, 0), 4, 10.0, bus)
+	life.lane(&"bus", Vector3(70, 0.1, 0), Vector3(770, 0.1, 0), 5, 10.0, bus)
+	# Streets between the blocks south of the avenue
+	car["side"] = 2.6
+	for g: float in [1.5, 3.5, 5.5]:
+		life.lane(&"car", Vector3(-40, 0.1, g * GRID), Vector3(840, 0.1, g * GRID), 16, 11.0, car)
+	for g: float in [1.5, 3.5, 5.5, 7.5, 9.5]:
+		life.lane(&"car", Vector3(g * GRID, 0.1, 60), Vector3(g * GRID, 0.1, 620), 10, 11.0, car)
+	# People: Pariser Platz, both sides of Unter den Linden, the paths of the Tiergarten
+	life.lane(&"person", Vector3(18, 0.1, -34), Vector3(18, 0.1, 34), 10, 1.4, folk)
+	life.lane(&"person", Vector3(52, 0.1, -36), Vector3(52, 0.1, 36), 10, 1.4, folk)
+	for sz: float in [-1.0, 1.0]:
+		life.lane(&"person", Vector3(70, 0.1, sz * 33.0), Vector3(700, 0.1, sz * 33.0), 44, 1.4, folk)
+		life.lane(&"person", Vector3(-760, 0.1, sz * 21.0), Vector3(-70, 0.1, sz * 21.0), 30, 1.4, folk)
+	for z: float in [-190.0, -90.0, 110.0, 210.0]:
+		life.lane(&"person", Vector3(-1050, 0.1, z), Vector3(-120, 0.1, z), 22, 1.4, folk)
+	life.lane(&"person", Vector3(-800, 0.1, 60), Vector3(-880, 0.1, 0), 4, 1.4, folk)
+	# Excursion boats on the Spree, from bend to bend
+	var boat := {"size": Vector2(1.0, 1.2), "tints": [Color(0.2, 0.4, 0.7), Color(0.8, 0.2, 0.2), Color(0.9, 0.9, 0.9)]}
+	var bends := [[-1500, -420], [-900, -350], [-500, -330], [-150, -300], [150, -290], [380, -210], [590, -120], [760, -75], [900, 0]]
+	for i in bends.size() - 1:
+		var a := Vector3(bends[i][0], 0.3, bends[i][1])
+		var b := Vector3(bends[i + 1][0], 0.3, bends[i + 1][1])
+		boat["side"] = 9.0
+		if i % 2 == 0:
+			life.lane(&"boat", a, b, 1, 4.0, boat)
+		else:
+			life.lane(&"boat", b, a, 1, 4.0, boat)
+	# Birds: flocks over the Tiergarten, gulls over the river, pigeons at the gate
+	var bird := {"size": Vector2(1.8, 2.4), "tints": [Color(0.2, 0.2, 0.22), Color(0.45, 0.45, 0.5), Color(0.9, 0.9, 0.9)], "height": 20.0}
+	for c: Vector3 in [Vector3(-420, 55, -170), Vector3(-640, 70, 150), Vector3(-260, 60, 180), Vector3(-900, 65, -120),
+			Vector3(0, 48, 0), Vector3(300, 50, -280), Vector3(700, 60, -70)]:
+		life.circle(&"bird", c, 55.0, 12, 10.0, bird)
+	life.commit()

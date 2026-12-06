@@ -42,6 +42,7 @@ func build() -> void:
 	_farm_and_pasture()
 	_woods()
 	_fireworks()
+	_life()
 
 
 func height_at(x: float, z: float) -> float:
@@ -337,3 +338,39 @@ func make_treat() -> Node3D:
 		halo.sphere(Vector3.ZERO, Vector3.ONE * 4.6, 8, 14)
 		halo.attach(_treat_proto, Mat.halo(Color(1.0, 0.85, 0.4, 0.16), 1.0), false)
 	return _treat_proto.duplicate()
+
+
+# ---------------------------------------------------------------- Life
+
+## Villagers with lanterns, a horse sleigh and cars with their headlights on the country road,
+## people at the farm, owls around the church tower and bats over the pasture.
+func _life() -> void:
+	begin_life(0.3)
+	var coats := [Color(0.5, 0.2, 0.2), Color(0.25, 0.35, 0.55), Color(0.6, 0.55, 0.45), Color(0.3, 0.45, 0.3), Color(0.55, 0.4, 0.6)]
+	var folk := {"back": true, "side": 1.0, "spread": 1.2, "size": Vector2(1.6, 1.9), "tints": coats}
+	var ground := height_at(VILLAGE.x, VILLAGE.z) + 0.15
+	# From the church to the ring of street lamps, in all directions
+	for i in 8:
+		var dir := Vector3(cos(i * TAU / 8.0 + 0.2), 0, sin(i * TAU / 8.0 + 0.2))
+		var from := VILLAGE + dir * 12.0
+		var to := VILLAGE + dir * 96.0
+		life.lane(&"lantern", Vector3(from.x, ground, from.z), Vector3(to.x, ground, to.z), 7, 1.3, folk)
+	# The country road from the village to the farm
+	var a := Vector2(VILLAGE.x + 100.0, VILLAGE.z)
+	var b := Vector2(PASTURE.x - 100.0, PASTURE.z)
+	ground_lane(&"lantern", a, b, 16, 1.3, folk, 0.2)
+	ground_lane(&"sleigh", a, b, 4, 4.5, {"back": true, "side": 3.0, "size": Vector2(1.4, 1.6),
+			"tints": [Color(0.7, 0.12, 0.1), Color(0.15, 0.4, 0.2)]}, 0.2)
+	ground_lane(&"car", a, b, 6, 9.0, {"back": true, "side": 6.5, "size": Vector2(1.4, 1.6),
+			"tints": [Color(0.5, 0.5, 0.55), Color(0.45, 0.1, 0.1), Color(0.15, 0.2, 0.4)]}, 0.2)
+	# People who watch the fireworks from the edge of the pasture
+	var farm := height_at(PASTURE.x, PASTURE.z) + 0.15
+	for z: float in [-95.0, 95.0]:
+		life.lane(&"lantern", Vector3(PASTURE.x - 90.0, farm, PASTURE.z + z), Vector3(PASTURE.x + 90.0, farm, PASTURE.z + z), 9, 1.1, folk)
+	# Owls and bats
+	life.circle(&"bird", VILLAGE + Vector3(0, 52, -8), 26.0, 5, 7.0, {"size": Vector2(2.6, 3.2), "tints": [Color(0.6, 0.5, 0.38), Color(0.8, 0.78, 0.7)]})
+	var bat := {"size": Vector2(2.0, 2.8), "tints": [Color(0.2, 0.18, 0.22)], "height": 16.0}
+	life.circle(&"bat", PASTURE + Vector3(0, 34, 0), 60.0, 22, 11.0, bat)
+	life.circle(&"bat", VILLAGE + Vector3(40, 30, 50), 45.0, 14, 11.0, bat)
+	life.circle(&"bat", Vector3(0, 40, 0), 70.0, 16, 11.0, bat)
+	life.commit()

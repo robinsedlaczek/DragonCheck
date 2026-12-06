@@ -37,6 +37,7 @@ func build() -> void:
 	_islands_and_castle()
 	_rainbows()
 	_balloons()
+	_life()
 
 
 func height_at(x: float, z: float) -> float:
@@ -190,3 +191,32 @@ func make_treat() -> Node3D:
 		halo.sphere(Vector3(0, 0.5, 0), Vector3.ONE * 4.6, 8, 14)
 		halo.attach(_treat_proto, Mat.halo(Color(1.0, 0.6, 0.85, 0.18), 1.0), false)
 	return _treat_proto.duplicate()
+
+
+# ---------------------------------------------------------------- Life
+
+## Winged unicorns around the crystal castle and the islands, flocks of white birds and small
+## airships that cross the realm.
+func _life() -> void:
+	begin_life()
+	var coat := [Color(1.0, 1.0, 1.0), Color(1.0, 0.9, 0.95), Color(0.9, 0.95, 1.0), Color(1.0, 0.97, 0.85)]
+	var unicorn := {"size": Vector2(3.0, 4.0), "tints": coat, "height": 30.0, "spread": 0.2}
+	life.circle(&"unicorn", Vector3(0, 205, 0), 62.0, 7, 13.0, unicorn)
+	life.circle(&"unicorn", Vector3(0, 150, 0), 330.0, 10, 14.0, unicorn)
+	for i in 3:
+		var a := TAU * i / 3.0 + 0.5
+		life.circle(&"unicorn", Vector3(cos(a) * 190.0, 170, sin(a) * 190.0), 55.0, 5, 13.0, unicorn)
+	# White birds in flocks, cranes high above
+	var white := {"size": Vector2(1.8, 2.4), "tints": [Color(1, 1, 1), Color(0.92, 0.95, 1.0)], "height": 16.0}
+	for i in 7:
+		var a := TAU * i / 7.0
+		var r := 150.0 + (i % 3) * 90.0
+		life.circle(&"bird", Vector3(cos(a) * r, 120.0 + (i % 4) * 28.0, sin(a) * r), 45.0, 14, 11.0, white)
+	life.circle(&"bird", Vector3(0, 290, 0), 240.0, 18, 14.0, {"size": Vector2(3.4, 4.2), "tints": [Color(0.95, 0.95, 0.98)], "spread": 0.06, "height": 6.0, "dir": 1.0})
+	# Airships cross the realm on long ways
+	var ship := {"size": Vector2(1.5, 2.0), "tints": [Color(0.95, 0.5, 0.45), Color(0.5, 0.75, 0.95), Color(0.98, 0.85, 0.45), Color(0.7, 0.55, 0.9)]}
+	life.lane(&"airship", Vector3(-900, 235, -420), Vector3(900, 250, -300), 3, 9.0, ship)
+	life.lane(&"airship", Vector3(820, 95, 460), Vector3(-860, 110, 380), 3, 9.0, ship)
+	life.lane(&"airship", Vector3(-480, 260, 900), Vector3(-380, 240, -900), 2, 9.0, ship)
+	life.lane(&"airship", Vector3(520, 80, -900), Vector3(430, 100, 900), 2, 9.0, ship)
+	life.commit()

@@ -42,6 +42,7 @@ func build() -> void:
 	_central_tower()
 	_stations()
 	_traffic()
+	_life()
 
 
 # ---------------------------------------------------------------- City
@@ -252,3 +253,36 @@ func make_treat() -> Node3D:
 		kh.sphere(Vector3.ZERO, Vector3.ONE * 4.6, 8, 14)
 		kh.attach(_treat_proto, Mat.halo(Color(0.3, 1.0, 0.6, 0.18), 1.0), false)
 	return _treat_proto.duplicate()
+
+
+# ---------------------------------------------------------------- Life
+
+const NEON := [Color(0.15, 0.9, 1.0), Color(1.0, 0.25, 0.8), Color(1.0, 0.7, 0.25), Color(0.5, 0.45, 1.0),
+		Color(0.3, 1.0, 0.6), Color(0.9, 0.9, 1.0)]
+
+
+## Flying cars and transports on traffic lanes in the air - the lanes follow the streets between
+## the towers, on several levels - and drones around the central tower.
+func _life() -> void:
+	begin_life(0.12)
+	var car := {"back": true, "side": 3.6, "spread": 1.0, "size": Vector2(1.6, 2.0), "tints": NEON}
+	var heavy := {"back": true, "side": 3.0, "size": Vector2(1.2, 1.4), "tints": NEON}
+	var far := 1150.0
+	var level := 0
+	for g: float in [-4.5, -2.5, -1.5, 1.5, 2.5, 4.5]:
+		var street := g * GRID
+		for along_x: bool in [true, false]:
+			# Three levels per street, each a little different in height from street to street
+			for storey in 3:
+				var y := 70.0 + storey * 62.0 + (level % 3) * 14.0
+				var from := Vector3(-far, y, street) if along_x else Vector3(street, y, -far)
+				var to := Vector3(far, y, street) if along_x else Vector3(street, y, far)
+				life.lane(&"hovercar", from, to, 16, 38.0 + storey * 8.0, car)
+				if storey == 1:
+					life.lane(&"transport", from + Vector3(0, 14, 0), to + Vector3(0, 14, 0), 4, 22.0, heavy)
+			level += 1
+	# Drones circle the central tower at several heights
+	var drone := {"size": Vector2(2.2, 3.0), "tints": NEON, "height": 30.0, "spread": 0.12}
+	for y: float in [120.0, 220.0, 340.0, 470.0]:
+		life.circle(&"drone", Vector3(0, y, 0), 100.0 - y * 0.08, 10, 16.0, drone)
+	life.commit()

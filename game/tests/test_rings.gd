@@ -1,4 +1,6 @@
 extends TestSuite
+## Tests that let a dragon fly straight ahead for seconds use a track with open sky ahead of
+## the start - on Burg Drachenfels the castle stands there since version 1.20.
 ## Rings: highlight of the next ring (R-11 to R-13) and difficulty level "Schwer"
 ## with alternating big and small rings (G-10 to G-13).
 
@@ -52,7 +54,7 @@ func test_ring_sizes() -> void:
 
 
 func test_hard_rings_alternate_in_the_race() -> void:
-	scene = make_race(&"medieval", 2)
+	scene = make_race(&"silvester", 2)
 	var base := scene.def.gate_radius
 	eq(scene.gate_radii.size(), scene.gate_offsets.size(), "every ring has a size")
 	for i in scene.gate_radii.size():
@@ -67,7 +69,7 @@ func test_hard_rings_alternate_in_the_race() -> void:
 
 func test_easy_and_normal_keep_all_rings_equal() -> void:
 	for level in 2:
-		scene = make_race(&"medieval", level)
+		scene = make_race(&"silvester", level)
 		for i in scene.gate_radii.size():
 			near(scene.gate_radii[i], scene.def.gate_radius, 0.001, "%s: ring %d has the normal size" % [Game.DIFFICULTY_NAMES[level], i])
 		eq(scene.racers[0].hard, level == 1, "%s: ring rules %s" % [Game.DIFFICULTY_NAMES[level], "on" if level == 1 else "off"])
@@ -78,7 +80,7 @@ func test_easy_and_normal_keep_all_rings_equal() -> void:
 func test_hard_small_ring_bounces_where_big_ring_passes() -> void:
 	# 16 m off the centre: fits through the big ring (22.75 m), bounces off the small one (13.25 m).
 	Game.opts["ai-offset"] = "16"
-	scene = make_race(&"medieval", 2)
+	scene = make_race(&"silvester", 2)
 	start_race(scene)
 	var r := scene.racers[0]
 	var bounced_at: Array[int] = []
@@ -102,7 +104,7 @@ func test_hard_small_ring_bounces_where_big_ring_passes() -> void:
 func test_hard_missing_a_small_ring_costs_100_m() -> void:
 	# 21 m off the centre: it fits through the big ring, but flies past the small one.
 	Game.opts["ai-offset"] = "21"
-	scene = make_race(&"medieval", 2)
+	scene = make_race(&"silvester", 2)
 	start_race(scene)
 	var r := scene.racers[0]
 	var biggest_drop := 0.0
@@ -117,7 +119,7 @@ func test_hard_missing_a_small_ring_costs_100_m() -> void:
 
 
 func test_computer_keeps_inside_small_rings() -> void:
-	scene = make_race(&"medieval", 2)
+	scene = make_race(&"silvester", 2)
 	start_race(scene)
 	var worst := 0.0
 	var t := 0.0
@@ -137,7 +139,7 @@ func test_computer_keeps_inside_small_rings() -> void:
 # ---------------------------------------------------------------- Next ring
 
 func test_next_gate_index() -> void:
-	scene = make_race(&"medieval")
+	scene = make_race(&"silvester")
 	var n := scene.gate_offsets.size()
 	for i in n:
 		var g := scene.gate_offsets[i]
@@ -148,7 +150,7 @@ func test_next_gate_index() -> void:
 
 
 func test_highlight_marks_the_next_ring() -> void:
-	scene = make_race(&"medieval", 0, Game.Mode.SINGLE, false)
+	scene = make_race(&"silvester", 0, Game.Mode.SINGLE, false)
 	eq(scene.highlights.size(), 1, "in single player one highlight (only for the player)")
 	eq(scene.watched[0], scene.racers[0], "it belongs to the player's dragon")
 	var glow := scene.highlights[0]
@@ -199,7 +201,7 @@ func test_highlight_follows_during_a_race() -> void:
 
 
 func test_highlight_per_player_in_split_screen() -> void:
-	scene = make_race(&"medieval", 0, Game.Mode.TWO_PLAYER, false)
+	scene = make_race(&"silvester", 0, Game.Mode.TWO_PLAYER, false)
 	eq(scene.highlights.size(), 2, "with two players each player has their own highlight")
 	var layers: Array[int] = []
 	for i in 2:
@@ -225,7 +227,7 @@ func test_highlight_per_player_in_split_screen() -> void:
 
 
 func test_highlight_scales_with_hard_rings() -> void:
-	scene = make_race(&"medieval", 2, Game.Mode.SINGLE, false)
+	scene = make_race(&"silvester", 2, Game.Mode.SINGLE, false)
 	var r := scene.racers[0]
 	r._place_on_track(scene.gate_offsets[1] - 20.0, Vector2.ZERO)
 	scene._update_race()

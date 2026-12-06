@@ -104,6 +104,7 @@ func build() -> void:
 	_skyline()
 	_trees()
 	_pigeons()
+	_life()
 
 
 # ---------------------------------------------------------------- Market square and fountain
@@ -783,3 +784,46 @@ func make_treat() -> Node3D:
 		halo.sphere(Vector3.ZERO, Vector3.ONE * 4.6, 8, 14)
 		halo.attach(_treat_proto, Mat.halo(Color(1.0, 0.8, 0.4, 0.16), 1.0), false)
 	return _treat_proto.duplicate()
+
+
+# ---------------------------------------------------------------- Life
+
+const PAINT := [Color(0.85, 0.85, 0.88), Color(0.15, 0.15, 0.18), Color(0.6, 0.62, 0.66), Color(0.7, 0.1, 0.1),
+		Color(0.15, 0.3, 0.6), Color(0.9, 0.85, 0.6), Color(0.2, 0.45, 0.4)]
+const COATS := [Color(0.25, 0.3, 0.45), Color(0.65, 0.2, 0.2), Color(0.85, 0.8, 0.7), Color(0.3, 0.5, 0.35),
+		Color(0.9, 0.55, 0.2), Color(0.8, 0.45, 0.6), Color(0.4, 0.6, 0.8), Color(0.95, 0.9, 0.5)]
+
+
+## Besides the pigeons: cars and buses in the streets around the square, people in the four
+## lanes of the market, around the fountain and on the pavements.
+func _life() -> void:
+	begin_life()
+	var car := {"back": true, "side": 2.6, "spread": 0.8, "size": Vector2(1.5, 1.7), "tints": PAINT}
+	var bus := {"back": true, "side": 2.8, "size": Vector2(1.2, 1.3), "tints": [Color(0.8, 0.15, 0.12), Color(0.95, 0.78, 0.1)]}
+	var folk := {"back": true, "spread": 3.5, "size": Vector2(1.7, 2.0), "tints": COATS}
+	var walk := {"back": true, "side": 7.2, "spread": 0.8, "size": Vector2(1.7, 2.0), "tints": COATS}
+	# Streets of the grid (their middles lie between the blocks), clear of park, town hall and cathedral
+	for g: float in [-7.0, -6.0, -3.0, 3.0, 7.0, 8.0]:
+		var s := g * GRID
+		life.lane(&"car", Vector3(s, 0.1, -760), Vector3(s, 0.1, 760), 22, 11.0, car)
+		life.lane(&"person", Vector3(s, 0.1, -600), Vector3(s, 0.1, 600), 30, 1.4, walk)
+	for g: float in [-8.0, -6.0, -5.0, 4.0, 5.0, 7.0]:
+		var s := g * GRID
+		life.lane(&"car", Vector3(-760, 0.1, s), Vector3(760, 0.1, s), 22, 11.0, car)
+		life.lane(&"person", Vector3(-600, 0.1, s), Vector3(600, 0.1, s), 30, 1.4, walk)
+	life.lane(&"bus", Vector3(3.0 * GRID, 0.1, -760), Vector3(3.0 * GRID, 0.1, 760), 4, 9.0, bus)
+	life.lane(&"bus", Vector3(-760, 0.1, -5.0 * GRID), Vector3(760, 0.1, -5.0 * GRID), 4, 9.0, bus)
+	life.lane(&"bus", Vector3(-760, 0.1, 4.0 * GRID), Vector3(760, 0.1, 4.0 * GRID), 4, 9.0, bus)
+	# The market: the four clear lanes from the fountain to the edge of the square
+	for i in 4:
+		var dir := Vector3(cos(i * PI * 0.5), 0, sin(i * PI * 0.5))
+		life.lane(&"person", dir * (FOUNTAIN_RADIUS + 6.0) + Vector3(0, 0.1, 0), dir * (PLAZA_RADIUS + 20.0) + Vector3(0, 0.1, 0), 22, 1.2, folk)
+	# Strollers around the fountain and between the rings of stalls, as the sides of a polygon
+	for r: float in [FOUNTAIN_RADIUS + 9.0, 71.5, 98.5, 136.0]:
+		var corners := 8 if r < 60.0 else 16
+		for i in corners:
+			var a0 := TAU * i / corners
+			var a1 := TAU * (i + 1) / corners
+			var stroll := {"spread": 1.6, "size": Vector2(1.7, 2.0), "tints": COATS, "back": true}
+			life.lane(&"person", Vector3(cos(a0) * r, 0.1, sin(a0) * r), Vector3(cos(a1) * r, 0.1, sin(a1) * r), 3 if r < 60.0 else 4, 1.1, stroll)
+	life.commit()

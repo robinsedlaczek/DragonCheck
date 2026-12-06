@@ -94,6 +94,7 @@ func build() -> void:
 	_superlaser()
 	_superstructure()
 	_trench_details()
+	_life()
 
 
 # ---------------------------------------------------------------- Surface
@@ -419,3 +420,53 @@ func make_treat() -> Node3D:
 		halo.sphere(Vector3.ZERO, Vector3.ONE * 4.6, 8, 14)
 		halo.attach(_treat_proto, Mat.halo(Color(0.5, 0.8, 1.0, 0.18), 1.0), false)
 	return _treat_proto.duplicate()
+
+
+# ---------------------------------------------------------------- Life
+
+## A point `lift` metres above the surface (trenches and dish included).
+func _above(x: float, z: float, lift: float) -> Vector3:
+	return Vector3(x, height_at(x, z) + lift, z)
+
+
+## Fighter squadrons on patrol, shuttles on their lanes, service droids on the surface and in
+## the trenches.
+func _life() -> void:
+	begin_life(0.12)
+	var grey := [Color(0.62, 0.64, 0.68), Color(0.5, 0.52, 0.56), Color(0.72, 0.72, 0.74)]
+	# Squadrons: each a tight group on one circle
+	var squad := {"size": Vector2(1.5, 1.7), "tints": grey, "spread": 0.025, "height": 5.0}
+	var patrols := [[0, 260, 0, 330], [-520, 170, -180, 300], [300, 190, -300, 260], [200, 300, 500, 420], [-300, 380, 300, 520]]
+	for i in patrols.size():
+		var p: Array = patrols[i]
+		squad["dir"] = 1.0 if i % 2 == 0 else -1.0
+		for wing in 3:
+			# Three groups of four, spread around the circle
+			var before := life.things.size()
+			life.circle(&"fighter", Vector3(p[0], p[1], p[2]), p[3], 4, 55.0, squad)
+			for n in range(before, life.things.size()):
+				var t: Dictionary = life.things[n]
+				t["start"] = wing / 3.0 + (n - before) * 0.006 + i * 0.07
+				t["speed"] = float(squad["dir"]) * 55.0 / float(p[3])
+	# Fighters race through the equatorial trench, shuttles fly above it
+	var chase := {"size": Vector2(1.4, 1.6), "tints": grey, "spread": 14.0, "back": true, "side": 22.0}
+	for x: float in [-1100.0, -500.0, 100.0, 700.0]:
+		life.lane(&"fighter", _above(x, EQUATOR_Z, 34.0), _above(x + 600.0, EQUATOR_Z, 34.0), 4, 70.0, chase)
+	var shuttle := {"size": Vector2(1.6, 2.0), "tints": [Color(0.85, 0.85, 0.88), Color(0.7, 0.72, 0.76)], "back": true, "side": 16.0}
+	life.lane(&"shuttle", Vector3(-1300, 150, EQUATOR_Z + 170.0), Vector3(1300, 150, EQUATOR_Z + 170.0), 8, 26.0, shuttle)
+	life.lane(&"shuttle", Vector3(-700, 240, -1300), Vector3(-640, 240, 1300), 6, 26.0, shuttle)
+	life.lane(&"shuttle", Vector3(-1300, 330, -520), Vector3(1300, 330, -460), 6, 26.0, shuttle)
+	# Service droids: on the floor of the equatorial trench and on the surface near the track
+	var droid := {"size": Vector2(2.2, 3.0), "tints": [Color(0.75, 0.75, 0.78), Color(0.85, 0.6, 0.2), Color(0.5, 0.6, 0.75)], "back": true, "side": 3.0, "spread": 2.0}
+	var x := -960.0
+	while x < 960.0:
+		for dz: float in [-40.0, 0.0, 40.0]:
+			ground_lane(&"droid", Vector2(x, EQUATOR_Z + dz), Vector2(x + 115.0, EQUATOR_Z + dz), 4, 5.0, droid, 0.3)
+		x += 120.0
+	for i in 60:
+		var p := Vector2(rng.randf_range(-900.0, 900.0), rng.randf_range(-800.0, 250.0))
+		var d := Vector2.from_angle(rng.randi() % 4 * PI * 0.5) * 55.0
+		if not _free(p.x, p.y, 20.0) or not _free(p.x + d.x, p.y + d.y, 20.0) or not _free(p.x + d.x * 2.0, p.y + d.y * 2.0, 20.0):
+			continue
+		ground_lane(&"droid", p, p + d * 2.0, 4, 5.0, droid, 0.3)
+	life.commit()

@@ -59,6 +59,8 @@ func _ready() -> void:
 		difficulty = 0
 	if opts.has("difficulty"):
 		difficulty = clampi(int(opts["difficulty"]), 0, DIFFICULTY_NAMES.size() - 1)
+	# Test helper --no-life: the worlds stay without their moving background life.
+	Life.enabled = not opts.has("no-life")
 	if opts.has("shot"):
 		# Test runs should not take the keyboard focus away from the user.
 		DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_NO_FOCUS, true)

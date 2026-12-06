@@ -38,30 +38,36 @@ static func _medieval() -> TrackDefinition:
 	t.display_name = "Burg Drachenfels"
 	t.theme = "Mittelalter"
 	t.color = Color(1.0, 0.72, 0.3)
-	t.description = "Mittelalter: Rund um die Burg, über das Dorf und zwischen den schwebenden Felsen hindurch."
+	t.description = "Mittelalter: Durch das Drachentor in den Burghof, zweimal um den Bergfried, an den Mauern entlang und über das Dorf zurück."
 	t.world_script = load("res://scripts/worlds/medieval_world.gd")
 	t.laps = 3
-	# Circuit around the castle hill (center), counterclockwise.
-	t.ring([
-		[0, 235, 95], [28, 262, 112], [58, 222, 138], [88, 178, 124],
-		[118, 214, 92], [150, 262, 74], [182, 232, 86], [212, 186, 116],
-		[242, 206, 142], [272, 252, 128], [302, 236, 100], [332, 204, 84],
-	], 1.1)
+	# The castle is the track (walls 96 m from the middle, the keep in the middle, north is -z):
+	# through the Drachentor in the south wall into the courtyard, low around the keep, climbing
+	# around it once more, out over the north wall, outside along the west wall and in a wide
+	# turn over the village back to the gate. Passes over the same place lie 44 m apart or more.
+	t.points([
+		[0, 84, 228], [0, 82, 150], [-6, 80, 78],
+		[-48, 80, 34], [-60, 80, -18], [-36, 81, -58], [18, 85, -62],
+		[58, 94, -30], [58, 106, 22], [26, 119, 54], [-22, 129, 50],
+		[-50, 135, 14], [-50, 136, -40], [-58, 128, -110],
+		[-112, 112, -158], [-166, 96, -120], [-150, 88, -40], [-140, 84, 40],
+		[-146, 82, 110], [-142, 82, 190], [-116, 83, 262], [-62, 84, 296], [-14, 85, 282],
+	])
 	t.treats = [
-		[0.06, 0, 0],
-		[0.21, 9, 3],
-		[0.36, -8, -4],
+		[0.05, 0, 0],
+		[0.20, 9, 3],
+		[0.36, -8, 4],
 		[0.52, 6, 5],
 		[0.68, -9, 2],
-		[0.83, 0, -6],
+		[0.85, 0, -6],
 	]
 	t.winds = [
-		[0.13, -9, 0, 11, 70],
-		[0.28, 8, -3, 11, 70],
-		[0.43, 9, 3, 11, 75],
+		[0.12, -9, 0, 11, 60],
+		[0.28, 8, 3, 11, 60],
+		[0.44, 9, 3, 11, 70],
 		[0.60, -8, 2, 11, 70],
-		[0.75, 9, 0, 12, 80],
-		[0.89, -9, -2, 11, 70],
+		[0.76, 9, 0, 12, 80],
+		[0.92, -9, -2, 11, 70],
 	]
 	return t
 

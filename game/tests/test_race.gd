@@ -1,4 +1,6 @@
 extends TestSuite
+## Tests that let a dragon fly straight ahead for seconds use a track with open sky ahead of
+## the start - on Burg Drachenfels the castle stands there since version 1.20.
 ## Race flow and flight physics on the castle track: countdown, boost, headwind, respawn,
 ## ring rules, placing, results, training, split screen, pause.
 
@@ -53,7 +55,7 @@ func test_countdown() -> void:
 
 
 func test_dragon_flies_forward_and_levels_out() -> void:
-	scene = make_race(&"medieval")
+	scene = make_race(&"berlin")
 	start_race(scene)
 	var r := scene.racers[0]
 	var pilot := StubPilot.new()
@@ -85,7 +87,7 @@ func test_dragon_flies_forward_and_levels_out() -> void:
 
 
 func test_treat_gives_boost() -> void:
-	scene = make_race(&"medieval")
+	scene = make_race(&"silvester")
 	start_race(scene)
 	var r := scene.racers[0]
 	r.pilot = StubPilot.new()
@@ -148,7 +150,7 @@ func test_ground_and_ceiling() -> void:
 
 func test_rings_easy_have_no_consequences() -> void:
 	Game.opts["ai-offset"] = "30"
-	scene = make_race(&"medieval", 0)
+	scene = make_race(&"silvester", 0)
 	start_race(scene)
 	_run_seconds(25.0)
 	eq(scene.racers[0].bounces, 0, "Einfach: no bouncing off")
@@ -158,7 +160,7 @@ func test_rings_easy_have_no_consequences() -> void:
 
 func test_rings_normal_bounce_on_frame() -> void:
 	Game.opts["ai-offset"] = "21"
-	scene = make_race(&"medieval", 1)
+	scene = make_race(&"silvester", 1)
 	start_race(scene)
 	var r := scene.racers[0]
 	var slowest := 1e9
