@@ -1,6 +1,6 @@
 # DragonCheck – Requirements Version 1.20
 
-As of: 2026-12-06 · Status: in progress
+As of: 2026-12-06 · Status: implemented; checked with tests, still pictures and a measurement – nobody has flown the new lap by hand or watched the life move yet
 
 Basis: versions [1](requirements.md) to [1.19](requirements-v1.19.md).
 Implementation: [Implementation plan Version 1.20](../plan/implementation-plan-v1.20.md).

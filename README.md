@@ -30,6 +30,7 @@ computer, with two players in split screen, or in training. The game is played w
 | 1.17 Pigeons in a dragon's breath fall as roast chickens (fire) or frozen packs (ice) | [requirements-v1.17.md](docs/requirements/requirements-v1.17.md) | [implementation-plan-v1.17.md](docs/plan/implementation-plan-v1.17.md) |
 | 1.18 Why the picture stuttered (measured; "Standard" as fast as before again); Wolkenreich clearer | [requirements-v1.18.md](docs/requirements/requirements-v1.18.md) | [implementation-plan-v1.18.md](docs/plan/implementation-plan-v1.18.md) |
 | 1.19 The picture stays smooth: the size of the 3D picture follows the frame rate | [requirements-v1.19.md](docs/requirements/requirements-v1.19.md) | [implementation-plan-v1.19.md](docs/plan/implementation-plan-v1.19.md) |
+| 1.20 Burg Drachenfels: the castle is the track; moving life on all tracks | [requirements-v1.20.md](docs/requirements/requirements-v1.20.md) | [implementation-plan-v1.20.md](docs/plan/implementation-plan-v1.20.md) |
 | 1.11 More photorealistic graphics, as far as performance allows | [requirements-v1.11.md](docs/requirements/requirements-v1.11.md) | [implementation-plan-v1.11.md](docs/plan/implementation-plan-v1.11.md) |
 | 1.10 Animated splash screen | [requirements-v1.10.md](docs/requirements/requirements-v1.10.md) | [implementation-plan-v1.10.md](docs/plan/implementation-plan-v1.10.md) |
 
@@ -125,9 +126,15 @@ cards and stops on one of them.
 
 ## Tracks
 
+Every track has moving life that fits it (scenery, it does not touch the race): guards, people, carts
+and ravens at the castle, flying cars on air lanes in Neonstadt, cars, buses and boats in Berlin,
+villagers with lanterns and a horse sleigh in the Silvesternacht, pterosaurs and fire birds at the
+volcano, winged unicorns and airships in the Wolkenreich, fighter squadrons at the Todesstern, traffic
+and market-goers in Taubenstadt.
+
 | Track | World | Course | Laps | Treat |
 |---------|------|---------|--------|----------|
-| Burg Drachenfels | Middle Ages: castle, village, floating rocks | Circuit around the castle hill | 3 | Roast drumstick |
+| Burg Drachenfels | Middle Ages: a large castle, village, floating rocks | through the Drachentor into the courtyard, twice around the keep, along the outside of the walls, over the village | 3 | Roast drumstick |
 | Neonstadt Orbit 7 | Science fiction: city at night | Circuit through street canyons | 3 | Energy fruit |
 | Berlin | Brandenburg Gate, cathedral, TV tower, Spree, Reichstag, Victory Column | long course from west to east and back | 1 | Berlin doughnut |
 | Silvesternacht | Starry night, fields, fireworks, village, cow pasture | figure eight lying on its side | 2 | Cinnamon star |
@@ -338,6 +345,8 @@ tools/godot.sh -- --showcase --riders=cheer --cam=0.3,1.5,-14.2,0,0.95,-9
 tools/godot.sh -- --race=pigeons --autopilot --pigeon-things=0,120,0 --cam=0,121,7,0,120,0
 # Watch the size of the picture follow the frame rate (on also in benchmark runs; off: fixed size)
 tools/godot.sh -- --race=pigeons --autopilot --auto-scale=on --auto-scale-log
+# Without the moving background life of the worlds (to measure what it costs)
+tools/godot.sh -- --race=scifi --autopilot --no-life
 # Jump straight to the victory ceremony (--ceremony=2: the second dragon wins); --no-ceremony switches it off
 tools/godot.sh -- --race=clouds --autopilot --ceremony=2
 # Screenshots (land in game/_shots/); --cam=x,y,z,targetx,targety,targetz sets a fixed camera

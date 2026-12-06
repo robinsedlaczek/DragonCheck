@@ -1,6 +1,6 @@
 # DragonCheck – Test coverage
 
-As of: 2026-12-06 · 275 tests in 29 files, about 4600 individual checks, run time roughly one minute.
+As of: 2026-12-06 · 288 tests in 30 files, about 7600 individual checks, run time roughly one minute.
 
 ## Running
 
@@ -33,6 +33,7 @@ Script errors in the output also count as a failure.
 | `test_track_path` | 6 | track curve: length, distance along the track, nearest point, coordinate system |
 | `test_mesh_kit` | 7 | construction kit for models, all shaders load, materials |
 | `test_auto_scale` | 8 | "Flüssiges Bild": the rule that chooses the size of the 3D picture from frame times (shrinks, grows, trials under V-Sync, hitches), the size in the viewports, the setting |
+| `test_life` | 13 | Version 1.20: the lap of Burg Drachenfels leads through and around the castle, the castle can be flown through; moving life: lanes and circles (the computation of the shaders), options, groups of copies, shapes, life of every track, no obstacles, `--no-life`, things on the ground, vehicles in the streets, air lanes of Neonstadt |
 | `test_gfx` | 14 | graphics: levels build on each other, choosing levels and single steps (`--gfx`), what a level switches on in the environment, haze in split screen, sun and viewport, upscaling of large screens, VR keeps the graphics of before, the setting is saved and shown, dragons stay out of the bounced light |
 | `test_pigeons` | 8 | Taubenstadt: where "below a flock" is, pigeons coo at players only and in intervals, droppings fall, follow and hit, every hit dirties the dragon up to a limit and reaches skin and wings, no slowing down, computer dragons too, nothing in other worlds |
 | `test_loading` | 5 | loading screens: the texts for every track and the meadow, covering and fading, a race and the way home load behind the screen, a second change while loading is ignored, the pause is lifted on entering, not in VR |
@@ -117,6 +118,15 @@ Script errors in the output also count as a failure.
 | A-60 house next to the stable | `test_departure.test_house_stands_left_of_the_stable`, `test_house_colors_door_windows_and_lettering` |
 | A-61 riders stroke their dragons | `test_departure.test_rider_walks_to_her_dragon_strokes_it_and_walks_back`, `test_rider_only_visits_when_the_dragon_can_be_visited`, `test_riders_visit_now_and_then_in_a_long_stay` |
 | A-62, A-63 chimney with moving smoke | `test_departure.test_chimney_with_moving_smoke` |
+| BG-01 the lap leads through and around the castle | `test_life.test_the_castle_lap_leads_through_and_around_the_castle` (gate, share inside the walls, low and high pass, turns around the keep, west wall) |
+| BG-02 courtyard and gate large enough | `test_life.test_the_castle_can_be_flown_through` (free places, obstacles piece by piece, flat hilltop); `test_worlds` (corridor free of obstacles, no ring in the ground) |
+| BG-03 a fair race | `test_tracks` (length, slope, curve radius, distance at crossings), `test_worlds` (race of the computer dragons on all difficulties, no missed ring) |
+| LF-01 every track has fitting life | `test_life.test_every_track_has_life_that_fits`, `test_castle_life`; how it looks: `docs/images/life-*.png` |
+| LF-02 vehicles and people in the cities | `test_life.test_every_track_has_life_that_fits` (Berlin, Taubenstadt), `test_vehicles_keep_to_the_streets` |
+| LF-03 flying cars on air lanes in Neonstadt | `test_life.test_neonstadt_has_traffic_lanes_in_the_air`, `test_vehicles_keep_to_the_streets` |
+| LF-04 birds, unicorns and the like in the air | `test_life.test_every_track_has_life_that_fits`, `test_things_circle_around_their_centre`, `test_shapes` |
+| LF-05 scenery only | `test_life.test_life_is_scenery_and_can_be_left_out` (no obstacle added) |
+| LF-06 cheap | `test_life.test_the_copies_are_drawn_in_groups` (few groups, no shadows, movement in the shader); the cost: measured, see the plan of version 1.20 |
 | PF-11 smaller picture when frames are slow | `test_auto_scale.test_slow_frames_make_the_picture_smaller`, `test_a_slow_machine_becomes_smooth_and_stays_calm`, `test_the_size_reaches_the_pictures`; the gain in the real game: measured, see the plan of version 1.19 |
 | PF-12 grows back | `test_auto_scale.test_the_picture_grows_back_when_there_is_room` |
 | PF-13 calm, hitches ignored | `test_auto_scale.test_a_smooth_picture_is_left_alone`, `test_a_failed_trial_goes_back_and_waits_longer`, `test_hitches_and_loading_are_ignored` |
