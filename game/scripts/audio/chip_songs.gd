@@ -41,7 +41,7 @@ static func _build() -> void:
 	if not _songs.is_empty():
 		return
 	for song: Dictionary in [_spare(), _victory(), _medieval(), _scifi(), _berlin(), _silvester(),
-			_volcano(), _clouds(), _deathstar(), _pigeons()]:
+			_volcano(), _clouds(), _deathstar(), _pigeons(), _ice(), _saturn()]:
 		_songs[StringName(song["id"])] = song
 
 
@@ -445,6 +445,83 @@ static func _pigeons() -> Dictionary:
 					"D6:8 r:8",
 				],
 				"lead_duty": 0.5,
+			},
+		},
+	}
+
+
+## Gletscherland: wide, cold and clear, in B minor, with long notes above bright arpeggios.
+static func _ice() -> Dictionary:
+	return {
+		"id": "ice", "name": "Gletscherland", "bpm": 126.0, "key": "B", "scale": "minor",
+		"bass": "r.r.r.r.5.r.r.r.", "drums": "k.h.h.h.s.h.h.h.", "drum_vol": 0.8, "arp": [0, 1, 2, 3], "arp_octave": 5,
+		"lead_duty": 0.25,
+		"order": ["glacier", "glacier", "aurora", "glacier"],
+		"sections": {
+			"glacier": {
+				"chords": ["Bm", "G", "D", "A", "Bm", "Em", "G", "F#m"],
+				"lead": [
+					"F#5:6 B5:2 D6:8",
+					"E6:6 D6:2 B5:8",
+					"A5:6 D6:2 F#6:8",
+					"E6:8 C#6:4 A5:4",
+					"F#5:6 B5:2 D6:4 F#6:4",
+					"G6:6 F#6:2 E6:4 B5:4",
+					"D6:4 B5:4 G5:4 B5:4",
+					"C#6:12 A5:4",
+				],
+			},
+			"aurora": {
+				"chords": ["D", "A", "Bm", "G", "Em", "D", "G", "A"],
+				"lead": [
+					"F#6:8 E6:4 D6:4",
+					"C#6:6 E6:2 A5:8",
+					"B5:4 D6:4 F#6:6 E6:2",
+					"D6:10 B5:2 G5:4",
+					"E5:4 G5:4 B5:4 E6:4",
+					"D6:6 A5:2 F#5:8",
+					"G5:4 B5:4 D6:4 G6:4",
+					"E6:12 r:4",
+				],
+				"lead_duty": 0.5, "arp": [0, 2, 1, 2],
+			},
+		},
+	}
+
+
+## Saturnringe: an adventure in space in E minor over a galloping bass (an original piece).
+static func _saturn() -> Dictionary:
+	return {
+		"id": "saturn", "name": "Saturnringe", "bpm": 132.0, "key": "E", "scale": "minor",
+		"bass": "r.rrr.rrr.rrr.rr", "drums": "k.hhs.hhk.hhs.ss", "arp_rate": 2, "arp_octave": 4,
+		"order": ["launch", "launch", "rings", "launch"],
+		"sections": {
+			"launch": {
+				"chords": ["Em", "C", "D", "B", "Em", "Am", "C", "D"],
+				"lead": [
+					"E5:6 D5:2 E5:4 G5:4",
+					"G5:8 E5:4 C5:4",
+					"D5:6 C5:2 D5:4 F#5:4",
+					"F#5:12 B4:4",
+					"E5:6 D5:2 E5:4 B5:4",
+					"C6:8 B5:4 A5:4",
+					"G5:4 E5:4 G5:4 C6:4",
+					"A5:12 D5:4",
+				],
+			},
+			"rings": {
+				"chords": ["G", "D", "Em", "C", "Am", "G", "C", "B"],
+				"lead": [
+					"B5:8 D6:4 B5:4",
+					"A5:8 F#5:4 D5:4",
+					"G5:4 F#5:4 E5:4 B5:4",
+					"E5:8 G5:8",
+					"A5:4 B5:4 C6:8",
+					"D6:8 B5:4 G5:4",
+					"E5:4 G5:4 C6:4 B5:4",
+					"B5:12 r:4",
+				],
+				"lead_duty": 0.25,
 			},
 		},
 	}

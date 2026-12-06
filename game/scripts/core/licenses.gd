@@ -120,11 +120,11 @@ static func text(german: bool = false) -> String:
 	if not sounds().is_empty():
 		_heading(lines, "Geräusche" if german else "Sounds")
 		if german:
-			lines.append("Das Gurren der Tauben ist eine Aufnahme von Freesound, freigegeben")
-			lines.append("unter CC0 1.0 Universal (Verzicht auf alle Rechte):")
+			lines.append("Die Rufe der Tiere und das Heulen des Windes sind Aufnahmen von Freesound,")
+			lines.append("freigegeben unter CC0 1.0 Universal (Verzicht auf alle Rechte):")
 		else:
-			lines.append("The cooing of the pigeons is a recording from Freesound, released")
-			lines.append("under CC0 1.0 Universal (public domain dedication):")
+			lines.append("The calls of the animals and the howling of the wind are recordings from")
+			lines.append("Freesound, released under CC0 1.0 Universal (public domain dedication):")
 		lines.append("")
 		lines.append_array(sound_credits(german))
 		lines.append("")

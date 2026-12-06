@@ -12,6 +12,8 @@ const EXPECTED := {
 	&"clouds": [&"unicorn", &"bird", &"airship"],
 	&"deathstar": [&"fighter", &"shuttle", &"droid"],
 	&"pigeons": [&"car", &"bus", &"person"],
+	&"ice": [&"polar_bear", &"penguin", &"bird"],
+	&"saturn": [&"rock", &"drone"],
 }
 
 var world: WorldBase

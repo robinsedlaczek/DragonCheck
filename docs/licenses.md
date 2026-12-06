@@ -22,7 +22,7 @@ what that license demands and how the project meets it. It is a careful summary,
 | **Components built into the engine** – about 100, e.g. FreeType and HarfBuzz (text), Mbed TLS, zlib, Jolt Physics, the decoders for Ogg music, the fonts of the engine | permissive licenses: mostly MIT, BSD, Apache-2.0, Zlib; also FTL, OFL-1.1, MPL-2.0, BSL-1.0, CC-BY-4.0 and a few others | Their notices and license texts go with every copy. None of them demands that the game's own code be published. | Same places: the list of components and all license texts are asked from the engine itself, so they fit the engine version exactly |
 | **Recorded instruments** (strings, harp, woodwinds, brass, mallets, percussion) – VSCO 2: Community Edition, Versilian Studios LLC / Sam Gossner. The game contains only the finished music (`game/audio/music/*.ogg`), not the recordings themselves | CC0 1.0 (public domain dedication) | Nothing. The makers ask for a credit and a link. | Credit and link at the top of the same text |
 | **Surfaces** (grass, rock, masonry, stone blocks, brick, concrete, asphalt, gravel, metal plates, planks, roof tiles, thatch, plaster, bark) – pictures from Poly Haven (polyhaven.com) and ambientCG (ambientcg.com), in `game/textures/`; each one with its author and page in [`game/textures/sources.json`](../game/textures/sources.json). The grass is a generated picture, the others are photographed | CC0 1.0 (public domain dedication); terms checked on 2026-12-05 at polyhaven.com/license and docs.ambientcg.com/license | Nothing. A credit is asked for, not demanded. | Every surface with author and link in the same text ("Lizenzen" and `THIRD-PARTY-LICENSES.txt`), built from `sources.json` |
-| **The cooing of the pigeons** – one recording from Freesound (freesound.org): "pigeon.wav" by squashy555. Six calls cut from it are in `game/sounds/`; source and files in [`game/sounds/sources.json`](../game/sounds/sources.json). The cuts were made from the preview (Ogg) the site plays in the browser, because the original file needs an account | CC0 1.0 (public domain dedication), named on the page of the sound; checked by `tools/sounds/fetch.py` on 2026-12-05 | Nothing. | Author and link in the same text ("Lizenzen" and `THIRD-PARTY-LICENSES.txt`), built from `sources.json` |
+| **Recorded sounds** – four recordings from Freesound (freesound.org): the cooing of the pigeons ("pigeon.wav" by squashy555, six calls), the growling of the bear ("Grizzly Bear growl eating" by Nivatius, five growls; grizzly bears stand in for the polar bear), the calls of the penguins ("Pinguin Colony at Gourdin Island in the Antarctica Peninsula" by al.barbosa, five calls) and the howling wind ("AMBLM wind interior howling stronger.wav" by LudwigMueller, three stretches). The cut pieces are in `game/sounds/`; source and files in [`game/sounds/sources.json`](../game/sounds/sources.json). The cuts were made from the previews (Ogg) the site plays in the browser, because the original files need an account | CC0 1.0 (public domain dedication), named on the page of each sound; checked by `tools/sounds/fetch.py` on 2026-12-05 (pigeon) and 2026-12-06 (bear, penguins, wind) | Nothing. | Author and link in the same text ("Lizenzen" and `THIRD-PARTY-LICENSES.txt`), built from `sources.json` |
 | **Fonts** | – | – | The game ships no fonts of its own. Texts use fonts of the player's computer or the fonts inside the engine (covered above). |
 
 Everything else – program code, dragons, the shapes of the tracks and worlds, all other sound effects (computed), the 8-bit music and the notes of
@@ -40,7 +40,7 @@ the files produced with them.
 | Python, NumPy, SciPy | rendering the music (`tools/music`) | PSF license, BSD-3-clause |
 | soundfile with libsndfile, libvorbis | reading the recordings, writing Ogg files | BSD-3-clause, LGPL-2.1, BSD-3-clause |
 | Git | version control, downloading the recordings | GPL-2.0 |
-| Python (standard library only) | downloading the surfaces (`tools/textures/fetch.py`) and the recording of the pigeon (`tools/sounds/fetch.py`) | PSF license |
+| Python (standard library only) | downloading the surfaces (`tools/textures/fetch.py`) and the recorded sounds (`tools/sounds/fetch.py`) | PSF license |
 
 The recordings of the VSCO-2 Community Edition are downloaded into `external/` (ignored by git) and
 are not part of the repository. Since version 1.9 more instruments of the same collection are used
@@ -51,8 +51,8 @@ The surfaces are downloaded into `external/textures/` (ignored by git); the pict
 (1024 pixels, about 27 MB for the fourteen surfaces of all worlds) are copied unchanged into
 `game/textures/` and are part of the repository. `tools/textures/fetch.py` holds the list.
 
-The recording of the pigeon is downloaded into `external/sounds/` (ignored by git);
-`tools/sounds/cut.py` cuts the calls into `game/sounds/` (about 430 KB), which are part of the
+The recorded sounds are downloaded into `external/sounds/` (ignored by git);
+`tools/sounds/cut.py` cuts the pieces into `game/sounds/` (about 2 MB), which are part of the
 repository.
 
 ## Rules for the future

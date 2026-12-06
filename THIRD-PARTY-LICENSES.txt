@@ -59,11 +59,17 @@ https://creativecommons.org/publicdomain/zero/1.0/
 Sounds
 ==============================================================================
 
-The cooing of the pigeons is a recording from Freesound, released
-under CC0 1.0 Universal (public domain dedication):
+The calls of the animals and the howling of the wind are recordings from
+Freesound, released under CC0 1.0 Universal (public domain dedication):
 
+"Pinguin Colony at Gourdin Island  in the Antarctica Peninsula" - by al.barbosa, Freesound
+    https://freesound.org/people/al.barbosa/sounds/150873/
 "pigeon.wav" - by squashy555, Freesound
     https://freesound.org/people/squashy555/sounds/319512/
+"Grizzly Bear growl eating" - by Nivatius, Freesound
+    https://freesound.org/people/Nivatius/sounds/519599/
+"AMBLM wind interior howling stronger.wav" - by LudwigMueller, Freesound
+    https://freesound.org/people/LudwigMueller/sounds/202519/
 
 Freesound: https://freesound.org/help/faq/#licenses
 https://creativecommons.org/publicdomain/zero/1.0/

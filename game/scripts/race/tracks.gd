@@ -7,7 +7,7 @@ static var _all: Array[TrackDefinition] = []
 
 static func all() -> Array[TrackDefinition]:
 	if _all.is_empty():
-		_all = [_medieval(), _scifi(), _berlin(), _silvester(), _volcano(), _clouds(), _deathstar(), _pigeons()]
+		_all = [_medieval(), _scifi(), _berlin(), _silvester(), _volcano(), _clouds(), _deathstar(), _pigeons(), _ice(), _saturn()]
 	return _all
 
 
@@ -240,4 +240,49 @@ static func _pigeons() -> TrackDefinition:
 	t.treats = [[0.05, 0, 0], [0.18, 8, 3], [0.31, -8, 0], [0.44, 0, 5], [0.57, 8, -3], [0.70, -8, 2], [0.83, 0, -4], [0.95, 8, 0]]
 	t.winds = [[0.11, -9, 0, 11, 70], [0.24, 9, 2, 11, 70], [0.37, -8, -2, 11, 70], [0.50, 9, 0, 11, 70],
 			[0.63, -9, 3, 11, 70], [0.76, 8, -2, 11, 70], [0.89, -9, 0, 11, 70]]
+	return t
+
+
+static func _ice() -> TrackDefinition:
+	var t := TrackDefinition.new()
+	t.id = &"ice"
+	t.display_name = "Gletscherland"
+	t.theme = "Eis"
+	t.color = Color(0.7, 0.92, 1.0)
+	t.description = "Tief durch ein Land aus Eis: haarscharf an Gletschern und Schneewehen vorbei und mitten durch ein Loch in einer Schneewehe. Eisbären und Pinguine schauen zu."
+	t.world_script = load("res://scripts/worlds/ice_world.gd")
+	t.laps = 2
+	# A loop around the middle glacier, low over the snow (north = -z). It cuts through the
+	# glaciers in the east and north and leads through the snowdrift in the west along z.
+	t.points([
+		[0, 44, 300], [150, 42, 310], [290, 46, 250], [380, 54, 130], [390, 62, -10],
+		[330, 68, -140], [220, 62, -240], [80, 54, -290], [-70, 46, -270], [-190, 40, -200],
+		[-270, 38, -90], [-300, 42, 40], [-270, 50, 160], [-170, 50, 250],
+	])
+	t.treats = [[0.05, 0, 0], [0.18, 8, 3], [0.31, -8, 0], [0.44, 0, 5], [0.57, 8, -3], [0.69, -8, 2], [0.90, 0, -4]]
+	# No headwind inside the hole of the snowdrift (around 0.78 of the lap).
+	t.winds = [[0.11, -9, 0, 11, 70], [0.24, 9, 2, 11, 70], [0.37, -8, -2, 11, 70], [0.50, 9, 0, 11, 70],
+			[0.63, -9, 3, 11, 70], [0.95, 8, -2, 11, 70]]
+	return t
+
+
+static func _saturn() -> TrackDefinition:
+	var t := TrackDefinition.new()
+	t.id = &"saturn"
+	t.display_name = "Saturnringe"
+	t.theme = "Weltraum"
+	t.color = Color(1.0, 0.82, 0.5)
+	t.description = "Mitten im Ring des Saturn: um große Asteroiden herum, während kleine Brocken quer über die Strecke fliegen. Wer getroffen wird, verliert Tempo."
+	t.world_script = load("res://scripts/worlds/saturn_world.gd")
+	t.laps = 2
+	# A winding lap in the plane of the ring (y = 0 is the middle of the ring). The large
+	# asteroids of SaturnWorld.BOULDERS lie in its bends.
+	t.points([
+		[0, 60, 320], [170, 70, 300], [300, 96, 190], [330, 120, 30], [250, 104, -110],
+		[110, 74, -150], [20, 56, -260], [-120, 62, -360], [-290, 88, -330], [-390, 116, -200],
+		[-370, 124, -40], [-250, 100, 60], [-200, 72, 190], [-110, 58, 290],
+	])
+	t.treats = [[0.05, 0, 0], [0.18, 8, 3], [0.31, -8, 0], [0.44, 0, 5], [0.57, 8, -3], [0.70, -8, 2], [0.83, 0, -4], [0.95, 8, 0]]
+	t.winds = []
+	t.rocks = 72
 	return t

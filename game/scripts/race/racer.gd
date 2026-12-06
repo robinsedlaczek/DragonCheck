@@ -47,6 +47,8 @@ var active := false
 var off_track := 0.0
 ## Counters for difficulty "Normal".
 var bounces := 0
+## How often a flying rock hit this dragon (track Saturnringe).
+var rock_hits := 0
 var penalties := 0
 ## How dirty the dragon is (0..1), see add_soil().
 var soil := 0.0
@@ -144,6 +146,16 @@ func _place_on_track(s: float, lateral: Vector2) -> void:
 	roll = 0.0
 	wind = Vector3.ZERO
 	_apply_transform()
+
+
+## A flying rock hits the dragon: it keeps only the share `keep` of its speed. A boost is over.
+func hit_by_rock(keep: float, text: String) -> void:
+	rock_hits += 1
+	speed *= clampf(keep, 0.0, 1.0)
+	boost = 0.0
+	if player >= 0:
+		Players.rumble(player, 0.9, 0.9, 0.4)
+		message.emit(text, 1.5, Color(1.0, 0.7, 0.4))
 
 
 ## The dragon gets dirtier (pigeon droppings); it only shows, it does not slow the dragon down.

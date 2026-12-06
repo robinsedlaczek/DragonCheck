@@ -1,11 +1,12 @@
-"""Fetches the recording of a pigeon the game uses, from Freesound (freesound.org), CC0.
+"""Fetches the recordings the game uses from Freesound (freesound.org), all of them CC0.
 
-    python -I tools/sounds/fetch.py            fetch what is missing
+    python -I tools/sounds/fetch.py                  fetch what is missing
+    python -I tools/sounds/fetch.py <id> <author>    fetch one more recording, to try it
 
 For every recording the page of the sound is read once (name of the author, license) and its
 preview (the Ogg file the site plays in the browser) is downloaded to external/sounds/freesound/
 (not in the repository). The script refuses a sound whose page does not name the license
-"Creative Commons 0". tools/sounds/cut.py then cuts the single calls for the game.
+"Creative Commons 0". tools/sounds/cut.py then cuts the single sounds for the game.
 
 Only the standard library is used. The downloaded files are data: this script stores them and reads
 two things from the page with regular expressions, nothing else.
@@ -18,9 +19,12 @@ import sys
 import time
 import urllib.request
 
-# name in the game -> (id of the sound on Freesound, name of its author)
+# what is heard -> (id of the sound on Freesound, name of its author)
 RECORDINGS = {
     "pigeon": (319512, "squashy555"),
+    "bear": (519599, "Nivatius"),
+    "penguin": (150873, "al.barbosa"),
+    "howl": (202519, "LudwigMueller"),
 }
 AGENT = "sound-fetch/1.0"
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -71,9 +75,14 @@ def fetch(name, sound_id, author):
 
 
 def main():
-    for name, (sound_id, author) in RECORDINGS.items():
+    recordings = RECORDINGS
+    if len(sys.argv) == 3:
+        recordings = {"trial": (int(sys.argv[1]), sys.argv[2])}
+    for name, (sound_id, author) in recordings.items():
         info = fetch(name, sound_id, author)
-        print("%-10s %-9d %s  by %s" % (name, info["id"], info["title"], info["author"]))
+        line = "%-10s %-9d %s  by %s" % (name, info["id"], info["title"], info["author"])
+        # A title may hold letters the console cannot show.
+        print(line.encode("ascii", "replace").decode("ascii"))
 
 
 if __name__ == "__main__":

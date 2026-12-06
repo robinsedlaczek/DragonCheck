@@ -42,7 +42,7 @@ const PERCUSSION_PART := "percussion"
 
 ## The ids of all pieces: "meadow", the id of a track, or "victory".
 static func ids() -> Array[StringName]:
-	return [MEADOW, &"medieval", &"scifi", &"berlin", &"silvester", &"volcano", &"clouds", &"deathstar", &"pigeons", VICTORY]
+	return [MEADOW, &"medieval", &"scifi", &"berlin", &"silvester", &"volcano", &"clouds", &"deathstar", &"pigeons", &"ice", &"saturn", VICTORY]
 
 
 static func by_id(id: StringName) -> Dictionary:
@@ -56,6 +56,8 @@ static func by_id(id: StringName) -> Dictionary:
 		&"clouds": return clouds()
 		&"deathstar": return deathstar()
 		&"pigeons": return pigeons()
+		&"ice": return ice()
+		&"saturn": return saturn()
 		VICTORY: return victory()
 	return {}
 
@@ -545,6 +547,130 @@ static func pigeons() -> Dictionary:
 			["C", "C6/0/2 G5/2/1 E5/3/1 G5/4/2 C6/6/2"],
 			["D7", "D6/0/1 C6/1/1 A5/2/1 F#5/3/1 A5/4/1 C6/5/1 D6/6/1 F#6/7/1"],
 			["G", "G6/0/2 D6/2/2 G5/4/3"],
+		]),
+	}
+
+
+## Gletscherland: wide, cold and clear, in B minor. Flute (later with the piccolo) and glockenspiel
+## sing above waves of the harp and sustained strings; short low strings keep a steady pulse,
+## sleigh bells and tubular bells glitter. The last bar hangs on the open chord of A and leads back.
+static func ice() -> Dictionary:
+	var swell := {"shine": "swell/8/0.6"}
+	var ring := {"shine": "tri/0/0.5"}
+	return {
+		"id": "ice", "name": "Gletscherland", "key": "B minor", "beats": 8, "bar_seconds": 2.0, "hall": 0.6,
+		"parts": [
+			_part("melody", "flute", -2.0, 0.44, {"attack": 0.08, "release": 0.5}),
+			_part("melody", "glock", -10.0, 0.36, {"shift": 12}),
+			_part("melody", "piccolo", -10.0, 0.56, {"attack": 0.08, "release": 0.5, "from_bar": 9, "to_bar": 12}),
+			_part("melody", "piccolo", -10.0, 0.56, {"attack": 0.08, "release": 0.5, "from_bar": 14}),
+			_part("wave", "harp", -6.0, 0.3),
+			_part("spark", "glock", -15.0, 0.64),
+			_part("pad", "violins", -10.0, 0.36, {"shift": 12, "attack": 0.9, "release": 1.6}),
+			_part("pad", "violas", -11.0, 0.56, {"attack": 0.9, "release": 1.6}),
+			_part("bass", "cellos", -8.0, 0.66, {"attack": 0.5, "release": 1.2}),
+			_part("bass", "contrabass", -8.0, 0.6, {"attack": 0.4, "release": 1.0}),
+			_part("drive", "cellos_spic", -9.0, 0.66),
+			_part("step", "contrabass_pizz", -7.0, 0.6),
+			_part("chime", "bells", -7.0, 0.7),
+			_part("drum", PERCUSSION_PART, -12.0, 0.5),
+			_part("jingle", PERCUSSION_PART, -18.0, 0.6),
+			_part("shine", PERCUSSION_PART, -8.0, 0.5),
+		],
+		"chords": {
+			"Bm": {"pad": "F#3 B3 D4 F#4", "bass": "B1"},
+			"G": {"pad": "G3 B3 D4 G4", "bass": "G1"},
+			"D": {"pad": "F#3 A3 D4 F#4", "bass": "D2"},
+			"D/F#": {"pad": "F#3 A3 D4 F#4", "bass": "F#2"},
+			"A": {"pad": "E3 A3 C#4 E4", "bass": "A1"},
+			"Asus": {"pad": "E3 A3 D4 E4", "bass": "A1"},
+			"Em": {"pad": "G3 B3 E4 G4", "bass": "E2"},
+			"F#m": {"pad": "F#3 A3 C#4 F#4", "bass": "F#2"},
+		},
+		"every_bar": {
+			"wave": "@pad:0 2 1 2 3 2 1 2 0 2 1 2 3 2 4 2",
+			"spark": "@pad+24:- - - 3 - - - 2",
+			"drive": "@bass+12:0 0 0 0 0 0 0 0",
+			"step": "@bass+12:0 - - - 0 - - -",
+			"drum": "bd/0/0.6 bd/4/0.4",
+			"jingle": "sleigh/2/0.6 sleigh/6/0.6",
+		},
+		"bars": _bars([
+			["Bm", "F#5/0/3 B5/3/1 D6/4/4", {"chime": "B4/0", "shine": "tri/0/0.5"}],
+			["G", "E6/0/3 D6/3/1 B5/4/4"],
+			["D", "A5/0/3 D6/3/1 F#6/4/4"],
+			["A", "E6/0/4 C#6/4/2 A5/6/2"],
+			["Bm", "F#5/0/3 B5/3/1 D6/4/2 F#6/6/2", ring],
+			["Em", "G6/0/3 F#6/3/1 E6/4/2 B5/6/2"],
+			["G", "D6/0/2 B5/2/2 G5/4/2 B5/6/2"],
+			["F#m", "C#6/0/6 A5/6/2", swell],
+			["D", "F#6/0/4 E6/4/2 D6/6/2", {"chime": "D5/0", "shine": "crash/0/0.3"}],
+			["A", "C#6/0/3 E6/3/1 A5/4/4"],
+			["Bm", "B5/0/2 D6/2/2 F#6/4/3 E6/7/1"],
+			["G", "D6/0/5 B5/5/1 G5/6/2"],
+			["Em", "E5/0/2 G5/2/2 B5/4/2 E6/6/2", {"chime": "B4/0", "shine": "tri/0/0.5"}],
+			["D/F#", "D6/0/3 A5/3/1 F#5/4/4"],
+			["G", "G5/0/2 B5/2/2 D6/4/2 G6/6/2", {"shine": "belltree/4/0.4"}],
+			["Asus", "E6/0/6", swell],
+		]),
+	}
+
+
+## Saturnringe: an adventure among the rings, in E minor and in 12/8 time (an original piece). Low
+## strings gallop, trumpet and horn carry the tune, the violins join for the brighter second half
+## in G; sustained horns and shimmering strings keep it wide, the harp glitters like ice in the sun.
+static func saturn() -> Dictionary:
+	return {
+		"id": "saturn", "name": "Saturnringe", "key": "E minor", "beats": 12, "bar_seconds": 2.2, "hall": 0.6,
+		"parts": [
+			_part("melody", "trumpet", -3.0, 0.42, {"attack": 0.04, "release": 0.35}),
+			_part("melody", "horn", -5.0, 0.56, {"shift": -24, "attack": 0.07, "release": 0.45}),
+			_part("melody", "violins", -1.0, 0.34, {"attack": 0.08, "release": 0.4, "from_bar": 9}),
+			_part("bass", "tuba", -6.0, 0.55, {"attack": 0.12, "release": 0.7}),
+			_part("bass", "trombone", -9.0, 0.64, {"shift": 12, "attack": 0.15, "release": 0.7}),
+			_part("gallop", "cellos_spic", -7.0, 0.66),
+			_part("gallop", "contrabass_pizz", -8.0, 0.6),
+			_part("stab", "violas_spic", -12.0, 0.56),
+			_part("pad", "violins_trem", -14.0, 0.36, {"shift": 12, "attack": 0.9, "release": 1.5}),
+			_part("pad", "cellos", -12.0, 0.66, {"attack": 0.8, "release": 1.4}),
+			_part("pad", "horn", -13.0, 0.5, {"attack": 0.5, "release": 1.2}),
+			_part("glitter", "harp", -11.0, 0.3),
+			_part("drum", PERCUSSION_PART, -11.0, 0.5),
+			_part("deep", PERCUSSION_PART, -8.0, 0.5),
+			_part("metal", PERCUSSION_PART, -9.0, 0.6),
+		],
+		"chords": {
+			"Em": {"pad": "E3 G3 B3 E4", "bass": "E2"},
+			"C": {"pad": "E3 G3 C4 E4", "bass": "C2"},
+			"D": {"pad": "D3 F#3 A3 D4", "bass": "D2"},
+			"B": {"pad": "D#3 F#3 B3 D#4", "bass": "B1"},
+			"Am": {"pad": "E3 A3 C4 E4", "bass": "A1"},
+			"G": {"pad": "D3 G3 B3 D4", "bass": "G1"},
+		},
+		"every_bar": {
+			"gallop": "@bass+12:0 - 0 0 - 0 0 - 0 0 - 0",
+			"stab": "@pad:c - - - - - c - - - - -",
+			"glitter": "@pad+24:- - - 3 2 1 - - - 2 1 0",
+			"drum": "snare/0/0.8 snare/3/0.5 snare/6/0.7 snare/9/0.5 snare/10/0.3 snare/11/0.4",
+			"deep": "bd/0 bd/6/0.6",
+		},
+		"bars": _bars([
+			["Em", "E5/0/5 D5/5/1 E5/6/3 G5/9/3", {"metal": "crash/0/0.5"}],
+			["C", "G5/0/6 E5/6/3 C5/9/3"],
+			["D", "D5/0/5 C5/5/1 D5/6/3 F#5/9/3"],
+			["B", "F#5/0/9 B4/9/3"],
+			["Em", "E5/0/5 D5/5/1 E5/6/3 B5/9/3", {"metal": "cymbal/0/0.5"}],
+			["Am", "C6/0/6 B5/6/3 A5/9/3"],
+			["C", "G5/0/3 E5/3/3 G5/6/3 C6/9/3"],
+			["D", "A5/0/9 D5/9/3", {"metal": "swell/12/0.7"}],
+			["G", "B5/0/6 D6/6/3 B5/9/3", {"metal": "crash/0/0.6"}],
+			["D", "A5/0/6 F#5/6/3 D5/9/3"],
+			["Em", "G5/0/3 F#5/3/3 E5/6/3 B5/9/3"],
+			["C", "E5/0/6 G5/6/6"],
+			["Am", "A5/0/3 B5/3/3 C6/6/6", {"metal": "cymbal/0/0.5"}],
+			["G", "D6/0/6 B5/6/3 G5/9/3"],
+			["C", "E5/0/3 G5/3/3 C6/6/3 B5/9/3"],
+			["B", "B5/0/10", {"metal": "swell/12/0.7"}],
 		]),
 	}
 

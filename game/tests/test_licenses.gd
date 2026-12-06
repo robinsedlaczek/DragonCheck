@@ -65,6 +65,7 @@ func test_license_file_is_the_text_the_game_builds() -> void:
 		ok(german.contains(String(entry["page"])) and file.contains(String(entry["page"])), "credit for the recording %s with its page" % sound)
 		ok(file.contains(String(entry["author"])), "and its author (%s)" % entry["author"])
 		ok((entry["files"] as Array).size() >= 1, "%s has files" % sound)
+		ok(String(entry.get("sound", "")) != "", "%s says under which name the game plays it" % sound)
 		for name: String in entry["files"]:
 			listed[name] = true
 			ok(ResourceLoader.exists("res://sounds/%s" % name), "the file %s exists" % name)

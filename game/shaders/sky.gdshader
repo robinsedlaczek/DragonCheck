@@ -25,6 +25,12 @@ uniform vec3 planet_color_b : source_color = vec3(0.55, 0.25, 0.2);
 uniform vec3 moon_dir = vec3(-0.6, 0.3, 0.5);
 uniform float moon_radius = 0.06;
 uniform float energy = 1.0;
+// Sunset: towards the sun the lower sky turns from dusk_far over dusk_mid to dusk_near
+// (0 = off; the sky away from the sun keeps its colors).
+uniform float dusk = 0.0;
+uniform vec3 dusk_near : source_color = vec3(1.0, 0.8, 0.4);
+uniform vec3 dusk_mid : source_color = vec3(1.0, 0.5, 0.6);
+uniform vec3 dusk_far : source_color = vec3(0.6, 0.45, 0.85);
 
 vec4 planet(vec3 d, vec3 dir, float radius, vec3 ca, vec3 cb, vec3 light, float rings) {
 	dir = normalize(dir);
@@ -63,6 +69,12 @@ void sky() {
 
 	vec3 sd = LIGHT0_DIRECTION;
 	float sun_dot = max(dot(d, sd), 0.0);
+	if (dusk > 0.0) {
+		float toward = dot(normalize(d.xz + vec2(0.00001)), normalize(sd.xz + vec2(0.00001))) * 0.5 + 0.5;
+		float low = pow(1.0 - clamp(h, 0.0, 1.0), 2.5) * smoothstep(-0.25, 0.0, h);
+		vec3 warm = mix(dusk_far, mix(dusk_mid, dusk_near, smoothstep(0.78, 0.98, toward) * pow(1.0 - clamp(h, 0.0, 1.0), 4.0)), smoothstep(0.45, 0.85, toward));
+		col = mix(col, warm, dusk * low * smoothstep(0.3, 0.7, toward));
+	}
 
 	if (star_amount > 0.0 && h > -0.05) {
 		// Each cell of the sky sphere can carry a star: a round dot in the cell center.

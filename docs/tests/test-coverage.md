@@ -1,6 +1,6 @@
 # DragonCheck – Test coverage
 
-As of: 2026-12-06 · 295 tests in 31 files, about 7700 individual checks, run time roughly one minute.
+As of: 2026-12-06 · 308 tests in 32 files, about 8900 individual checks, run time roughly two minutes.
 
 ## Running
 
@@ -33,6 +33,7 @@ Script errors in the output also count as a failure.
 | `test_track_path` | 6 | track curve: length, distance along the track, nearest point, coordinate system |
 | `test_mesh_kit` | 7 | construction kit for models, all shaders load, materials |
 | `test_auto_scale` | 8 | "Flüssiges Bild": the rule that chooses the size of the 3D picture from frame times (shrinks, grows, trials under V-Sync, hitches), the size in the viewports, the setting |
+| `test_ice_saturn` | 13 | Version 1.22: Gletscherland (glaciers, drifts, rock, no trees, the low track close to the walls, the hole in the snowdrift, polar bears and penguins and their sounds, sunset, snowfall) and Saturnringe (planet and rings in the sky, large asteroids beside the track, flying rocks: ways, sizes, hits, sounds, a whole race) |
 | `test_hud` | 7 | Version 1.21: the plain HUD (only miniature and name), the setting "Erweiterte Anzeige" and that it is remembered, the name at the lower edge; the miniature in 3D: fixed own place, turning, heights, rivals, drawing order |
 | `test_life` | 13 | Version 1.20: the lap of Burg Drachenfels leads through and around the castle, the castle can be flown through; moving life: lanes and circles (the computation of the shaders), options, groups of copies, shapes, life of every track, no obstacles, `--no-life`, things on the ground, vehicles in the streets, air lanes of Neonstadt |
 | `test_gfx` | 14 | graphics: levels build on each other, choosing levels and single steps (`--gfx`), what a level switches on in the environment, haze in split screen, sun and viewport, upscaling of large screens, VR keeps the graphics of before, the setting is saved and shown, dragons stay out of the bounced light |
@@ -134,6 +135,15 @@ Script errors in the output also count as a failure.
 | MM-01 the miniature shows heights | `test_hud.test_heights_can_be_seen`, `test_the_miniature_fits_and_draws` |
 | MM-02 own place fixed, the track turns | `test_hud.test_the_own_place_is_fixed_and_the_track_turns`, `test_the_hud_turns_the_miniature_with_the_track`; in motion: not watched |
 | MM-03 rivals are shown | `test_hud.test_the_miniature_fits_and_draws` (rival drawn on top of the own arrow), `test_the_hud_turns_the_miniature_with_the_track` (both dragons marked, rival inside the frame) |
+| IC-01 land of ice without trees, IC-02 rock edges | `test_ice_saturn.test_a_barren_land_of_glaciers_drifts_and_rock`; how it looks: `docs/images/ice-sunset.png` |
+| IC-03 low, a hair's breadth from the walls, through a hole | `test_ice_saturn.test_the_ice_track_runs_low_and_close_to_the_walls`, `test_the_track_leads_through_a_hole_in_a_snowdrift`; `docs/images/ice-snowdrift-hole.png` |
+| IC-04 polar bears and penguins, IC-05 their sounds, IC-06 howling wind | `test_ice_saturn.test_polar_bears_and_penguins_live_here_and_are_heard` (also: the sounds are CC0 recordings), `test_life`; `docs/images/ice-penguins.png`; how it sounds: nobody has listened |
+| IC-07 sunset, a few clouds, a little snow | `test_ice_saturn.test_sunset_with_a_blue_sky_behind_and_a_little_snow`; `docs/images/ice-sunset.png` |
+| IC-08, SA-06 own music | `test_ice_saturn.test_the_ice_track_is_listed`, `test_the_saturn_track_is_listed`, `test_music` (every track has its piece, notation, sound file rendered from the current notes) |
+| SA-01 inside the ring, SA-02 around large asteroids | `test_ice_saturn.test_the_track_winds_around_large_asteroids`; `docs/images/saturn-race.png` |
+| SA-03 Saturn huge and half lit, the rings into the depth | `test_ice_saturn.test_saturn_and_its_rings_fill_the_sky`; the look: by eye, `docs/images/saturn-planet.png` |
+| SA-04 flying rocks slow a dragon down, by size | `test_ice_saturn.test_flying_rocks_cross_the_track`, `test_a_rock_that_hits_slows_the_dragon_down`, `test_a_whole_race_among_the_rocks`, `test_tracks.test_definitions` (rocks instead of headwinds) |
+| SA-05 sounds of space | `test_ice_saturn.test_space_has_sounds`; how it sounds: nobody has listened |
 | LF-06 cheap | `test_life.test_the_copies_are_drawn_in_groups` (few groups, no shadows, movement in the shader); the cost: measured, see the plan of version 1.20 |
 | PF-11 smaller picture when frames are slow | `test_auto_scale.test_slow_frames_make_the_picture_smaller`, `test_a_slow_machine_becomes_smooth_and_stays_calm`, `test_the_size_reaches_the_pictures`; the gain in the real game: measured, see the plan of version 1.19 |
 | PF-12 grows back | `test_auto_scale.test_the_picture_grows_back_when_there_is_room` |

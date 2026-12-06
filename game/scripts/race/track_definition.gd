@@ -19,6 +19,9 @@ var gate_radius := 19.0
 var treats: Array = []
 ## Headwinds: [fraction of the lap 0..1, sideways to the right in m, upwards in m, radius in m, length in m]
 var winds: Array = []
+## How many small rocks fly across the track and slow down a dragon they hit (0 = none). They
+## take the place of the headwinds on a track in space; the world moves them.
+var rocks := 0
 
 
 ## Helper function: circuit from [angle in degrees, distance to the center, height].

@@ -5,7 +5,7 @@
 A 3D racing game: you fly dragons in a race through rings in the sky – alone against the
 computer, with two players in split screen, or in training. The game is played with controllers.
 
-- **Engine:** Godot 4.7 (GDScript), almost everything generated procedurally; from others only photographed surfaces, the instruments of the music and the call of a pigeon (see [licenses](docs/licenses.md)).
+- **Engine:** Godot 4.7 (GDScript), almost everything generated procedurally; from others only photographed surfaces, the instruments of the music and a few recorded sounds (pigeon, bear, penguins, wind; see [licenses](docs/licenses.md)).
 - **Platforms:** Windows (tested), Meta Quest 3 as VR single-player (prepared, not yet tested on the device).
 
 ## Documents
@@ -32,6 +32,7 @@ computer, with two players in split screen, or in training. The game is played w
 | 1.19 The picture stays smooth: the size of the 3D picture follows the frame rate | [requirements-v1.19.md](docs/requirements/requirements-v1.19.md) | [implementation-plan-v1.19.md](docs/plan/implementation-plan-v1.19.md) |
 | 1.20 Burg Drachenfels: the castle is the track; moving life on all tracks | [requirements-v1.20.md](docs/requirements/requirements-v1.20.md) | [implementation-plan-v1.20.md](docs/plan/implementation-plan-v1.20.md) |
 | 1.21 A plain HUD (extended display as a setting); the track miniature in 3D that turns | [requirements-v1.21.md](docs/requirements/requirements-v1.21.md) | [implementation-plan-v1.21.md](docs/plan/implementation-plan-v1.21.md) |
+| 1.22 Two new tracks: Gletscherland (ice, polar bears, penguins) and Saturnringe (asteroids that hit the dragons) | [requirements-v1.22.md](docs/requirements/requirements-v1.22.md) | [implementation-plan-v1.22.md](docs/plan/implementation-plan-v1.22.md) |
 | 1.11 More photorealistic graphics, as far as performance allows | [requirements-v1.11.md](docs/requirements/requirements-v1.11.md) | [implementation-plan-v1.11.md](docs/plan/implementation-plan-v1.11.md) |
 | 1.10 Animated splash screen | [requirements-v1.10.md](docs/requirements/requirements-v1.10.md) | [implementation-plan-v1.10.md](docs/plan/implementation-plan-v1.10.md) |
 
@@ -143,6 +144,8 @@ and market-goers in Taubenstadt.
 | Wolkenreich | Sea of clouds, castle island, rainbows, balloons | Cloverleaf with three crossings | 2 | Cotton candy |
 | Todesstern | Star Wars: gloomy space station, equatorial trench, exhaust port, superlaser | over the trenches, through the narrow trench and the dish | 1 | Star cookie |
 | Taubenstadt | Big city full of pigeons, market square with fountain, town hall, cathedral | skewed figure eight above the fountain | 2 | Pretzel |
+| Gletscherland | Land of ice at sunset: glaciers, snowdrifts, rock edges, polar bears and penguins, light snowfall | low loop through gorges of ice and through a hole in a snowdrift | 2 | Frozen fish |
+| Saturnringe | Inside the ring of Saturn, the half-lit planet in the background; flying rocks slow down a dragon they hit (no headwind) | winding lap around large asteroids | 2 | Ice crystal |
 
 A race takes the AI opponent between about 1:00 and 1:40 minutes.
 
@@ -190,7 +193,7 @@ game/                  Godot project
   scripts/dragons/     definition, model generator, animation
   scripts/race/        tracks, flight physics, treats, headwind, AI opponent, race scene
   scripts/riders/      figures: the two riders and the king
-  scripts/worlds/      the eight race worlds and the dragon meadow (dragons, ball, birds, fish, lake monster)
+  scripts/worlds/      the ten race worlds and the dragon meadow (dragons, ball, birds, fish, lake monster)
   scripts/ui/          design (UiKit), menus, displays, track map, wheel of fortune
   scripts/vr/          VR mode
   tests/               automated tests (not in the EXE)
@@ -292,14 +295,15 @@ For the numbers to be right: plug in the power supply, keep the game window in t
 lock the screen, do not use the mouse or keyboard. Esc aborts. Targets and background are described in the
 [performance testing concept](docs/tests/performance-concept.md).
 
-### Recorded pigeons
+### Recorded sounds
 
-The cooing in Taubenstadt is a CC0 recording from Freesound; the cut calls are part of the
-repository (`game/sounds/`). To make them again:
+The cooing in Taubenstadt, the growling bear, the penguins and the howling wind of the ice track
+are CC0 recordings from Freesound; the cut pieces are part of the repository (`game/sounds/`,
+listed in `game/sounds/sources.json`). To make them again:
 
 ```sh
-python -I tools/sounds/fetch.py                           # downloads the recording into external/sounds/
-tools/music/.venv/Scripts/python -I tools/sounds/cut.py   # cuts the calls into game/sounds/
+python -I tools/sounds/fetch.py                           # downloads the recordings into external/sounds/
+tools/music/.venv/Scripts/python -I tools/sounds/cut.py   # cuts the pieces into game/sounds/
 ```
 
 ### Photographed surfaces

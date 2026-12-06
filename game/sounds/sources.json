@@ -1,4 +1,21 @@
 {
+	"penguin": {
+		"author": "al.barbosa",
+		"files": [
+			"penguin_1.wav",
+			"penguin_2.wav",
+			"penguin_3.wav",
+			"penguin_4.wav",
+			"penguin_5.wav"
+		],
+		"id": 150873,
+		"license": "CC0 1.0",
+		"note": "cut from the preview of the recording (Ogg) the site offers without an account; the calls of the nearest birds of a colony; below 300 Hz taken away",
+		"page": "https://freesound.org/people/al.barbosa/sounds/150873/",
+		"sound": "penguin",
+		"source": "Freesound",
+		"title": "Pinguin Colony at Gourdin Island  in the Antarctica Peninsula"
+	},
 	"pigeon_coo": {
 		"author": "squashy555",
 		"files": [
@@ -16,5 +33,37 @@
 		"sound": "coo",
 		"source": "Freesound",
 		"title": "pigeon.wav"
+	},
+	"polar_bear": {
+		"author": "Nivatius",
+		"files": [
+			"bear_1.wav",
+			"bear_2.wav",
+			"bear_3.wav",
+			"bear_4.wav",
+			"bear_5.wav"
+		],
+		"id": 519599,
+		"license": "CC0 1.0",
+		"note": "cut from the preview of the recording (Ogg) the site offers without an account; the recording is of grizzly bears and stands in for the polar bear; no recording of a polar bear free of conditions was found",
+		"page": "https://freesound.org/people/Nivatius/sounds/519599/",
+		"sound": "bear",
+		"source": "Freesound",
+		"title": "Grizzly Bear growl eating"
+	},
+	"wind_howl": {
+		"author": "LudwigMueller",
+		"files": [
+			"howl_1.wav",
+			"howl_2.wav",
+			"howl_3.wav"
+		],
+		"id": 202519,
+		"license": "CC0 1.0",
+		"note": "cut from the preview of the recording (Ogg) the site offers without an account; faded in and out over a second, to be laid over one another",
+		"page": "https://freesound.org/people/LudwigMueller/sounds/202519/",
+		"sound": "howl",
+		"source": "Freesound",
+		"title": "AMBLM wind interior howling stronger.wav"
 	}
 }

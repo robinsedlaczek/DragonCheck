@@ -11,14 +11,14 @@ func _path(t: TrackDefinition) -> TrackPath:
 
 func test_list() -> void:
 	var all := Tracks.all()
-	ok(all.size() >= 8, "at least eight tracks")
+	ok(all.size() >= 10, "at least ten tracks")
 	var seen := {}
 	for t in all:
 		ok(not seen.has(t.id), "id '%s' is unique" % t.id)
 		seen[t.id] = true
 		eq(Tracks.by_id(t.id), t, "by_id finds '%s'" % t.id)
 		eq(all[Tracks.index_of(t.id)], t, "index_of finds '%s'" % t.id)
-	for id: StringName in [&"medieval", &"scifi", &"berlin", &"silvester", &"volcano", &"clouds", &"deathstar", &"pigeons"]:
+	for id: StringName in [&"medieval", &"scifi", &"berlin", &"silvester", &"volcano", &"clouds", &"deathstar", &"pigeons", &"ice", &"saturn"]:
 		ok(seen.has(id), "track '%s' exists" % id)
 	eq(Tracks.by_id(&"gibt_es_nicht"), all[0], "unknown id returns the first track")
 
@@ -41,7 +41,7 @@ func test_definitions() -> void:
 		ok(t.control_points.size() >= 8, n + " has enough control points")
 		between(t.gate_radius, 14.0, 26.0, n + " ring size")
 		ok(t.treats.size() >= 5, n + " has treats")
-		ok(t.winds.size() >= 5, n + " has headwinds")
+		ok(t.winds.size() >= 5 or (t.winds.is_empty() and t.rocks >= 20), n + " has headwinds (or flying rocks instead)")
 		ok(t.outline(6).size() == t.control_points.size() * 6, n + " provides an outline for the map")
 
 

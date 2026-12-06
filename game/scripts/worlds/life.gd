@@ -21,10 +21,13 @@ const KINDS := {
 	&"lantern": {"step": 0.09, "step_rate": 9.0},
 	&"guard": {"step": 0.07, "step_rate": 7.0},
 	&"sheep": {"step": 0.05, "step_rate": 6.0},
+	&"polar_bear": {"step": 0.04, "step_rate": 4.0},
+	&"penguin": {"step": 0.07, "step_rate": 11.0},
 	&"cart": {"step": 0.03, "step_rate": 6.0},
 	&"rider": {"step": 0.12, "step_rate": 8.0},
 	&"sleigh": {"step": 0.03, "step_rate": 7.0},
 	&"droid": {},
+	&"rock": {"bank": 0.0},
 	&"car": {},
 	&"bus": {},
 	&"boat": {"step": 0.05, "step_rate": 1.2},
@@ -245,10 +248,13 @@ static func mesh(kind: StringName) -> ArrayMesh:
 			&"lantern": _lantern(k)
 			&"guard": _guard(k)
 			&"sheep": _sheep(k)
+			&"polar_bear": _polar_bear(k)
+			&"penguin": _penguin(k)
 			&"cart": _cart(k)
 			&"rider": _rider(k)
 			&"sleigh": _sleigh(k)
 			&"droid": _droid(k)
+			&"rock": _rock(k)
 			&"car": _car(k)
 			&"bus": _bus(k)
 			&"boat": _boat(k)
@@ -313,6 +319,45 @@ static func _sheep(k: MeshKit) -> void:
 	for sx: float in [-1.0, 1.0]:
 		for sz: float in [-1.0, 1.0]:
 			k.box(Vector3(sx * 0.18, 0.18, sz * 0.32), Vector3(0.08, 0.36, 0.08))
+
+
+## A lump of rock (a small moon of an asteroid). It takes the color of the copy.
+static func _rock(k: MeshKit) -> void:
+	k.color = Color.WHITE
+	k.sphere(Vector3.ZERO, Vector3(0.5, 0.38, 0.44), 4, 7)
+	k.sphere(Vector3(0.28, 0.12, -0.1), Vector3(0.3, 0.26, 0.3), 3, 6)
+	k.color = Color(0.7, 0.7, 0.7)
+	k.sphere(Vector3(-0.25, -0.1, 0.18), Vector3(0.32, 0.24, 0.28), 3, 6)
+
+
+## A polar bear on all fours: heavy body, long neck, small head. The fur takes the color of the copy.
+static func _polar_bear(k: MeshKit) -> void:
+	k.color = Color.WHITE
+	k.sphere(Vector3(0, 0.78, 0.1), Vector3(0.44, 0.42, 0.85), 5, 8)
+	k.sphere(Vector3(0, 0.86, 0.62), Vector3(0.4, 0.4, 0.42), 4, 8)
+	k.cylinder(Vector3(0, 0.82, -0.55), Vector3(0, 0.74, -1.05), 0.3, 0.2, 7)
+	k.sphere(Vector3(0, 0.72, -1.2), Vector3(0.19, 0.17, 0.26), 4, 6)
+	for sx: float in [-1.0, 1.0]:
+		k.sphere(Vector3(sx * 0.13, 0.9, -1.12), Vector3.ONE * 0.06, 3, 5)
+		for sz: float in [-1.0, 1.0]:
+			k.cylinder(Vector3(sx * 0.27, 0.6, 0.05 + sz * 0.55), Vector3(sx * 0.27, 0.0, 0.05 + sz * 0.55), 0.17, 0.15, 6)
+	k.color = DARK
+	k.sphere(Vector3(0, 0.7, -1.44), Vector3(0.06, 0.05, 0.05), 3, 5)
+
+
+## A penguin: black back, white belly (takes the color of the copy), orange beak and feet.
+static func _penguin(k: MeshKit) -> void:
+	k.color = DARK
+	k.sphere(Vector3(0, 0.42, 0.02), Vector3(0.2, 0.42, 0.2), 5, 8)
+	k.sphere(Vector3(0, 0.84, 0.0), Vector3(0.13, 0.14, 0.14), 4, 6)
+	for sx: float in [-1.0, 1.0]:
+		k.box(Vector3(sx * 0.22, 0.45, 0.02), Vector3(0.05, 0.4, 0.16), Basis(Vector3.BACK, sx * 0.2))
+	k.color = Color.WHITE
+	k.sphere(Vector3(0, 0.4, -0.06), Vector3(0.16, 0.34, 0.17), 5, 8)
+	k.color = Color(1.0, 0.6, 0.15)
+	k.cylinder(Vector3(0, 0.83, -0.12), Vector3(0, 0.8, -0.27), 0.04, 0.01, 4)
+	for sx: float in [-1.0, 1.0]:
+		k.box(Vector3(sx * 0.09, 0.02, -0.08), Vector3(0.1, 0.04, 0.2))
 
 
 static func _horse(k: MeshKit, z: float, coat: Color) -> void:
