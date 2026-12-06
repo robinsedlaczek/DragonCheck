@@ -33,6 +33,36 @@ var hits := 0
 ## The droppings in the air: {node, racer, time}.
 var droppings: Array[Dictionary] = []
 
+## The clock of the flocks in seconds: the shader and pigeon_position() both follow it.
+var flight_time := 0.0
+## Pigeons that fell out of the sky as roast chickens (fire) or frozen packs (ice).
+var roasted := 0
+var frozen := 0
+## What is falling right now: {"node", "velocity", "spin", "time"}.
+var falling: Array[Dictionary] = []
+
+const ROAST_TEXT := "Brathähnchen!"
+const FROZEN_TEXT := "Tiefkühltaube!"
+const PACK_TEXT := "TAUBE\ntiefgekühlt"
+const FALL_GRAVITY := 22.0
+const FALL_LIMIT := 8.0
+## How much larger than a pigeon the falling things are (to be seen from a dragon).
+const FALL_SIZE := 2.4
+
+# Every flying pigeon, in the order of the MultiMesh.
+var _fly_centre := PackedVector3Array()
+var _fly_size := PackedFloat32Array()
+var _fly_radius := PackedFloat32Array()
+var _fly_speed := PackedFloat32Array()
+var _fly_start := PackedFloat32Array()
+var _fly_gone := PackedByteArray()
+## First pigeon of each flock (one more entry than flocks: the end of the last one).
+var _flock_first := PackedInt32Array()
+var _pigeon_mm: MultiMesh
+var _pigeon_material: ShaderMaterial
+var _roast_mesh: Mesh
+var _pack_mesh: Mesh
+
 var _coo_wait: Dictionary = {}
 var _drop_wait: Dictionary = {}
 var _dropping_mesh: Mesh
@@ -368,7 +398,8 @@ func _pigeon_mesh() -> ArrayMesh:
 		k.ctri(Vector3(0, 0, -0.22), Vector3(s * 0.7, 0, -0.12), Vector3(0, 0, 0.26), light, light, light)
 		k.ctri(Vector3(s * 0.7, 0, -0.12), Vector3(s * 0.75, 0, 0.2), Vector3(0, 0, 0.26), light, band, light)
 		k.ctri(Vector3(s * 0.7, 0, -0.12), Vector3(s * 1.3, 0, 0.12), Vector3(s * 0.75, 0, 0.2), band, tip, band)
-	return k.commit(Mat.shader("pigeon"))
+	_pigeon_material = Mat.shader("pigeon")
+	return k.commit(_pigeon_material)
 
 
 ## Many flocks of pigeons: above the square, above the rooftops and along the track.
@@ -398,6 +429,7 @@ func _pigeons() -> void:
 		# About 13 m/s, sometimes counterclockwise, sometimes clockwise
 		var speed := rng.randf_range(11.0, 15.0) / radius * (1.0 if rng.randf() < 0.5 else -1.0)
 		var start := rng.randf()
+		_flock_first.append(xfs.size())
 		for k in rng.randi_range(26, 44):
 			var size := rng.randf_range(1.1, 1.5)
 			var centre := Vector3(f.x + rng.randf_range(-5.0, 5.0), f.y + rng.randf_range(-3.5, 3.5), f.z + rng.randf_range(-5.0, 5.0))
@@ -405,7 +437,14 @@ func _pigeons() -> void:
 			cols.append(feather[rng.randi() % feather.size()])
 			# The path radius is scaled by the size in the shader, hence divided here.
 			data.append(Color((radius + rng.randf_range(-7.0, 7.0)) / size, speed, fposmod(start + rng.randf_range(-0.03, 0.03), 1.0), 1.0))
+			_fly_centre.append(centre)
+			_fly_size.append(size)
+			_fly_radius.append(data[-1].r)
+			_fly_speed.append(speed)
+			_fly_start.append(data[-1].b)
+			_fly_gone.append(0)
 			flying_pigeons += 1
+	_flock_first.append(xfs.size())
 	# Sitting pigeons on the square, at the rim of the basin and on the bowls of the fountain
 	for i in 320:
 		var a := rng.randf() * TAU
@@ -434,6 +473,7 @@ func _pigeons() -> void:
 	var mmi := MultiMeshInstance3D.new()
 	mmi.name = "Pigeons"
 	mmi.multimesh = mm
+	_pigeon_mm = mm
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mmi.custom_aabb = AABB(Vector3(-900, 0, -900), Vector3(1800, 260, 1800))
 	add_child(mmi)
@@ -460,8 +500,189 @@ func washes_at_ceremony() -> bool:
 	return true
 
 
+func _ready() -> void:
+	if Game.opts.has("pigeon-things"):
+		var v: PackedFloat64Array = String(Game.opts["pigeon-things"]).split_floats(",")
+		show_things(Vector3(v[0], v[1], v[2]))
+
+
+func _process(delta: float) -> void:
+	advance_flight(delta)
+
+
+## Test helper --pigeon-things=x,y,z: a roast chicken and a frozen pack hang at this place, to be
+## looked at (with --cam).
+func show_things(at: Vector3) -> void:
+	var roast := MeshInstance3D.new()
+	roast.mesh = roast_mesh()
+	var pack := frozen_pack()
+	for node: Node3D in [roast, pack]:
+		add_child(node)
+		node.scale = Vector3.ONE * FALL_SIZE
+	roast.position = at + Vector3(-1.6, 0.0, 0.0)
+	roast.rotation = Vector3(0.5, 2.4, 0.2)
+	pack.position = at + Vector3(1.6, 0.0, 0.0)
+	pack.rotation = Vector3(0.15, -0.35, 0.2)
+
+
+## Moves the flocks on by delta seconds.
+func advance_flight(delta: float) -> void:
+	flight_time += delta
+	if _pigeon_material != null:
+		_pigeon_material.set_shader_parameter("clock", flight_time)
+
+
+## Where a flying pigeon is right now (the same computation as in the shader).
+func pigeon_position(index: int) -> Vector3:
+	var a := flight_time * _fly_speed[index] + _fly_start[index] * TAU
+	var r := _fly_radius[index] * _fly_size[index]
+	return _fly_centre[index] + Vector3(cos(a) * r, sin(a * 2.0 + _fly_start[index] * 20.0) * r * 0.05, sin(a) * r)
+
+
+func flying_count() -> int:
+	return _fly_centre.size()
+
+
+## Is this pigeon still in the sky (not roasted, not frozen)?
+func pigeon_flies(index: int) -> bool:
+	return _fly_gone[index] == 0
+
+
+## The pigeons of a flock: first index and one past the last.
+func flock_pigeons(flock: int) -> Vector2i:
+	return Vector2i(_flock_first[flock], _flock_first[flock + 1])
+
+
+## The pigeons in the breath of a dragon fall out of the sky: roasted by fire, frozen by ice.
+func _breathe_on_pigeons(racer: Racer) -> void:
+	var origin := racer.mouth()
+	var direction := racer.forward()
+	var fire := racer.def.breath == DragonDefinition.BreathKind.FIRE
+	var hit := 0
+	for flock in flocks.size():
+		var f := flocks[flock]
+		# A flock too far from the stream is not looked at pigeon by pigeon.
+		if Vector3(f.x, f.y, f.z).distance_to(origin) > Breath.RANGE + f.w + 20.0:
+			continue
+		for index in range(_flock_first[flock], _flock_first[flock + 1]):
+			if _fly_gone[index] != 0:
+				continue
+			var at := pigeon_position(index)
+			if not Breath.hits(origin, direction, at):
+				continue
+			_fly_gone[index] = 1
+			_pigeon_mm.set_instance_transform(index, Transform3D(Basis.IDENTITY.scaled(Vector3.ZERO), _fly_centre[index]))
+			_let_fall(at, fire, direction * racer.speed * 0.35)
+			hit += 1
+	if hit > 0 and racer.player >= 0:
+		Sfx.play("flap", -6.0, 0.7 if fire else 1.4)
+		if fire:
+			racer.message.emit(ROAST_TEXT, 1.0, Color(1.0, 0.72, 0.3))
+		else:
+			racer.message.emit(FROZEN_TEXT, 1.0, Color(0.7, 0.9, 1.0))
+
+
+## A roast chicken: golden brown body, two drumsticks with white bone ends.
+func roast_mesh() -> Mesh:
+	if _roast_mesh == null:
+		var k := MeshKit.new()
+		var brown := Color(0.42, 0.19, 0.04)
+		k.color = brown
+		k.sphere(Vector3.ZERO, Vector3(0.3, 0.24, 0.42), 6, 10)
+		k.color = Color(0.52, 0.26, 0.06)
+		k.sphere(Vector3(0, 0.1, -0.08), Vector3(0.24, 0.2, 0.3), 5, 8)
+		for s: float in [-1.0, 1.0]:
+			k.color = brown
+			k.sphere(Vector3(s * 0.24, -0.02, 0.3), Vector3(0.13, 0.13, 0.2), 5, 8)
+			k.cylinder(Vector3(s * 0.26, 0.0, 0.42), Vector3(s * 0.34, 0.14, 0.66), 0.07, 0.04, 6)
+			k.color = Color(0.96, 0.94, 0.88)
+			k.sphere(Vector3(s * 0.35, 0.16, 0.69), Vector3(0.06, 0.06, 0.06), 4, 6)
+			# Stubs of the wings
+			k.color = brown
+			k.sphere(Vector3(s * 0.3, 0.04, -0.14), Vector3(0.08, 0.07, 0.17), 4, 6)
+		var paint := Mat.std(Color.WHITE, 0.45)
+		paint.vertex_color_use_as_albedo = true
+		_roast_mesh = k.commit(paint)
+	return _roast_mesh
+
+
+## A frozen pack from the freezer shelf: a pale blue frosted box with its label.
+func frozen_pack() -> Node3D:
+	if _pack_mesh == null:
+		var k := MeshKit.new()
+		k.color = Color(0.62, 0.82, 0.98)
+		k.box(Vector3.ZERO, Vector3(0.9, 0.62, 0.26))
+		# Frost on the edges
+		k.color = Color(0.95, 0.98, 1.0)
+		k.box(Vector3(0, 0.3, 0), Vector3(0.94, 0.07, 0.3))
+		k.box(Vector3(0, -0.3, 0), Vector3(0.94, 0.07, 0.3))
+		var paint := Mat.std(Color.WHITE, 0.3)
+		paint.vertex_color_use_as_albedo = true
+		_pack_mesh = k.commit(paint)
+	var pack := Node3D.new()
+	var box := MeshInstance3D.new()
+	box.mesh = _pack_mesh
+	box.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	pack.add_child(box)
+	for side: float in [-1.0, 1.0]:
+		var label := Label3D.new()
+		label.name = "Label" if side > 0.0 else "LabelBack"
+		label.text = PACK_TEXT
+		label.font_size = 48
+		label.pixel_size = 0.0036
+		label.modulate = Color(0.1, 0.25, 0.55)
+		label.outline_size = 0
+		label.position = Vector3(0, 0, side * 0.135)
+		label.rotation.y = 0.0 if side > 0.0 else PI
+		pack.add_child(label)
+	return pack
+
+
+func _let_fall(at: Vector3, fire: bool, push: Vector3) -> void:
+	var node: Node3D
+	if fire:
+		roasted += 1
+		var roast := MeshInstance3D.new()
+		roast.mesh = roast_mesh()
+		roast.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		node = roast
+	else:
+		frozen += 1
+		node = frozen_pack()
+	node.name = "Roast" if fire else "FrozenPack"
+	add_child(node)
+	node.position = at
+	node.scale = Vector3.ONE * FALL_SIZE
+	node.rotation = Vector3(rng.randf() * TAU, rng.randf() * TAU, 0.0)
+	var spin := Vector3(rng.randf_range(-4.0, 4.0), rng.randf_range(-3.0, 3.0), rng.randf_range(-4.0, 4.0))
+	falling.append({"node": node, "velocity": push + Vector3(0.0, 4.0, 0.0), "spin": spin, "time": 0.0, "fire": fire})
+
+
+## Lets roast chickens and frozen packs fall until they reach the ground.
+func _fall_things(delta: float) -> void:
+	for i in range(falling.size() - 1, -1, -1):
+		var thing: Dictionary = falling[i]
+		var node: Node3D = thing["node"]
+		var velocity: Vector3 = thing["velocity"]
+		velocity.y -= FALL_GRAVITY * delta
+		# The air slows the sideways flight.
+		velocity.x *= 1.0 - minf(delta * 0.8, 1.0)
+		velocity.z *= 1.0 - minf(delta * 0.8, 1.0)
+		thing["velocity"] = velocity
+		thing["time"] = float(thing["time"]) + delta
+		node.position += velocity * delta
+		node.rotation += (thing["spin"] as Vector3) * delta
+		if node.position.y <= height_at(node.position.x, node.position.z) + 0.3 or float(thing["time"]) > FALL_LIMIT:
+			node.queue_free()
+			falling.remove_at(i)
+
+
 func tick(racers: Array[Racer], delta: float) -> void:
 	_fall(delta)
+	_fall_things(delta)
+	for racer in racers:
+		if racer.active and racer.breathing:
+			_breathe_on_pigeons(racer)
 	for racer in racers:
 		if not racer.active:
 			continue

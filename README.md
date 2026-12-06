@@ -27,6 +27,7 @@ computer, with two players in split screen, or in training. The game is played w
 | 1.14 Pigeons that coo and dirty the dragons; one look for menus and HUD | [requirements-v1.14.md](docs/requirements/requirements-v1.14.md) | [implementation-plan-v1.14.md](docs/plan/implementation-plan-v1.14.md) |
 | 1.15 New music for the dragon meadow: harp, flute and horn instead of strings | [requirements-v1.15.md](docs/requirements/requirements-v1.15.md) | [implementation-plan-v1.15.md](docs/plan/implementation-plan-v1.15.md) |
 | 1.16 Victory ceremony after the training too; a thundercloud washes the dragons after Taubenstadt | [requirements-v1.16.md](docs/requirements/requirements-v1.16.md) | [implementation-plan-v1.16.md](docs/plan/implementation-plan-v1.16.md) |
+| 1.17 Pigeons in a dragon's breath fall as roast chickens (fire) or frozen packs (ice) | [requirements-v1.17.md](docs/requirements/requirements-v1.17.md) | [implementation-plan-v1.17.md](docs/plan/implementation-plan-v1.17.md) |
 | 1.11 More photorealistic graphics, as far as performance allows | [requirements-v1.11.md](docs/requirements/requirements-v1.11.md) | [implementation-plan-v1.11.md](docs/plan/implementation-plan-v1.11.md) |
 | 1.10 Animated splash screen | [requirements-v1.10.md](docs/requirements/requirements-v1.10.md) | [implementation-plan-v1.10.md](docs/plan/implementation-plan-v1.10.md) |
 
@@ -87,6 +88,8 @@ cards and stops on one of them.
   close behind the dragon, and further behind (as before). The choice is remembered.
 - Before every race a short **start sequence** plays on the dragon meadow: the riders walk from their
   house to their dragons, mount and fly off. A skips it.
+- In Taubenstadt the **breath** of a dragon hits the pigeons: fire lets them fall as roast
+  chickens, ice as frozen packs.
 - After a race in Taubenstadt a **thundercloud** drifts over the victory ceremony and rains the
   dirty dragons clean. The ceremony follows every race, also the training flown alone.
 - After a race there is a **victory ceremony**: the picture fades over to a festive platform above the
@@ -329,6 +332,8 @@ tools/godot.sh -- --depart --king=1
 tools/godot.sh -- --race=clouds --autopilot --view=2 --breath
 # The three figures in the showcase: --riders[=talk|walk|ride|cheer|comfort|salute]
 tools/godot.sh -- --showcase --riders=cheer --cam=0.3,1.5,-14.2,0,0.95,-9
+# A roast chicken and a frozen pack hanging in Taubenstadt, to look at them
+tools/godot.sh -- --race=pigeons --autopilot --pigeon-things=0,120,0 --cam=0,121,7,0,120,0
 # Jump straight to the victory ceremony (--ceremony=2: the second dragon wins); --no-ceremony switches it off
 tools/godot.sh -- --race=clouds --autopilot --ceremony=2
 # Screenshots (land in game/_shots/); --cam=x,y,z,targetx,targety,targetz sets a fixed camera

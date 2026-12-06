@@ -132,3 +132,118 @@ func test_other_worlds_have_no_droppings() -> void:
 	var dragon := other.racers[0]
 	dragon.add_soil(5.0)
 	near(dragon.soil, 1.0, 0.001, "dirt never exceeds completely dirty")
+
+
+# ---------------------------------------------------------------- pigeons in the breath of a dragon
+
+## The racer whose breath is fire (or ice).
+func _breather(fire: bool) -> Racer:
+	for r in _racers():
+		if (r.def.breath == DragonDefinition.BreathKind.FIRE) == fire:
+			return r
+	return null
+
+
+## Puts a dragon so that its breath points at a pigeon 16 m in front of its mouth.
+func _aim_at(racer: Racer, index: int) -> void:
+	racer.yaw = 0.0
+	racer.pitch = 0.0
+	racer.position = world.pigeon_position(index) + Vector3(0.0, 0.0, 20.0)
+
+
+func _park_far_away(racer: Racer) -> void:
+	racer.position = Vector3(3000.0, 300.0, 3000.0)
+	racer.breathing = false
+
+
+func test_the_game_knows_where_the_pigeons_fly() -> void:
+	ok(world.flying_count() > 500, "the flying pigeons are known one by one (%d)" % world.flying_count())
+	eq(world.flying_count(), world.flying_pigeons, "all of them")
+	var range_0 := world.flock_pigeons(0)
+	ok(range_0.y - range_0.x >= 26, "a flock has its pigeons (%d)" % (range_0.y - range_0.x))
+	eq(world.flock_pigeons(world.flocks.size() - 1).y, world.flying_count(), "the last flock ends with the last flying pigeon")
+	var f := world.flocks[0]
+	var middle := Vector3(f.x, f.y, f.z)
+	var index := range_0.x
+	var before := world.pigeon_position(index)
+	between(Vector2(before.x - middle.x, before.z - middle.z).length(), f.w - 14.0, f.w + 14.0, "a pigeon flies on the circle of its flock")
+	world.advance_flight(1.0)
+	var after := world.pigeon_position(index)
+	between(before.distance_to(after), 8.0, 20.0, "at about 13 m/s (%.1f m in a second)" % before.distance_to(after))
+	near(float(world._pigeon_material.get_shader_parameter("clock")), world.flight_time, 0.0001, "the picture follows the same clock")
+
+
+func test_fire_roasts_and_ice_freezes_the_pigeons_in_the_breath() -> void:
+	for fire: bool in [true, false]:
+		var dragon := _breather(fire)
+		ok(dragon != null, "a dragon with %s takes part" % ("fire" if fire else "ice"))
+		var other := _breather(not fire)
+		_park_far_away(other)
+		var target := world.flock_pigeons(3 if fire else 5).x
+		_aim_at(dragon, target)
+		dragon.player = 0
+		var texts: Array[String] = []
+		var listen := func(text: String, _seconds: float, _color: Color) -> void: texts.append(text)
+		dragon.message.connect(listen)
+		var things := world.falling.size()
+		dragon.breathing = false
+		world.tick(race.racers, 0.02)
+		eq(world.falling.size(), things, "without breath nothing happens to the pigeons")
+		ok(world.pigeon_flies(target), "the pigeon flies on")
+		dragon.breathing = true
+		world.tick(race.racers, 0.02)
+		ok(not world.pigeon_flies(target), "the pigeon in the stream is hit")
+		ok(world.falling.size() > things, "something falls in its place")
+		var count := world.roasted if fire else world.frozen
+		ok(count >= 1, "%d pigeons became %s" % [count, "roast chickens" if fire else "frozen packs"])
+		eq(world.frozen if fire else world.roasted, 0 if fire else world.roasted, "and none the other kind")
+		var thing: Dictionary = world.falling[things]
+		var node: Node3D = thing["node"]
+		eq(String(node.name).begins_with("Roast"), fire, "fire gives a roast chicken, ice a frozen pack (%s)" % node.name)
+		if fire:
+			ok(node is MeshInstance3D and (node as MeshInstance3D).mesh == world.roast_mesh(), "the roast chicken has its shape")
+			ok(texts.has(PigeonWorld.ROAST_TEXT), "the player reads '%s'" % PigeonWorld.ROAST_TEXT)
+		else:
+			var label := node.get_node_or_null("Label") as Label3D
+			ok(label != null and label.text == PigeonWorld.PACK_TEXT, "the pack carries its label")
+			ok(not label.text.to_lower().contains("iglo"), "and no brand name")
+			ok(texts.has(PigeonWorld.FROZEN_TEXT), "the player reads '%s'" % PigeonWorld.FROZEN_TEXT)
+		near(node.scale.x, PigeonWorld.FALL_SIZE, 0.001, "it is large enough to be seen")
+		# Pigeons outside the stream stay.
+		var spared := 0
+		for index in world.flying_count():
+			if world.pigeon_flies(index) and not Breath.hits(dragon.mouth(), dragon.forward(), world.pigeon_position(index)):
+				spared += 1
+		eq(spared + world.roasted + world.frozen, world.flying_count(), "only pigeons inside the stream were hit")
+		var after_first := world.roasted + world.frozen
+		world.tick(race.racers, 0.0)
+		eq(world.roasted + world.frozen, after_first, "a pigeon is hit only once")
+		dragon.breathing = false
+		dragon.message.disconnect(listen)
+		# The thing falls and disappears at the ground.
+		var top := node.position.y
+		for i in 20:
+			world.tick(race.racers, 0.05)
+		ok(is_instance_valid(node) and node.position.y < top - 4.0, "it falls (%.1f m in a second)" % (top - node.position.y))
+		for i in 200:
+			world.tick(race.racers, 0.05)
+		eq(world.falling.size(), 0, "after a while everything has reached the ground and is gone")
+
+
+func test_the_computers_dragon_hits_pigeons_too_but_says_nothing() -> void:
+	var dragon := _breather(true)
+	_park_far_away(_breather(false))
+	dragon.player = -1
+	_aim_at(dragon, world.flock_pigeons(7).x)
+	var texts: Array[String] = []
+	dragon.message.connect(func(text: String, _seconds: float, _color: Color) -> void: texts.append(text))
+	dragon.breathing = true
+	world.tick(race.racers, 0.02)
+	ok(world.roasted >= 1, "the computer's dragon roasts pigeons too")
+	eq(texts.size(), 0, "without a hint")
+	var hits_before := world.hits
+	dragon.breathing = false
+	dragon.position = _below(10.0)
+	for i in 40:
+		world.tick(race.racers, 0.1)
+	ok(world.hits > hits_before, "the flocks still drop their droppings")

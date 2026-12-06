@@ -5,6 +5,9 @@ render_mode cull_disabled;
 // INSTANCE_CUSTOM: r = orbit radius, g = angular velocity (sign = direction),
 // b = start angle (0..1), a = 1 flying / 0 sitting.
 // The color comes from vertex color times instance color.
+// The world sets the clock, so that the game knows where every pigeon is (PigeonWorld).
+
+uniform float clock = 0.0;
 
 varying vec3 tint;
 
@@ -13,10 +16,10 @@ void vertex() {
 	float speed = INSTANCE_CUSTOM.g;
 	float start = INSTANCE_CUSTOM.b;
 	float flying = INSTANCE_CUSTOM.a;
-	float a = TIME * speed + start * TAU;
+	float a = clock * speed + start * TAU;
 	vec3 v = VERTEX;
 	// Wing beat: everything away from the body center moves up and down
-	v.y += (sin(TIME * (9.0 + start * 5.0) + start * 40.0) * 0.55 + 0.1) * abs(v.x) * flying;
+	v.y += (sin(clock * (9.0 + start * 5.0) + start * 40.0) * 0.55 + 0.1) * abs(v.x) * flying;
 	// Looking along the circular path (the model faces -z)
 	float dir = speed < 0.0 ? -1.0 : 1.0;
 	vec3 fwd = vec3(-sin(a), 0.0, cos(a)) * dir;
