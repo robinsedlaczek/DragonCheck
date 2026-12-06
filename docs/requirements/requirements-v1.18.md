@@ -1,6 +1,6 @@
 # DragonCheck – Requirements Version 1.18
 
-As of: 2026-12-06 · Status: implemented; measured and checked with tests and pictures – the default level and an adapting picture size are open, to be discussed
+As of: 2026-12-06 · Status: implemented; measured and checked with tests and pictures – the adapting picture size followed in version 1.19; "Hoch" stays the default
 
 Basis: versions [1](requirements.md) to [1.17](requirements-v1.17.md).
 Implementation: [Implementation plan Version 1.18](../plan/implementation-plan-v1.18.md).

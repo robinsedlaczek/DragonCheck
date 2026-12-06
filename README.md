@@ -29,6 +29,7 @@ computer, with two players in split screen, or in training. The game is played w
 | 1.16 Victory ceremony after the training too; a thundercloud washes the dragons after Taubenstadt | [requirements-v1.16.md](docs/requirements/requirements-v1.16.md) | [implementation-plan-v1.16.md](docs/plan/implementation-plan-v1.16.md) |
 | 1.17 Pigeons in a dragon's breath fall as roast chickens (fire) or frozen packs (ice) | [requirements-v1.17.md](docs/requirements/requirements-v1.17.md) | [implementation-plan-v1.17.md](docs/plan/implementation-plan-v1.17.md) |
 | 1.18 Why the picture stuttered (measured; "Standard" as fast as before again); Wolkenreich clearer | [requirements-v1.18.md](docs/requirements/requirements-v1.18.md) | [implementation-plan-v1.18.md](docs/plan/implementation-plan-v1.18.md) |
+| 1.19 The picture stays smooth: the size of the 3D picture follows the frame rate | [requirements-v1.19.md](docs/requirements/requirements-v1.19.md) | [implementation-plan-v1.19.md](docs/plan/implementation-plan-v1.19.md) |
 | 1.11 More photorealistic graphics, as far as performance allows | [requirements-v1.11.md](docs/requirements/requirements-v1.11.md) | [implementation-plan-v1.11.md](docs/plan/implementation-plan-v1.11.md) |
 | 1.10 Animated splash screen | [requirements-v1.10.md](docs/requirements/requirements-v1.10.md) | [implementation-plan-v1.10.md](docs/plan/implementation-plan-v1.10.md) |
 
@@ -335,6 +336,8 @@ tools/godot.sh -- --race=clouds --autopilot --view=2 --breath
 tools/godot.sh -- --showcase --riders=cheer --cam=0.3,1.5,-14.2,0,0.95,-9
 # A roast chicken and a frozen pack hanging in Taubenstadt, to look at them
 tools/godot.sh -- --race=pigeons --autopilot --pigeon-things=0,120,0 --cam=0,121,7,0,120,0
+# Watch the size of the picture follow the frame rate (on also in benchmark runs; off: fixed size)
+tools/godot.sh -- --race=pigeons --autopilot --auto-scale=on --auto-scale-log
 # Jump straight to the victory ceremony (--ceremony=2: the second dragon wins); --no-ceremony switches it off
 tools/godot.sh -- --race=clouds --autopilot --ceremony=2
 # Screenshots (land in game/_shots/); --cam=x,y,z,targetx,targety,targetz sets a fixed camera

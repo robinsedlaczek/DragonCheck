@@ -20,6 +20,11 @@ var vr_active := false
 var difficulty := 0
 ## Size of the 3D image relative to the window (1 = full resolution). HUD and menus stay sharp.
 var render_scale := 1.0
+## Keeps the picture smooth by working out a smaller 3D picture when frames get slow (setting
+## "Flüssiges Bild"). smooth = switched on by the player; the rule itself is AutoScale.
+var smooth := true
+var auto_scale := AutoScale.new()
+var _last_frame_usec := 0
 ## Command-line options (after "--"), e.g. --race=medieval --players=2 --shot=image.png
 var opts: Dictionary = {}
 var current: Node
@@ -96,6 +101,11 @@ func boot(host: Node) -> void:
 		Gfx.pixel_budget = maxf(float(opts["gfx-pixels"]), 10000.0)
 	if opts.has("gfx") and not Gfx.set_from_text(String(opts["gfx"])):
 		push_warning("Unknown --gfx=%s. Levels: standard, high, ultra. Steps: %s" % [opts["gfx"], ", ".join(Gfx.STEPS)])
+	smooth = bool(Save.setting("auto_scale", true))
+	if opts.has("auto-scale"):
+		# Test helper --auto-scale=on|off (on also in benchmark and screenshot runs)
+		smooth = String(opts["auto-scale"]) != "off"
+	loaded.connect(auto_scale.reset)
 	apply_graphics()
 	if opts.has("test"):
 		# Automated tests (tools/run-tests.sh). The tests are not part of the finished EXE.
@@ -169,6 +179,50 @@ func ring_scale(gate_index: int) -> float:
 func set_difficulty(value: int) -> void:
 	difficulty = clampi(value, 0, DIFFICULTY_NAMES.size() - 1)
 	Save.set_setting("difficulty", difficulty)
+
+
+## Is the size of the picture adapted to the frame rate right now? Not in VR, not without a
+## screen, and not in runs that measure or photograph (unless --auto-scale=on asks for it).
+func auto_scale_active() -> bool:
+	if not smooth or vr_active or DisplayServer.get_name() == "headless":
+		return false
+	if (opts.has("bench") or opts.has("shot")) and not opts.has("auto-scale"):
+		return false
+	return true
+
+
+## Switches "Flüssiges Bild" on or off and remembers it. Off: back to full size at once.
+func set_auto_scale(on: bool) -> void:
+	smooth = on
+	Save.set_setting("auto_scale", on)
+	if not on:
+		auto_scale.scale = 1.0
+		auto_scale.reset()
+		apply_auto_scale()
+
+
+## Gives the size chosen by AutoScale to the window and to the pictures of the split screen.
+func apply_auto_scale() -> void:
+	Gfx.auto_scale = auto_scale.scale
+	if DisplayServer.get_name() == "headless":
+		return
+	Gfx.apply_viewport(get_tree().root, window_pixels())
+	for view in get_tree().get_nodes_in_group("view3d"):
+		if view is Viewport:
+			Gfx.apply_viewport(view as Viewport, window_pixels())
+
+
+func _process(_delta: float) -> void:
+	# The real time of the frame, whatever the game speed.
+	var now := Time.get_ticks_usec()
+	var seconds := (now - _last_frame_usec) / 1000000.0
+	_last_frame_usec = now
+	if not auto_scale_active() or loading != null or get_tree().paused:
+		return
+	if auto_scale.feed(seconds):
+		apply_auto_scale()
+		if opts.has("auto-scale-log"):
+			print("Picture size: %.0f %% (%.1f fps)" % [auto_scale.scale * 100.0, auto_scale.last_fps])
 
 
 ## Chooses the level of graphics and remembers it. It shows in the next scene that is loaded.

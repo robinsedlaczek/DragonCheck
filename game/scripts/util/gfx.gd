@@ -62,6 +62,9 @@ static var active: Dictionary = {}
 static var allowed := true
 ## The pixel budget in use (--gfx-pixels=<number> sets another one, to try the upscaling in a small window).
 static var pixel_budget := PIXEL_BUDGET
+## The share of width and height the game works out to keep the picture smooth (1 = everything),
+## chosen by AutoScale and set by Game.
+static var auto_scale := 1.0
 
 
 static func level_count() -> int:
@@ -175,14 +178,15 @@ static func sun_shadow_filter() -> RenderingServer.ShadowQuality:
 static func apply_viewport(viewport: Viewport, pixels: float = 0.0) -> void:
 	viewport.use_debanding = has(TONE)
 	var scale := upscale_factor(pixels)
-	viewport.scaling_3d_scale = Game.render_scale * scale
+	viewport.scaling_3d_scale = Game.render_scale * scale * auto_scale
 	if scale < 1.0:
 		viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2
 		viewport.msaa_3d = Viewport.MSAA_DISABLED
 		viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
 		viewport.use_taa = false
 		return
-	viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
+	# A picture made smaller only to stay smooth is enlarged sharply (FSR 1); the edge smoothing stays.
+	viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if auto_scale < 1.0 else Viewport.SCALING_3D_MODE_BILINEAR
 	viewport.msaa_3d = Viewport.MSAA_4X if has(MSAA4) else Viewport.MSAA_2X
 	viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA
 	viewport.use_taa = has(TAA)

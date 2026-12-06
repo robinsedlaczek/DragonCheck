@@ -11,7 +11,7 @@ Legend: ⬜ open · 🔄 in progress · ✅ done · ⚠️ done with limitations
 | 1 | Measure why the picture stutters | ✅ | Three reasons, see below |
 | 2 | "Standard" as fast as before the levels (PF-10) | ✅ | Measured: equal to the version before 1.11 |
 | 3 | Wolkenreich clearer and richer in contrast (CL-01, CL-02) | ✅ | `docs/images/clouds-clear-before.png`, `clouds-clear-after.png` |
-| 4 | Whether "Hoch" stays the default; picture size that adapts by itself | ⬜ | Open: to be discussed with Robin first |
+| 4 | Whether "Hoch" stays the default; picture size that adapts by itself | ✅ | Decided by Robin on 2026-12-06: the size adapts by itself, see [version 1.19](implementation-plan-v1.19.md) |
 
 ## 1. What was measured (2026-12-06)
 
