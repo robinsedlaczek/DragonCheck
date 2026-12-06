@@ -1,8 +1,14 @@
 class_name Hud
 extends Control
-## HUD of a player in the race: place, lap, time, speed, boost, hints and a
-## schematic track map with all dragons. Each item sits on its own
+## HUD of a player in the race. Always shown: the name of the dragon (lying at the lower edge), the track miniature in 3D
+## with all dragons, hints and the large announcements. Only with the setting "Erweiterte Anzeige"
+## (Game.hud_details): place, lap, time, speed and boost. Each item sits on its own
 ## semi-transparent panel so that it stays readable against any background.
+
+## How fast the miniature turns towards the direction of the track (per second).
+const TURN_RATE := 5.0
+## How strongly the name at the lower edge covers the world (1 = fully).
+const NAME_ALPHA := 0.78
 
 var racer: Racer
 var racers: Array[Racer] = []
@@ -17,13 +23,20 @@ var _boost: ProgressBar
 var _msg_card: PanelContainer
 var _msg: Label
 var _big: Label
-var _map: TrackMap
+var _map: TrackView3D
+## The name of the dragon at the lower edge: not a card of the HUD, it seems to lie in the world.
+var name_tag: Label
+## The cards that only the extended display shows.
+var details: Array[Control] = []
+var _map_angle := 0.0
+var _map_turned := false
 var _msg_time := 0.0
 var _big_time := 0.0
 
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_to_group("hud")
 
 
 ## narrow: narrow layout for split screen.
@@ -45,6 +58,7 @@ func setup(r: Racer, all_racers: Array[Racer], track: TrackDefinition, narrow: b
 	_lap = UiKit.label("1/3", 44, UiKit.TEXT, true)
 	left_row.add_child(_stat(UiKit.caption("Runde", 18), _lap))
 	add_child(left)
+	details.append(left)
 	UiKit.pin(left, 0.0, 0.0, Vector2(pad, pad))
 
 	# Top right: time
@@ -63,6 +77,7 @@ func setup(r: Racer, all_racers: Array[Racer], track: TrackDefinition, narrow: b
 	_best.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	right_col.add_child(_best)
 	add_child(right)
+	details.append(right)
 	UiKit.pin(right, 1.0, 0.0, Vector2(-pad, pad))
 
 	# Bottom center: speed and boost
@@ -92,32 +107,32 @@ func setup(r: Racer, all_racers: Array[Racer], track: TrackDefinition, narrow: b
 	_boost.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	mid_col.add_child(_boost)
 	add_child(mid)
+	details.append(mid)
 	UiKit.pin(mid, 0.5, 1.0, Vector2(0, -pad))
 
-	# Bottom left: name with the color of the dragon
-	var tag := UiKit.card(UiKit.PANEL, 14, 10)
-	var tag_row := HBoxContainer.new()
-	tag_row.add_theme_constant_override("separation", 10)
-	tag.add_child(tag_row)
-	var dot := Panel.new()
-	dot.custom_minimum_size = Vector2(16, 16)
-	dot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var dot_box := UiKit.box(racer.def.body_color.lightened(0.25), 8, Color.WHITE, 2, 0)
-	dot_box.shadow_size = 0
-	dot.add_theme_stylebox_override("panel", dot_box)
-	tag_row.add_child(dot)
-	tag_row.add_child(UiKit.label(racer.display_name(), 22 if narrow else 24, UiKit.TEXT, true))
-	add_child(tag)
-	UiKit.pin(tag, 0.0, 1.0, Vector2(pad, -pad))
+	# Bottom left: the name of the dragon, written as if it lay on the ground of the world - no
+	# card, in the color of the dragon, slightly see-through and slanted
+	name_tag = UiKit.label(racer.display_name(), 38 if narrow else 46, racer.def.body_color.lightened(0.55), true)
+	name_tag.add_theme_constant_override("outline_size", 4)
+	name_tag.modulate.a = NAME_ALPHA
+	name_tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var lying := ShaderMaterial.new()
+	lying.shader = preload("res://shaders/ground_text.gdshader")
+	name_tag.material = lying
+	name_tag.resized.connect(func() -> void: lying.set_shader_parameter("extent", name_tag.size))
+	add_child(name_tag)
+	UiKit.pin(name_tag, 0.0, 1.0, Vector2(pad, -pad * 0.4))
+	lying.set_shader_parameter("extent", name_tag.get_minimum_size())
 
-	# Bottom right: track map
+	# Bottom right: the track miniature in 3D. It turns around the own dragon.
 	var map_card := UiKit.card(UiKit.PANEL, 18, 8)
-	_map = TrackMap.new()
-	var map_size := 150.0 if narrow else 210.0
+	_map = TrackView3D.new()
+	var map_size := 200.0 if narrow else 290.0
 	_map.custom_minimum_size = Vector2(map_size, map_size)
 	_map.line_color = track.color.lightened(0.3)
 	_map.line_width = 3.0
-	_map.set_outline(track.outline(5))
+	if racer.path != null:
+		_map.set_track(racer.path.pts)
 	map_card.add_child(_map)
 	add_child(map_card)
 	UiKit.pin(map_card, 1.0, 1.0, Vector2(-pad, -pad))
@@ -137,6 +152,31 @@ func setup(r: Racer, all_racers: Array[Racer], track: TrackDefinition, narrow: b
 	UiKit.pin(_big, 0.5, 0.45)
 
 	racer.message.connect(show_message)
+	set_details(Game.hud_details)
+
+
+## Shows or hides the extended display: place, lap, time, speed and boost.
+func set_details(on: bool) -> void:
+	for card in details:
+		card.visible = on
+
+
+## Turns the miniature so that the direction of the track at the own dragon points up. The first
+## time at once, then smoothly, so that a jump back onto the track does not flip the picture.
+func _turn_map(delta: float) -> void:
+	if racer.path == null:
+		return
+	var along := racer.path.tan_at(racer.offset)
+	var flat := Vector2(along.x, along.z)
+	if flat.length() < 0.05:
+		return
+	var wanted := flat.angle()
+	if _map_turned:
+		_map_angle = lerp_angle(_map_angle, wanted, minf(delta * TURN_RATE, 1.0))
+	else:
+		_map_angle = wanted
+		_map_turned = true
+	_map.set_view(racer.position, Vector2.from_angle(_map_angle))
 
 
 func _stat(caption: Label, value: Label) -> VBoxContainer:
@@ -175,8 +215,9 @@ func _process(delta: float) -> void:
 	var marks: Array[Dictionary] = []
 	for other in racers:
 		if other != racer and is_instance_valid(other):
-			marks.append({"pos": Vector2(other.position.x, other.position.z), "color": other.def.body_color.lightened(0.2), "radius": 5.5})
-	marks.append({"pos": Vector2(racer.position.x, racer.position.z), "color": racer.def.body_color.lightened(0.2), "radius": 6.5, "ring": true})
+			marks.append({"pos": other.position, "color": other.def.body_color.lightened(0.2), "radius": 4.5})
+	marks.append({"pos": racer.position, "color": racer.def.body_color.lightened(0.2), "radius": 9.0, "own": true})
+	_turn_map(delta)
 	_map.set_markers(marks)
 
 	_msg_time -= delta

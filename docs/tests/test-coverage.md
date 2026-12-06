@@ -1,6 +1,6 @@
 # DragonCheck – Test coverage
 
-As of: 2026-12-06 · 288 tests in 30 files, about 7600 individual checks, run time roughly one minute.
+As of: 2026-12-06 · 295 tests in 31 files, about 7700 individual checks, run time roughly one minute.
 
 ## Running
 
@@ -33,6 +33,7 @@ Script errors in the output also count as a failure.
 | `test_track_path` | 6 | track curve: length, distance along the track, nearest point, coordinate system |
 | `test_mesh_kit` | 7 | construction kit for models, all shaders load, materials |
 | `test_auto_scale` | 8 | "Flüssiges Bild": the rule that chooses the size of the 3D picture from frame times (shrinks, grows, trials under V-Sync, hitches), the size in the viewports, the setting |
+| `test_hud` | 7 | Version 1.21: the plain HUD (only miniature and name), the setting "Erweiterte Anzeige" and that it is remembered, the name at the lower edge; the miniature in 3D: fixed own place, turning, heights, rivals, drawing order |
 | `test_life` | 13 | Version 1.20: the lap of Burg Drachenfels leads through and around the castle, the castle can be flown through; moving life: lanes and circles (the computation of the shaders), options, groups of copies, shapes, life of every track, no obstacles, `--no-life`, things on the ground, vehicles in the streets, air lanes of Neonstadt |
 | `test_gfx` | 14 | graphics: levels build on each other, choosing levels and single steps (`--gfx`), what a level switches on in the environment, haze in split screen, sun and viewport, upscaling of large screens, VR keeps the graphics of before, the setting is saved and shown, dragons stay out of the bounced light |
 | `test_pigeons` | 8 | Taubenstadt: where "below a flock" is, pigeons coo at players only and in intervals, droppings fall, follow and hit, every hit dirties the dragon up to a limit and reaches skin and wings, no slowing down, computer dragons too, nothing in other worlds |
@@ -126,6 +127,13 @@ Script errors in the output also count as a failure.
 | LF-03 flying cars on air lanes in Neonstadt | `test_life.test_neonstadt_has_traffic_lanes_in_the_air`, `test_vehicles_keep_to_the_streets` |
 | LF-04 birds, unicorns and the like in the air | `test_life.test_every_track_has_life_that_fits`, `test_things_circle_around_their_centre`, `test_shapes` |
 | LF-05 scenery only | `test_life.test_life_is_scenery_and_can_be_left_out` (no obstacle added) |
+| HU-01 plain HUD by default | `test_hud.test_the_hud_is_plain_by_default`; how it looks: `docs/images/hud-plain.png`, `hud-split.png` |
+| HU-02 switch for the extended display | `test_hud.test_the_extended_display_shows_everything`, `test_ui` (rows of the settings); `docs/images/hud-extended.png` |
+| HU-03 off by default, remembered | `test_hud.test_the_setting_is_remembered_and_sits_in_the_settings` |
+| HU-04 the name lies at the lower edge | `test_hud.test_the_hud_is_plain_by_default` (no card, see-through, slanted, lower left); the look: by eye in the pictures |
+| MM-01 the miniature shows heights | `test_hud.test_heights_can_be_seen`, `test_the_miniature_fits_and_draws` |
+| MM-02 own place fixed, the track turns | `test_hud.test_the_own_place_is_fixed_and_the_track_turns`, `test_the_hud_turns_the_miniature_with_the_track`; in motion: not watched |
+| MM-03 rivals are shown | `test_hud.test_the_miniature_fits_and_draws` (rival drawn on top of the own arrow), `test_the_hud_turns_the_miniature_with_the_track` (both dragons marked, rival inside the frame) |
 | LF-06 cheap | `test_life.test_the_copies_are_drawn_in_groups` (few groups, no shadows, movement in the shader); the cost: measured, see the plan of version 1.20 |
 | PF-11 smaller picture when frames are slow | `test_auto_scale.test_slow_frames_make_the_picture_smaller`, `test_a_slow_machine_becomes_smooth_and_stays_calm`, `test_the_size_reaches_the_pictures`; the gain in the real game: measured, see the plan of version 1.19 |
 | PF-12 grows back | `test_auto_scale.test_the_picture_grows_back_when_there_is_room` |

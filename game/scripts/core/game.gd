@@ -23,6 +23,9 @@ var render_scale := 1.0
 ## Keeps the picture smooth by working out a smaller 3D picture when frames get slow (setting
 ## "Flüssiges Bild"). smooth = switched on by the player; the rule itself is AutoScale.
 var smooth := true
+## Setting "Erweiterte Anzeige": the HUD of a race also shows place, lap, time, speed and boost.
+## Off: only the name of the dragon and the track miniature.
+var hud_details := false
 var auto_scale := AutoScale.new()
 var _last_frame_usec := 0
 ## Command-line options (after "--"), e.g. --race=medieval --players=2 --shot=image.png
@@ -104,6 +107,10 @@ func boot(host: Node) -> void:
 	if opts.has("gfx") and not Gfx.set_from_text(String(opts["gfx"])):
 		push_warning("Unknown --gfx=%s. Levels: standard, high, ultra. Steps: %s" % [opts["gfx"], ", ".join(Gfx.STEPS)])
 	smooth = bool(Save.setting("auto_scale", true))
+	hud_details = bool(Save.setting("hud_details", false))
+	if opts.has("hud"):
+		# Test helper --hud=full|plain
+		hud_details = String(opts["hud"]) == "full"
 	if opts.has("auto-scale"):
 		# Test helper --auto-scale=on|off (on also in benchmark and screenshot runs)
 		smooth = String(opts["auto-scale"]) != "off"
@@ -194,6 +201,12 @@ func auto_scale_active() -> bool:
 
 
 ## Switches "Flüssiges Bild" on or off and remembers it. Off: back to full size at once.
+func set_hud_details(on: bool) -> void:
+	hud_details = on
+	Save.set_setting("hud_details", on)
+	get_tree().call_group("hud", "set_details", on)
+
+
 func set_auto_scale(on: bool) -> void:
 	smooth = on
 	Save.set_setting("auto_scale", on)

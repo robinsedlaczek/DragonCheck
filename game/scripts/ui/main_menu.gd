@@ -211,6 +211,7 @@ func _show_page(page: String) -> void:
 			menu.add_item("music", "Musik", true)
 			menu.add_item("graphics", "Grafik", true)
 			menu.add_item("smooth", "Flüssiges Bild", true)
+			menu.add_item("hud", "Erweiterte Anzeige", true)
 			menu.add_item("licenses", "Lizenzen")
 			if not Gfx.allowed:
 				menu.set_item_visible("graphics", false)
@@ -272,6 +273,8 @@ func _on_changed(id: String, direction: int) -> void:
 			Game.set_graphics((Gfx.level + direction + Gfx.level_count()) % Gfx.level_count())
 		"smooth":
 			Game.set_auto_scale(not Game.smooth)
+		"hud":
+			Game.set_hud_details(not Game.hud_details)
 	_refresh()
 
 
@@ -305,6 +308,7 @@ func _refresh() -> void:
 	menu.set_value("music", "an" if Music.enabled else "aus")
 	menu.set_value("graphics", Gfx.level_name())
 	menu.set_value("smooth", "an" if Game.smooth else "aus")
+	menu.set_value("hud", "an" if Game.hud_details else "aus")
 
 	var focus := -1
 	match menu.current_id():
@@ -346,6 +350,8 @@ func _refresh() -> void:
 			_info.text = Gfx.level_text() + " Die Änderung zeigt sich ab dem nächsten Rennen."
 		"smooth":
 			_info.text = "An: Wird das Bild ruckelig, berechnet das Spiel die Landschaft etwas kleiner und vergrößert sie – das Bild wird weicher, bleibt aber flüssig. Sobald wieder Luft ist, wird es wieder scharf."
+		"hud":
+			_info.text = "Aus: Im Rennen sind nur der Name des Drachen und die Streckenminiatur zu sehen. An: zusätzlich Platz, Runde, Zeit, beste Runde, Tempo und Schub."
 		"licenses":
 			_info.text = "Zeigt, welche Bestandteile anderer im Spiel stecken – die Spiel-Engine und die Instrumente der Musik – und ihre Lizenzen."
 		"back":
