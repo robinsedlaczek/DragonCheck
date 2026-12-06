@@ -315,3 +315,38 @@ func test_every_world_has_photographed_surfaces_from_hoch_on() -> void:
 	Game.opts.erase("autopilot")
 	Game.track_id = &"medieval"
 
+
+
+func test_standard_costs_what_the_graphics_cost_before_the_levels() -> void:
+	Gfx.set_level(0)
+	eq(int(Gfx.sun_shadow_filter()), int(RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM), "standard smooths the sun's shadows as before version 1.11 (medium)")
+	eq(int(Gfx.sun_shadow_filter()), int(ProjectSettings.get_setting("rendering/lights_and_shadows/directional_shadow/soft_shadow_filter_quality")), "that is the quality of the project settings")
+	near(Gfx.upscale_factor(3840.0 * 1080.0), 1.0, 0.001, "and works out every pixel")
+	Gfx.set_level(1)
+	eq(int(Gfx.sun_shadow_filter()), int(RenderingServer.SHADOW_QUALITY_SOFT_ULTRA), "'Hoch' has the finest shadows")
+	Gfx.set_level(Gfx.DEFAULT_LEVEL)
+
+
+func test_wolkenreich_is_clear_and_rich_in_contrast() -> void:
+	Game.opts["autopilot"] = "1"
+	Game.track_id = &"clouds"
+	Game.start_race(false)
+	var world := (Game.current as RaceScene).world
+	var env: Environment = null
+	var sun: DirectionalLight3D = null
+	for child in world.get_children():
+		if child is WorldEnvironment:
+			env = (child as WorldEnvironment).environment
+		if child is DirectionalLight3D:
+			sun = child
+	ok(env != null and sun != null, "Wolkenreich has its sky and its sun")
+	ok(env.fog_density <= 0.0001, "hardly any fog (%.5f; 0.00035 before)" % env.fog_density)
+	ok(not env.volumetric_fog_enabled, "no haze in the air")
+	ok(env.fog_aerial_perspective <= 0.2, "the distance does not fade into the sky")
+	ok(env.ambient_light_energy <= 0.9, "less light from all sides, so shadows are darker (%.2f; 1.3 before)" % env.ambient_light_energy)
+	ok(sun.light_energy >= 2.2, "a stronger sun (%.1f; 1.9 before)" % sun.light_energy)
+	ok(sun.light_energy / env.ambient_light_energy >= 2.5, "sun against shade: %.1f to 1 (1.5 to 1 before)" % (sun.light_energy / env.ambient_light_energy))
+	ok(env.glow_intensity <= 0.35, "less glow around bright things")
+	Game.close_current()
+	Game.opts.erase("autopilot")
+	Game.track_id = &"medieval"

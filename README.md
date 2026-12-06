@@ -28,6 +28,7 @@ computer, with two players in split screen, or in training. The game is played w
 | 1.15 New music for the dragon meadow: harp, flute and horn instead of strings | [requirements-v1.15.md](docs/requirements/requirements-v1.15.md) | [implementation-plan-v1.15.md](docs/plan/implementation-plan-v1.15.md) |
 | 1.16 Victory ceremony after the training too; a thundercloud washes the dragons after Taubenstadt | [requirements-v1.16.md](docs/requirements/requirements-v1.16.md) | [implementation-plan-v1.16.md](docs/plan/implementation-plan-v1.16.md) |
 | 1.17 Pigeons in a dragon's breath fall as roast chickens (fire) or frozen packs (ice) | [requirements-v1.17.md](docs/requirements/requirements-v1.17.md) | [implementation-plan-v1.17.md](docs/plan/implementation-plan-v1.17.md) |
+| 1.18 Why the picture stuttered (measured; "Standard" as fast as before again); Wolkenreich clearer | [requirements-v1.18.md](docs/requirements/requirements-v1.18.md) | [implementation-plan-v1.18.md](docs/plan/implementation-plan-v1.18.md) |
 | 1.11 More photorealistic graphics, as far as performance allows | [requirements-v1.11.md](docs/requirements/requirements-v1.11.md) | [implementation-plan-v1.11.md](docs/plan/implementation-plan-v1.11.md) |
 | 1.10 Animated splash screen | [requirements-v1.10.md](docs/requirements/requirements-v1.10.md) | [implementation-plan-v1.10.md](docs/plan/implementation-plan-v1.10.md) |
 

@@ -1,10 +1,10 @@
 shader_type spatial;
-// Sea of clouds from above: soft, bright, with rosy shadows.
+// Sea of clouds from above: bright tops, clearly shaded valleys.
 
 #include "noise.gdshaderinc"
 
 uniform vec3 light_color : source_color = vec3(1.0, 1.0, 1.0);
-uniform vec3 shade_color : source_color = vec3(0.78, 0.8, 0.95);
+uniform vec3 shade_color : source_color = vec3(0.58, 0.64, 0.9);
 
 varying vec3 wpos;
 
@@ -22,6 +22,6 @@ void fragment() {
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 	NORMAL = bump_normal(NORMAL, VERTEX, h, 2.2);
-	EMISSION = light_color * 0.16;
-	BACKLIGHT = vec3(0.45);
+	EMISSION = light_color * 0.05;
+	BACKLIGHT = vec3(0.25);
 }

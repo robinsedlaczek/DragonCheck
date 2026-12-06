@@ -1,6 +1,6 @@
 # DragonCheck – Test coverage
 
-As of: 2026-12-06 · 265 tests in 28 files, about 4500 individual checks, run time roughly one minute.
+As of: 2026-12-06 · 267 tests in 28 files, about 4500 individual checks, run time roughly one minute.
 
 ## Running
 
@@ -32,7 +32,7 @@ Script errors in the output also count as a failure.
 |-------|------:|------------------|
 | `test_track_path` | 6 | track curve: length, distance along the track, nearest point, coordinate system |
 | `test_mesh_kit` | 7 | construction kit for models, all shaders load, materials |
-| `test_gfx` | 12 | graphics: levels build on each other, choosing levels and single steps (`--gfx`), what a level switches on in the environment, haze in split screen, sun and viewport, upscaling of large screens, VR keeps the graphics of before, the setting is saved and shown, dragons stay out of the bounced light |
+| `test_gfx` | 14 | graphics: levels build on each other, choosing levels and single steps (`--gfx`), what a level switches on in the environment, haze in split screen, sun and viewport, upscaling of large screens, VR keeps the graphics of before, the setting is saved and shown, dragons stay out of the bounced light |
 | `test_pigeons` | 8 | Taubenstadt: where "below a flock" is, pigeons coo at players only and in intervals, droppings fall, follow and hit, every hit dirties the dragon up to a limit and reaches skin and wings, no slowing down, computer dragons too, nothing in other worlds |
 | `test_loading` | 5 | loading screens: the texts for every track and the meadow, covering and fading, a race and the way home load behind the screen, a second change while loading is ignored, the pause is lifted on entering, not in VR |
 | `test_splash` | 7 | splash screen: says "Lädt …" while the meadow is built; shown first and followed by the meadow, the music of the meadow begins under it; timeline (dark beginning, ring, dragon through the middle of the ring towards the viewer at flight speed, flaring ring, title letter by letter, line and small lines); skipping with a button or key (not in the first moment, not by a stick or F11, only once); when it is shown (normal start, not with test helpers, not in VR, `--splash`, `--no-splash`); no picture of the engine before it |
@@ -116,6 +116,8 @@ Script errors in the output also count as a failure.
 | A-60 house next to the stable | `test_departure.test_house_stands_left_of_the_stable`, `test_house_colors_door_windows_and_lettering` |
 | A-61 riders stroke their dragons | `test_departure.test_rider_walks_to_her_dragon_strokes_it_and_walks_back`, `test_rider_only_visits_when_the_dragon_can_be_visited`, `test_riders_visit_now_and_then_in_a_long_stay` |
 | A-62, A-63 chimney with moving smoke | `test_departure.test_chimney_with_moving_smoke` |
+| PF-10 "Standard" costs what the graphics cost before the levels | `test_gfx.test_standard_costs_what_the_graphics_cost_before_the_levels` (shadow smoothing of the project settings, every pixel); the frame rate itself: measured, see the plan of version 1.18 |
+| CL-01 more contrast, CL-02 less haze in Wolkenreich | `test_gfx.test_wolkenreich_is_clear_and_rich_in_contrast` (fog, haze, sun against shade, glow); how it looks: by eye, `docs/images/clouds-clear-*.png` |
 | PG-10 the breath hits the pigeons | `test_pigeons.test_the_game_knows_where_the_pigeons_fly` (every flying pigeon, on the circle of its flock, same clock as the picture), `test_fire_roasts_and_ice_freezes_the_pigeons_in_the_breath` (only pigeons inside the stream, only once, nothing without breath) |
 | PG-11 roast chicken by fire, PG-12 frozen pack by ice | `test_pigeons.test_fire_roasts_and_ice_freezes_the_pigeons_in_the_breath` (shape, label without a brand name, hint for the player, falls and disappears at the ground), `test_the_computers_dragon_hits_pigeons_too_but_says_nothing`; how the falling looks: by eye, not done yet |
 | CE-10 ceremony for a player alone | `test_ceremony.test_ceremony_for_a_dragon_alone` (training: podium, rider, king, no loser, result after it), `test_result_banner.test_training_and_ring_statistics` |

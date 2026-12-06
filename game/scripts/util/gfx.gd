@@ -149,8 +149,7 @@ static func apply_global() -> void:
 	RenderingServer.environment_set_ssil_quality(RenderingServer.ENV_SSIL_QUALITY_MEDIUM, true, 0.5, 4, 50.0, 300.0)
 	var fine_shadows := has(SHADOWS)
 	RenderingServer.directional_shadow_atlas_set_size(8192 if fine_shadows else 4096, true)
-	RenderingServer.directional_soft_shadow_filter_set_quality(
-		RenderingServer.SHADOW_QUALITY_SOFT_ULTRA if fine_shadows else RenderingServer.SHADOW_QUALITY_SOFT_HIGH)
+	RenderingServer.directional_soft_shadow_filter_set_quality(sun_shadow_filter())
 	RenderingServer.positional_soft_shadow_filter_set_quality(
 		RenderingServer.SHADOW_QUALITY_SOFT_HIGH if fine_shadows else RenderingServer.SHADOW_QUALITY_SOFT_LOW)
 	RenderingServer.environment_set_sdfgi_ray_count(RenderingServer.ENV_SDFGI_RAY_COUNT_16)
@@ -160,6 +159,15 @@ static func apply_global() -> void:
 	RenderingServer.environment_set_volumetric_fog_filter_active(true)
 	RenderingServer.camera_attributes_set_dof_blur_quality(RenderingServer.DOF_BLUR_QUALITY_MEDIUM, true)
 	RenderingServer.camera_attributes_set_dof_blur_bokeh_shape(RenderingServer.DOF_BOKEH_CIRCLE)
+
+
+## How finely the edge of the sun's shadows is smoothed. Without the step SHADOWS it is the
+## quality of the project settings - the one the game had before the levels existed. (Version 1.11
+## set it one step finer by mistake, which made "Standard" about 15 % slower.)
+static func sun_shadow_filter() -> RenderingServer.ShadowQuality:
+	if has(SHADOWS):
+		return RenderingServer.SHADOW_QUALITY_SOFT_ULTRA
+	return int(ProjectSettings.get_setting("rendering/lights_and_shadows/directional_shadow/soft_shadow_filter_quality", RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM)) as RenderingServer.ShadowQuality
 
 
 ## Edge smoothing of a viewport that shows the 3D world (the window, or one half of the split screen).

@@ -23,13 +23,15 @@ func build() -> void:
 
 	SkyKit.apply(self, {
 		"sky": {
-			"top_color": Color(0.16, 0.42, 0.95), "horizon_color": Color(1.0, 0.82, 0.86),
-			"ground_color": Color(0.95, 0.9, 0.95), "sun_color": Color(1.0, 0.95, 0.85),
-			"cloud_cover": 0.3, "cloud_shade": Color(0.75, 0.72, 0.9),
+			"top_color": Color(0.08, 0.3, 0.9), "horizon_color": Color(0.8, 0.86, 1.0),
+			"ground_color": Color(0.88, 0.9, 0.97), "sun_color": Color(1.0, 0.95, 0.85),
+			"cloud_cover": 0.3, "cloud_shade": Color(0.62, 0.64, 0.88),
 		},
-		"sun_dir": Vector3(0.35, 0.75, -0.4), "sun_color": Color(1.0, 0.96, 0.9), "sun_energy": 1.9,
-		"ambient": 1.3, "fog_color": Color(0.96, 0.88, 0.95), "fog_density": 0.00035, "aerial": 0.3,
-		"volumetric": 0.0003, "glow": 0.5, "shadow_distance": 900.0,
+		# A clear day above the clouds: hardly any fog, no haze, a strong sun and little light
+		# from all sides, so that islands, castle and rings stand out (version 1.18).
+		"sun_dir": Vector3(0.35, 0.75, -0.4), "sun_color": Color(1.0, 0.96, 0.9), "sun_energy": 2.3,
+		"ambient": 0.85, "fog_color": Color(0.84, 0.9, 1.0), "fog_density": 0.00008, "aerial": 0.15,
+		"volumetric": 0.0, "glow": 0.3, "shadow_distance": 900.0,
 	})
 	build_terrain(5200.0, 190, Mat.shader("cloudsea"))
 	_islands_and_castle()
