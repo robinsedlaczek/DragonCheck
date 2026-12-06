@@ -26,6 +26,7 @@ computer, with two players in split screen, or in training. The game is played w
 | 1.13 Loading screens | [requirements-v1.13.md](docs/requirements/requirements-v1.13.md) | [implementation-plan-v1.13.md](docs/plan/implementation-plan-v1.13.md) |
 | 1.14 Pigeons that coo and dirty the dragons; one look for menus and HUD | [requirements-v1.14.md](docs/requirements/requirements-v1.14.md) | [implementation-plan-v1.14.md](docs/plan/implementation-plan-v1.14.md) |
 | 1.15 New music for the dragon meadow: harp, flute and horn instead of strings | [requirements-v1.15.md](docs/requirements/requirements-v1.15.md) | [implementation-plan-v1.15.md](docs/plan/implementation-plan-v1.15.md) |
+| 1.16 Victory ceremony after the training too; a thundercloud washes the dragons after Taubenstadt | [requirements-v1.16.md](docs/requirements/requirements-v1.16.md) | [implementation-plan-v1.16.md](docs/plan/implementation-plan-v1.16.md) |
 | 1.11 More photorealistic graphics, as far as performance allows | [requirements-v1.11.md](docs/requirements/requirements-v1.11.md) | [implementation-plan-v1.11.md](docs/plan/implementation-plan-v1.11.md) |
 | 1.10 Animated splash screen | [requirements-v1.10.md](docs/requirements/requirements-v1.10.md) | [implementation-plan-v1.10.md](docs/plan/implementation-plan-v1.10.md) |
 
@@ -86,6 +87,8 @@ cards and stops on one of them.
   close behind the dragon, and further behind (as before). The choice is remembered.
 - Before every race a short **start sequence** plays on the dragon meadow: the riders walk from their
   house to their dragons, mount and fly off. A skips it.
+- After a race in Taubenstadt a **thundercloud** drifts over the victory ceremony and rains the
+  dirty dragons clean. The ceremony follows every race, also the training flown alone.
 - After a race there is a **victory ceremony**: the picture fades over to a festive platform above the
   start ring. The winner stands on the podium with a crown and a garland of flowers, hops and cheers,
   fireworks go off – and the loser stands next to it, crestfallen. After about 7 seconds (or with A)

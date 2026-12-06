@@ -120,14 +120,107 @@ func test_ceremony_after_a_real_finish() -> void:
 
 # ---------------------------------------------------------------- without a ceremony
 
-func test_no_ceremony_in_training() -> void:
+func test_ceremony_for_a_dragon_alone() -> void:
 	scene = make_race(&"medieval", 0, Game.Mode.TRAINING, false)
 	start_race(scene)
-	ok(not scene.wants_ceremony(), "one dragon alone gets no ceremony")
+	eq(scene.racers.size(), 1, "in training one dragon flies alone")
+	ok(not scene.wants_ceremony(), "no ceremony before it has finished")
 	scene.jump_to_ceremony(0)
-	eq(scene.state, RaceScene.State.RESULTS, "in training the result appears directly")
-	ok(scene.ceremony == null, "no ceremony scene")
+	eq(scene.state, RaceScene.State.CEREMONY, "the training ends with a ceremony too")
+	var c := scene.ceremony
+	ok(c != null and c.camera.current, "the picture shows the ceremony")
+	eq(c.winner.def.id, scene.racers[0].def.id, "the dragon stands on the podium")
+	ok(c.loser == null and c.loser_rider == null, "there is no loser")
+	ok(c.winner_rider != null and c.king != null, "its rider and the king are there")
+	ok(c.storm == null, "no thundercloud at the castle")
+	_run_seconds(Ceremony.INTRO + 0.5)
+	eq(scene.state, RaceScene.State.RESULTS, "then the result appears")
+	eq(Game.last_results.size(), 1, "with the one dragon")
 	near(Save.best_time(&"medieval"), 0.0, 0.001, "the invented time of the test helper is not saved as a best time")
+
+
+# ---------------------------------------------------------------- the thundercloud of Taubenstadt
+
+## Ends a race in Taubenstadt with dirty dragons and starts the ceremony.
+func _dirty_finish(mode: int, autopilot: bool) -> void:
+	scene = make_race(&"pigeons", 0, mode, autopilot)
+	start_race(scene)
+	for i in scene.racers.size():
+		scene.racers[i].add_soil(0.75 - 0.25 * i)
+	scene.jump_to_ceremony(0)
+
+
+func _storm_seconds(seconds: float) -> void:
+	var t := 0.0
+	while t < seconds:
+		step_race(scene)
+		t += STEP
+
+
+func test_thundercloud_washes_the_dragons_after_taubenstadt() -> void:
+	_dirty_finish(Game.Mode.SINGLE, true)
+	var c := scene.ceremony
+	near(c.winner.soil, 0.75, 0.001, "the winner arrives as dirty as it finished")
+	near(c.loser.soil, 0.5, 0.001, "and so does the loser")
+	ok(c.storm != null and c.storm.get_parent() == c, "a thundercloud belongs to the ceremony")
+	ok(c.storm.position.distance_to(Thundercloud.PLACE) > 20.0 and not c.storm.rain.emitting, "at first it is far away and dry")
+	_storm_seconds(Thundercloud.RAIN_FROM + 0.3)
+	near(c.storm.position.distance_to(Thundercloud.PLACE), 0.0, 0.5, "then it hangs above the dragons")
+	ok(c.storm.position.y > c.winner.position.y + 5.0 and absf(c.storm.position.x - Ceremony.WINNER_SPOT.x) < Thundercloud.HALF_SIZE.x and absf(c.storm.position.x - Ceremony.LOSER_SPOT.x) < Thundercloud.HALF_SIZE.x, "above both of them")
+	ok(c.storm.rain.emitting, "and it rains")
+	near(c.winner.soil, 0.75, 0.01, "the dirt is still there")
+	_storm_seconds(1.6)
+	between(c.winner.soil, 0.05, 0.7, "the rain washes the dirt off bit by bit (%.2f)" % c.winner.soil)
+	ok(c.loser.soil < 0.5, "the loser gets cleaner too")
+	ok(c.storm.claps >= 1, "it thunders")
+	_storm_seconds(Thundercloud.CLEAN_AT - c.time + 0.1)
+	near(c.winner.soil, 0.0, 0.001, "the winner is clean")
+	near(c.loser.soil, 0.0, 0.001, "the loser is clean")
+	ok(c.time < Ceremony.INTRO, "before the result appears")
+	for m in c.winner.soil_materials:
+		near(float(m.get_shader_parameter("soil")), 0.0, 0.001, "skin and wings show no dirt any more")
+	_storm_seconds(Thundercloud.LEAVE_FROM + Thundercloud.LEAVE_SECONDS - c.time + 0.2)
+	ok(not c.storm.rain.emitting and not c.storm.visible, "the rain stops and the cloud drifts away")
+	eq(c.storm.claps, Thundercloud.FLASHES.size(), "it thundered with every flash")
+	near(scene.racers[0].soil, 0.75, 0.001, "(the hidden racing dragon is not touched)")
+
+
+func test_thundercloud_in_every_game_mode() -> void:
+	for mode: int in [Game.Mode.TWO_PLAYER, Game.Mode.TRAINING]:
+		_dirty_finish(mode, mode != Game.Mode.TRAINING)
+		var c := scene.ceremony
+		ok(c != null and c.storm != null, "mode %d: the thundercloud comes" % mode)
+		near(c.winner.soil, 0.75, 0.001, "the dragon arrives dirty")
+		eq(c.loser == null, mode == Game.Mode.TRAINING, "alone in training, two dragons otherwise")
+		_storm_seconds(Thundercloud.CLEAN_AT + 0.1)
+		near(c.winner.soil, 0.0, 0.001, "and is rained clean")
+		if c.loser != null:
+			near(c.loser.soil, 0.0, 0.001, "like the other one")
+		free_scene(scene)
+		scene = null
+
+
+func test_thundercloud_only_after_taubenstadt_and_its_timeline() -> void:
+	for track in Tracks.all():
+		scene = make_race(track.id)
+		eq(scene.world.washes_at_ceremony(), track.id == &"pigeons", "%s: a thundercloud only after Taubenstadt" % track.id)
+		free_scene(scene)
+		scene = null
+	_finish(&"medieval", 0)
+	ok(scene.ceremony.storm == null, "no cloud at the castle")
+	near(Thundercloud.wetness_at(Thundercloud.RAIN_FROM), 0.0, 0.001, "nothing is washed before it rains")
+	near(Thundercloud.wetness_at(Thundercloud.CLEAN_AT), 1.0, 0.001, "everything is washed in the end")
+	ok(Thundercloud.CLEAN_AT < Thundercloud.RAIN_TO and Thundercloud.RAIN_TO < Ceremony.INTRO, "the rain ends before the result appears")
+	var last := -1.0
+	var rising := true
+	for i in 60:
+		var w := Thundercloud.wetness_at(i * 0.1)
+		rising = rising and w >= last
+		last = w
+	ok(rising, "the washing never goes backwards")
+	for at in Thundercloud.FLASHES:
+		ok(Thundercloud.raining_at(at), "lightning at %.1f s falls into the rain" % at)
+		ok(Thundercloud.flash_at(at + 0.02) > 0.3 and Thundercloud.flash_at(at - 0.05) < 0.001 and Thundercloud.flash_at(at + Thundercloud.FLASH_SECONDS + 0.05) < 0.001, "a flash is short and bright")
 
 
 func test_no_ceremony_in_vr_or_when_switched_off() -> void:

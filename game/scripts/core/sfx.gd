@@ -56,6 +56,9 @@ func _ready() -> void:
 	_streams["coo"] = _coo()
 	# A pigeon's dropping lands
 	_streams["splat"] = _noise(0.16, 0.12, func(k: float) -> float: return pow(1.0 - k, 2.0) * 0.8, 170.0, 60.0)
+	# The thundercloud of the victory ceremony: a rolling thunder and a few seconds of rain.
+	_streams["thunder"] = _noise(2.2, 0.035, func(k: float) -> float: return minf(k * 30.0, 1.0) * pow(1.0 - k, 1.6) * (0.75 + 0.25 * sin(k * 37.0)), 52.0, 34.0)
+	_streams["rain"] = _noise(4.6, 0.7, func(k: float) -> float: return sin(PI * pow(k, 0.7)) * 0.3, 0.0, 0.0)
 	_streams["wind_loop"] = _noise(2.0, 0.08, func(_k: float) -> float: return 0.6, 0.0, 0.0, true)
 	for i in 10:
 		var p := AudioStreamPlayer.new()

@@ -3,7 +3,10 @@ extends Node3D
 ## Victory ceremony after a race: a small festive platform with a winner's podium.
 ##
 ## The winner stands on the podium, wears a crown and a garland of flowers, hops and cheers.
-## The loser stands next to the podium with its head hanging and glances over now and then.
+## The loser stands next to the podium with its head hanging and glances over now and then
+## (after a race flown alone there is no loser).
+## The dragons arrive as dirty as they finished; after a race in Taubenstadt a thundercloud
+## (Thundercloud) rains them clean.
 ## Behind them a small firework display goes off. The node brings its own camera and lights, so it
 ## works in every world, also in dark ones. Local coordinates: the camera stands at +Z and looks
 ## towards -Z; the dragons face the camera.
@@ -33,6 +36,11 @@ var loser_rider: RiderVisual
 var king: RiderVisual
 var camera: Camera3D
 var fireworks: MultiMeshInstance3D
+## The thundercloud that washes the dragons (null on most tracks).
+var storm: Thundercloud
+## How dirty the dragons arrived (0..1).
+var winner_soil := 0.0
+var loser_soil := 0.0
 var time := 0.0
 ## Loudness of the bangs; set to false in tests.
 var sound := true
@@ -44,7 +52,7 @@ var _panel_share := 0.0
 var _rng := RandomNumberGenerator.new()
 
 
-func setup(winner_def: DragonDefinition, loser_def: DragonDefinition) -> void:
+func setup(winner_def: DragonDefinition, loser_def: DragonDefinition, soil_of_winner: float = 0.0, soil_of_loser: float = 0.0, with_storm: bool = false) -> void:
 	name = "Ceremony"
 	_rng.seed = 7
 	_platform()
@@ -62,6 +70,8 @@ func setup(winner_def: DragonDefinition, loser_def: DragonDefinition) -> void:
 	winner.rotation.y = PI
 	winner.cheer = 1.0
 	DragonDecor.decorate_winner(winner)
+	winner_soil = clampf(soil_of_winner, 0.0, 1.0)
+	winner.set_soil(winner_soil)
 
 	if loser_def != null:
 		loser = DragonVisual.new()
@@ -73,6 +83,12 @@ func setup(winner_def: DragonDefinition, loser_def: DragonDefinition) -> void:
 		# Turned a little towards the podium.
 		loser.rotation.y = PI - 0.85
 		loser.sad = 1.0
+		loser_soil = clampf(soil_of_loser, 0.0, 1.0)
+		loser.set_soil(loser_soil)
+	if with_storm:
+		storm = Thundercloud.new()
+		storm.sound = sound
+		add_child(storm)
 
 	var winner_rider_def := Riders.for_dragon(winner_def.id)
 	if winner_rider_def != null:
@@ -145,6 +161,12 @@ func _process(delta: float) -> void:
 	if loser != null:
 		# Mostly the loser looks at the ground; every few seconds it glances over at the winner.
 		loser.glance = -1.0 if fmod(time, 6.0) > 4.2 else 0.25
+	if storm != null:
+		storm.advance(delta)
+		var left := 1.0 - Thundercloud.wetness_at(time)
+		winner.set_soil(winner_soil * left)
+		if loser != null:
+			loser.set_soil(loser_soil * left)
 	_move_camera()
 	if sound:
 		_next_bang -= delta

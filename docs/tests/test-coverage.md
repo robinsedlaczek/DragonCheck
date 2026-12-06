@@ -1,6 +1,6 @@
 # DragonCheck – Test coverage
 
-As of: 2026-12-06 · 259 tests in 28 files, about 4400 individual checks, run time roughly one minute.
+As of: 2026-12-06 · 262 tests in 28 files, about 4450 individual checks, run time roughly one minute.
 
 ## Running
 
@@ -116,6 +116,9 @@ Script errors in the output also count as a failure.
 | A-60 house next to the stable | `test_departure.test_house_stands_left_of_the_stable`, `test_house_colors_door_windows_and_lettering` |
 | A-61 riders stroke their dragons | `test_departure.test_rider_walks_to_her_dragon_strokes_it_and_walks_back`, `test_rider_only_visits_when_the_dragon_can_be_visited`, `test_riders_visit_now_and_then_in_a_long_stay` |
 | A-62, A-63 chimney with moving smoke | `test_departure.test_chimney_with_moving_smoke` |
+| CE-10 ceremony for a player alone | `test_ceremony.test_ceremony_for_a_dragon_alone` (training: podium, rider, king, no loser, result after it), `test_result_banner.test_training_and_ring_statistics` |
+| CE-11 thundercloud after Taubenstadt, CE-12 rains the dragons clean | `test_ceremony.test_thundercloud_washes_the_dragons_after_taubenstadt` (the dirt comes along, the cloud arrives above both dragons, rain, thunder, clean before the result, cloud leaves), `test_thundercloud_only_after_taubenstadt_and_its_timeline`; how it looks in motion and sounds: by eye and ear, not done yet |
+| CE-13 in every game mode | `test_ceremony.test_thundercloud_in_every_game_mode` (two players, training), the test above (one player) |
 | MW-01 to MW-04 new piece for the meadow: different, fewer strings, cheerful, calm, epic | `test_music.test_meadow_piece_is_calm_cheerful_and_has_few_strings` (G major only, 75 quarter notes per minute, long notes, hardly any drums, one quiet part of bowed strings, harp, flute, horn, tuba and bells named, sound file as long as the piece), `test_sound_file_was_rendered_from_the_current_notes`; whether it sounds cheerful and epic: by ear, not done yet |
 | MU-10 calm music on the meadow (the piece of that time is the computed fallback since version 1.15) | `test_music.test_title_music_on_the_meadow`, `test_fallback_piece_of_the_meadow_is_calm_and_written_for_many_strings`, `test_string_sound_is_soft_wide_and_repeats_without_a_break`; how it sounds: by ear |
 | MU-11 many strings (replaced by MW-02 in version 1.15) | `test_music.test_fallback_piece_of_the_meadow_is_calm_and_written_for_many_strings`, `test_string_tone_is_mellow` |

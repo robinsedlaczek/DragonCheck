@@ -455,6 +455,11 @@ func flock_above(pos: Vector3) -> float:
 
 
 ## Pigeons coo at dragons flying below them and drop their droppings on them.
+## The pigeons dirty the dragons, so a thundercloud washes them at the ceremony.
+func washes_at_ceremony() -> bool:
+	return true
+
+
 func tick(racers: Array[Racer], delta: float) -> void:
 	_fall(delta)
 	for racer in racers:

@@ -28,6 +28,11 @@ func build() -> void:
 	pass
 
 
+## Does a thundercloud wash the dragons at the victory ceremony after a race here?
+func washes_at_ceremony() -> bool:
+	return false
+
+
 ## Called by the race every frame: what the world does with the dragons flying in it.
 func tick(_racers: Array[Racer], _delta: float) -> void:
 	pass

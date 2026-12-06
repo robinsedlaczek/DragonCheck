@@ -23,7 +23,7 @@ var watched: Array[Racer] = []
 ## The camera of each watched dragon (empty with a fixed test camera or in VR).
 var cameras: Array[ChaseCamera] = []
 var state: State = State.COUNTDOWN
-## The victory ceremony, once the race is over (null in training and before the finish).
+## The victory ceremony, once the race is over (null before the finish and in VR).
 var ceremony: Ceremony
 ## The result banner at the right edge, once the result is shown.
 var results: ResultBanner
@@ -424,10 +424,10 @@ func _end_race() -> void:
 		_finish_wait = 3.0
 
 
-## A ceremony follows every race with two dragons that somebody has finished. Not in VR and not
-## with the test option --no-ceremony.
+## A ceremony follows every race that somebody has finished - also the training, where a dragon
+## flies alone. Not in VR and not with the test option --no-ceremony.
 func wants_ceremony() -> bool:
-	if racers.size() < 2 or Game.vr_active or Game.opts.has("no-ceremony"):
+	if Game.vr_active or Game.opts.has("no-ceremony"):
 		return false
 	return winner() != null and winner().is_finished()
 
@@ -496,10 +496,13 @@ func _begin_ceremony() -> void:
 	if forward.length() < 0.1:
 		forward = Vector3.FORWARD
 	ceremony.transform = Transform3D(Basis.looking_at(forward.normalized(), Vector3.UP), ceremony_spot())
-	ceremony.setup(first.def, second.def)
+	ceremony.setup(first.def, second.def if second != null else null, first.soil, second.soil if second != null else 0.0, world.washes_at_ceremony())
 	# The riders got off: the racing dragons are hidden anyway.
 	ceremony.camera.make_current()
-	print("Ceremony: %s wins, %s looks on" % [first.display_name(), second.display_name()])
+	if second != null:
+		print("Ceremony: %s wins, %s looks on" % [first.display_name(), second.display_name()])
+	else:
+		print("Ceremony: %s is celebrated" % first.display_name())
 
 
 ## The ceremony uses the whole screen: take down the two half pictures.

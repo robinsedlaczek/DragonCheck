@@ -39,7 +39,8 @@ These points were open and are settled as follows:
    ("Platsch! Taubendreck!") and adds white splashes on the back and the wings of the dragon. After
    about eight hits the dragon is as dirty as it gets.
 4. **Only looks:** the dirt does not slow a dragon down. Computer dragons get dirty too. The dirt
-   stays for the victory ceremony and is gone at the next race.
+   stays for the victory ceremony (it really does since version 1.16, where a thundercloud washes
+   it off) and is gone at the next race.
 5. **The look of the panels:** the leather of the result banner (dark red at the top fading to night
    blue), its scales fading towards the text, a bold and a fine gold line along the border, corners
    cut at an angle like a shield. Headings get the gold line with the diamond of the banner. The

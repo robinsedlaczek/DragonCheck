@@ -195,9 +195,14 @@ func test_training_and_ring_statistics() -> void:
 	scene = make_race(&"medieval", 2, Game.Mode.TRAINING, false)
 	start_race(scene)
 	scene.jump_to_ceremony(0)
+	# The ceremony comes first (also in training).
+	var t := 0.0
+	while scene.state == RaceScene.State.CEREMONY and t < Ceremony.INTRO + 1.0:
+		step_race(scene)
+		t += STEP
 	var data := scene.results.data
 	eq(String(data["heading"]), "Training beendet", "training has its own heading")
 	eq(data["rows"].size(), 1, "one dragon")
 	ok(String(data["rows"][0]["detail"]).contains("Abgeprallt") and String(data["rows"][0]["detail"]).contains("Ringe verpasst"), "in Schwer the bounces and missed rings of the player are listed")
 	ok(String(data["difficulty"]).contains("Schwer"), "the difficulty level is named")
-	ok(scene.ceremony == null, "no ceremony in training - the banner stands in front of the race picture")
+	ok(scene.ceremony != null and scene.ceremony.loser == null, "training has a ceremony too, with the one dragon alone")
