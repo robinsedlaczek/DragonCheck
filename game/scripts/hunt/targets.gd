@@ -1,14 +1,18 @@
 class_name Targets
 extends Node3D
 ## The flying objects of a free flight. Every world has two kinds of its own: a common one and a
-## rare one that is worth more. Each object circles a point near the track. One that gets into
-## the breath of a dragon, or that a dragon touches, bursts and comes back elsewhere a little
-## later.
+## rare one that is worth more. Each object circles a point near the track and carries a pulsing
+## ring of light, so that it is seen from afar as something that gives points. One that gets
+## into the breath of a dragon, or that a dragon touches, is gone and comes back elsewhere a
+## little later.
 
 ## Seconds until a burst object is back.
 const RESPAWN := 7.0
-## Seconds an object takes to burst.
-const POP := 0.22
+## The objects are this much larger than the sizes in the table say.
+const BIGGER := 1.35
+## The ring of light around an object: its radius relative to the object, and how it pulses.
+const HALO := 1.75
+const HALO_PULSE := 0.14
 ## A dragon this close to the edge of an object has touched it.
 const TOUCH := 4.0
 ## How far beside the track, below and above it the objects fly.
@@ -21,48 +25,49 @@ const CEILING_CLEARANCE := 12.0
 
 const GOLD := Color(1.0, 0.8, 0.2)
 
-## The two kinds of every world: [common, rare]. name = what the player reads when one bursts,
-## shape = which mesh, size = its radius in meters, speed in m/s.
+## The two kinds of every world: [common, rare]. name = what the player reads when one is hit,
+## fire / ice = what it turns into when it is shot down (see Remains), shape = which mesh,
+## size = its radius in meters (times BIGGER), speed in m/s.
 const KINDS := {
 	&"medieval": [
-		{"name": "Papierdrache", "points": 10, "shape": &"kite", "color": Color(0.9, 0.2, 0.2), "accent": Color(1.0, 0.85, 0.2), "size": 2.6, "speed": 7.0},
-		{"name": "Goldener Wetterhahn", "points": 30, "shape": &"cock", "color": GOLD, "accent": Color(1.0, 0.55, 0.1), "size": 2.4, "speed": 12.0, "glow": 0.35},
+		{"name": "Papierdrache", "fire": &"scraps", "ice": &"block", "points": 10, "shape": &"kite", "color": Color(0.9, 0.2, 0.2), "accent": Color(1.0, 0.85, 0.2), "size": 2.6, "speed": 7.0},
+		{"name": "Goldener Wetterhahn", "fire": &"roast", "ice": &"pack", "points": 30, "shape": &"cock", "color": GOLD, "accent": Color(1.0, 0.55, 0.1), "size": 2.4, "speed": 12.0, "glow": 0.35},
 	],
 	&"scifi": [
-		{"name": "Lieferdrohne", "points": 10, "shape": &"drone", "color": Color(0.75, 0.8, 0.88), "accent": Color(0.2, 0.9, 1.0), "size": 2.4, "speed": 9.0},
-		{"name": "Leuchtkugel", "points": 30, "shape": &"orb", "color": Color(1.0, 0.3, 0.9), "accent": Color(0.3, 1.0, 0.9), "size": 2.2, "speed": 14.0, "glow": 1.6},
+		{"name": "Lieferdrohne", "fire": &"charred", "ice": &"block", "points": 10, "shape": &"drone", "color": Color(0.75, 0.8, 0.88), "accent": Color(0.2, 0.9, 1.0), "size": 2.4, "speed": 9.0},
+		{"name": "Leuchtkugel", "fire": &"sparks", "ice": &"iceball", "points": 30, "shape": &"orb", "color": Color(1.0, 0.3, 0.9), "accent": Color(0.3, 1.0, 0.9), "size": 2.2, "speed": 14.0, "glow": 1.6},
 	],
 	&"berlin": [
-		{"name": "Luftballon", "points": 10, "shape": &"balloon", "color": Color(0.95, 0.15, 0.2), "accent": Color(0.95, 0.95, 0.95), "size": 2.4, "speed": 5.0},
-		{"name": "Goldener Berliner", "points": 30, "shape": &"doughnut", "color": GOLD, "accent": Color(1.0, 0.97, 0.9), "size": 2.4, "speed": 11.0, "glow": 0.7},
+		{"name": "Luftballon", "fire": &"confetti", "ice": &"cone", "points": 10, "shape": &"balloon", "color": Color(0.95, 0.15, 0.2), "accent": Color(0.95, 0.95, 0.95), "size": 2.4, "speed": 5.0},
+		{"name": "Goldener Berliner", "fire": &"charred", "ice": &"cone", "points": 30, "shape": &"doughnut", "color": GOLD, "accent": Color(1.0, 0.97, 0.9), "size": 2.4, "speed": 11.0, "glow": 0.7},
 	],
 	&"silvester": [
-		{"name": "Rakete", "points": 10, "shape": &"rocket", "color": Color(0.9, 0.15, 0.2), "accent": Color(0.95, 0.95, 1.0), "size": 2.4, "speed": 13.0, "glow": 0.5},
-		{"name": "Goldrakete", "points": 30, "shape": &"rocket", "color": GOLD, "accent": Color(1.0, 0.5, 0.1), "size": 2.8, "speed": 18.0, "glow": 1.4},
+		{"name": "Rakete", "fire": &"fireworks", "ice": &"block", "points": 10, "shape": &"rocket", "color": Color(0.9, 0.15, 0.2), "accent": Color(0.95, 0.95, 1.0), "size": 2.4, "speed": 13.0, "glow": 0.5},
+		{"name": "Goldrakete", "fire": &"fireworks", "ice": &"block", "points": 30, "shape": &"rocket", "color": GOLD, "accent": Color(1.0, 0.5, 0.1), "size": 2.8, "speed": 18.0, "glow": 1.4},
 	],
 	&"volcano": [
-		{"name": "Lavabrocken", "points": 10, "shape": &"lump", "color": Color(0.22, 0.1, 0.07), "accent": Color(1.0, 0.4, 0.05), "size": 2.5, "speed": 8.0, "glow": 0.9},
-		{"name": "Feuervogel", "points": 30, "shape": &"bird", "color": Color(1.0, 0.45, 0.05), "accent": Color(1.0, 0.9, 0.3), "size": 2.6, "speed": 15.0, "glow": 1.5},
+		{"name": "Lavabrocken", "fire": &"sparks", "ice": &"stone", "points": 10, "shape": &"lump", "color": Color(0.22, 0.1, 0.07), "accent": Color(1.0, 0.4, 0.05), "size": 2.5, "speed": 8.0, "glow": 0.9},
+		{"name": "Feuervogel", "fire": &"egg", "ice": &"iced", "points": 30, "shape": &"bird", "color": Color(1.0, 0.45, 0.05), "accent": Color(1.0, 0.9, 0.3), "size": 2.6, "speed": 15.0, "glow": 1.5},
 	],
 	&"clouds": [
-		{"name": "Luftballon", "points": 10, "shape": &"balloon", "color": Color(0.2, 0.55, 1.0), "accent": Color(1.0, 1.0, 1.0), "size": 2.4, "speed": 5.0},
-		{"name": "Regenbogenballon", "points": 30, "shape": &"rainbow", "color": Color(1.0, 0.3, 0.3), "accent": Color(0.4, 0.3, 1.0), "size": 2.8, "speed": 9.0, "glow": 0.6},
+		{"name": "Luftballon", "fire": &"confetti", "ice": &"cone", "points": 10, "shape": &"balloon", "color": Color(0.2, 0.55, 1.0), "accent": Color(1.0, 1.0, 1.0), "size": 2.4, "speed": 5.0},
+		{"name": "Regenbogenballon", "fire": &"confetti", "ice": &"cone", "points": 30, "shape": &"rainbow", "color": Color(1.0, 0.3, 0.3), "accent": Color(0.4, 0.3, 1.0), "size": 2.8, "speed": 9.0, "glow": 0.6},
 	],
 	&"deathstar": [
-		{"name": "Spähsonde", "points": 10, "shape": &"probe", "color": Color(0.32, 0.34, 0.38), "accent": Color(1.0, 0.15, 0.1), "size": 2.3, "speed": 9.0},
-		{"name": "Kommandosonde", "points": 30, "shape": &"probe", "color": Color(0.85, 0.7, 0.25), "accent": Color(0.3, 1.0, 0.4), "size": 2.8, "speed": 14.0, "glow": 0.8},
+		{"name": "Spähsonde", "fire": &"charred", "ice": &"block", "points": 10, "shape": &"probe", "color": Color(0.32, 0.34, 0.38), "accent": Color(1.0, 0.15, 0.1), "size": 2.3, "speed": 9.0},
+		{"name": "Kommandosonde", "fire": &"charred", "ice": &"block", "points": 30, "shape": &"probe", "color": Color(0.85, 0.7, 0.25), "accent": Color(0.3, 1.0, 0.4), "size": 2.8, "speed": 14.0, "glow": 0.8},
 	],
 	&"pigeons": [
-		{"name": "Brieftaube", "points": 10, "shape": &"bird", "color": Color(0.86, 0.87, 0.9), "accent": Color(1.0, 1.0, 1.0), "size": 2.3, "speed": 11.0},
-		{"name": "Goldtaube", "points": 30, "shape": &"bird", "color": GOLD, "accent": Color(1.0, 0.95, 0.6), "size": 2.5, "speed": 15.0, "glow": 0.9},
+		{"name": "Brieftaube", "fire": &"roast", "ice": &"pack", "points": 10, "shape": &"bird", "color": Color(0.86, 0.87, 0.9), "accent": Color(1.0, 1.0, 1.0), "size": 2.3, "speed": 11.0},
+		{"name": "Goldtaube", "fire": &"roast", "ice": &"pack", "points": 30, "shape": &"bird", "color": GOLD, "accent": Color(1.0, 0.95, 0.6), "size": 2.5, "speed": 15.0, "glow": 0.9},
 	],
 	&"ice": [
-		{"name": "Schneeball", "points": 10, "shape": &"snowball", "color": Color(0.97, 0.98, 1.0), "accent": Color(0.8, 0.9, 1.0), "size": 2.3, "speed": 8.0, "glow": 0.15},
-		{"name": "Eiskristall", "points": 30, "shape": &"crystal", "color": Color(0.55, 0.85, 1.0), "accent": Color(0.9, 0.98, 1.0), "size": 2.6, "speed": 12.0, "glow": 1.3},
+		{"name": "Schneeball", "fire": &"drops", "ice": &"snowman", "points": 10, "shape": &"snowball", "color": Color(0.97, 0.98, 1.0), "accent": Color(0.8, 0.9, 1.0), "size": 2.3, "speed": 8.0, "glow": 0.15},
+		{"name": "Eiskristall", "fire": &"drops", "ice": &"snowflake", "points": 30, "shape": &"crystal", "color": Color(0.55, 0.85, 1.0), "accent": Color(0.9, 0.98, 1.0), "size": 2.6, "speed": 12.0, "glow": 1.3},
 	],
 	&"saturn": [
-		{"name": "Komet", "points": 10, "shape": &"comet", "color": Color(0.75, 0.9, 1.0), "accent": Color(0.3, 0.6, 1.0), "size": 2.4, "speed": 14.0, "glow": 1.2},
-		{"name": "Satellit", "points": 30, "shape": &"satellite", "color": Color(0.85, 0.75, 0.35), "accent": Color(0.15, 0.3, 0.8), "size": 2.8, "speed": 10.0, "glow": 0.4},
+		{"name": "Komet", "fire": &"star", "ice": &"iceball", "points": 10, "shape": &"comet", "color": Color(0.75, 0.9, 1.0), "accent": Color(0.3, 0.6, 1.0), "size": 2.4, "speed": 14.0, "glow": 1.2},
+		{"name": "Satellit", "fire": &"charred", "ice": &"block", "points": 30, "shape": &"satellite", "color": Color(0.85, 0.75, 0.35), "accent": Color(0.15, 0.3, 0.8), "size": 2.8, "speed": 10.0, "glow": 0.4},
 	],
 }
 ## The kinds of a world that has none of its own.
@@ -83,8 +88,10 @@ class Thing:
 	var size := 2.5
 	## Seconds until it is back (0 = it is there).
 	var rest := 0.0
-	var pop := 0.0
 	var grow := 1.0
+	## Set when it is hit: by the breath (true) or by touch (false).
+	var by_breath := false
+	var halo: MeshInstance3D
 
 	func position() -> Vector3:
 		return centre + Vector3(cos(angle) * orbit, sin(bob) * 3.0, sin(angle) * orbit)
@@ -99,6 +106,10 @@ var track_id: StringName = FALLBACK
 var things: Array[Thing] = []
 var rng := RandomNumberGenerator.new()
 var _meshes: Array[ArrayMesh] = []
+var _time := 0.0
+
+static var _halo_mesh: QuadMesh
+static var _halo_materials: Array[StandardMaterial3D] = []
 
 
 ## The two kinds of a track: [common, rare].
@@ -126,14 +137,61 @@ func setup(world_node: WorldBase, track: TrackPath, id: StringName) -> void:
 		for i in counts[k]:
 			var thing := Thing.new()
 			thing.kind = k
-			thing.size = float(kinds[k]["size"])
+			thing.size = size_of(kinds[k])
 			thing.node = MeshInstance3D.new()
 			thing.node.mesh = _meshes[k]
 			thing.node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			add_child(thing.node)
+			thing.halo = MeshInstance3D.new()
+			thing.halo.mesh = halo_mesh()
+			thing.halo.material_override = halo_material(k)
+			thing.halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			thing.node.add_child(thing.halo)
 			things.append(thing)
 			_place(thing)
 	_show(0.0)
+
+
+## Radius of an object of this kind in meters.
+static func size_of(kind: Dictionary) -> float:
+	return float(kind["size"]) * BIGGER
+
+
+## A square that carries the ring of light.
+static func halo_mesh() -> QuadMesh:
+	if _halo_mesh == null:
+		_halo_mesh = QuadMesh.new()
+		_halo_mesh.size = Vector2(2.0, 2.0)
+	return _halo_mesh
+
+
+## The ring of light of the common (0, white) and the rare kind (1, gold): it always faces the
+## camera and glows through fog and dusk.
+static func halo_material(kind: int) -> StandardMaterial3D:
+	if _halo_materials.is_empty():
+		var ring := Gradient.new()
+		ring.offsets = PackedFloat32Array([0.0, 0.55, 0.8, 0.9, 1.0])
+		ring.colors = PackedColorArray([Color(1, 1, 1, 0.1), Color(1, 1, 1, 0.16), Color(1, 1, 1, 1.0), Color(1, 1, 1, 0.5), Color(1, 1, 1, 0.0)])
+		var tex := GradientTexture2D.new()
+		tex.gradient = ring
+		tex.fill = GradientTexture2D.FILL_RADIAL
+		tex.fill_from = Vector2(0.5, 0.5)
+		tex.fill_to = Vector2(0.5, 0.0)
+		tex.width = 128
+		tex.height = 128
+		for color: Color in [Color(0.85, 0.97, 1.0), GOLD]:
+			var mat := StandardMaterial3D.new()
+			mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+			mat.albedo_color = color
+			mat.albedo_texture = tex
+			mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+			mat.billboard_keep_scale = true
+			mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+			mat.disable_fog = true
+			_halo_materials.append(mat)
+	return _halo_materials[kind]
 
 
 func kind_of(thing: Thing) -> Dictionary:
@@ -167,15 +225,14 @@ func _place(thing: Thing) -> void:
 	thing.bob = rng.randf() * TAU
 	thing.turn = speed / thing.orbit * (1.0 if rng.randf() < 0.5 else -1.0)
 	thing.rest = 0.0
-	thing.pop = 0.0
 	thing.grow = 0.0
 
 
 ## Moves the objects and brings burst ones back.
 func tick(delta: float) -> void:
+	_time += delta
 	for thing in things:
 		if thing.rest > 0.0:
-			thing.pop = maxf(thing.pop - delta, 0.0)
 			thing.rest -= delta
 			if thing.rest <= 0.0:
 				_place(thing)
@@ -188,23 +245,22 @@ func tick(delta: float) -> void:
 func _show(_delta: float) -> void:
 	for thing in things:
 		var node := thing.node
-		if thing.rest > 0.0 and thing.pop <= 0.0:
+		if thing.rest > 0.0:
 			node.visible = false
 			continue
 		node.visible = true
 		var size := thing.grow
-		if thing.rest > 0.0:
-			# Bursting: it swells for a moment.
-			size = 1.0 + (1.0 - thing.pop / POP) * 0.9
+		thing.halo.scale = Vector3.ONE * thing.size * HALO * (1.0 + HALO_PULSE * sin(_time * 4.0 + thing.bob))
 		# The nose (-z) points along the circle.
 		var ahead := Vector3(-sin(thing.angle), 0.0, cos(thing.angle)) * signf(thing.turn)
 		node.transform = Transform3D(Basis.looking_at(ahead, Vector3.UP).scaled(Vector3.ONE * maxf(size, 0.01)), thing.position())
 
 
-## Lets an object burst.
+## Takes an object away: it was shot down or touched. What is seen in its place is up to the
+## caller (see Hunt).
 func burst(thing: Thing) -> void:
 	thing.rest = RESPAWN
-	thing.pop = POP
+	thing.node.visible = false
 
 
 ## The objects this dragon shoots down or touches right now. They burst; the caller gives the
@@ -223,7 +279,9 @@ func hits_of(racer: Racer) -> Array[Thing]:
 		if d2 > far * far:
 			continue
 		var touch := TOUCH + thing.size
-		if d2 <= touch * touch or (racer.breathing and Breath.hits(origin, direction, p, thing.size)):
+		var touched := d2 <= touch * touch
+		if touched or (racer.breathing and Breath.hits(origin, direction, p, thing.size)):
+			thing.by_breath = not touched
 			burst(thing)
 			found.append(thing)
 	return found
@@ -245,7 +303,7 @@ static func mesh_for(kind: Dictionary) -> ArrayMesh:
 	var k := MeshKit.new()
 	var color: Color = kind["color"]
 	var accent: Color = kind["accent"]
-	var r := float(kind["size"])
+	var r := size_of(kind)
 	k.color = color
 	match kind["shape"]:
 		&"kite":

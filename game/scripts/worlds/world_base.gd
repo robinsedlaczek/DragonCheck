@@ -25,6 +25,8 @@ var life: Life
 ## The hunt for points of a free flight (null in a race). A world gives it the points for
 ## whatever of its own a dragon shoots down.
 var hunt: Hunt
+## Everything scattered over the world as copies of one mesh (trees, houses, rocks ...).
+var scattered: Array[MultiMeshInstance3D] = []
 var _obstacles: Dictionary = {}
 var _gate_proto: Node3D
 var _treat_proto: Node3D
@@ -235,6 +237,10 @@ func scatter(mesh: Mesh, transforms: Array[Transform3D], colors: Array[Color] = 
 	if not shadows:
 		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mmi)
+	# Where the copies stand is kept here too: without a graphics card (tests) a MultiMesh
+	# does not give its transforms back.
+	mmi.set_meta(&"transforms", transforms)
+	scattered.append(mmi)
 	return mmi
 
 

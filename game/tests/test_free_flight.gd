@@ -61,12 +61,6 @@ func _first(kind: int) -> Targets.Thing:
 	return null
 
 
-## Lets all rings rest, so that a flight through one does not change the points of a test.
-func _rest_rings() -> void:
-	for rest in scene.hunt._rest:
-		rest.fill(999.0)
-
-
 func _until_results(max_seconds: float = 30.0) -> void:
 	var t := 0.0
 	while scene.state != RaceScene.State.RESULTS and t < max_seconds:
@@ -123,6 +117,9 @@ func test_free_flight_sets_the_dragons_free() -> void:
 	ok(not r.hard, "the rules of the rings do not apply, whatever the difficulty")
 	near(r.corridor, Hunt.TERRITORY, 0.01, "it may fly far from the track")
 	eq(scene.highlights.size(), 0, "no ring is marked as the next one")
+	ok(not scene.gates.is_empty(), "(the track has rings)")
+	for gate in scene.gates:
+		ok(not gate.visible, "the rings are not shown in free flight")
 	near(Hunt.SECONDS, 120.0, 0.01, "a free flight lasts two minutes")
 	ok(hunt.running, "the clock runs after the start signal")
 	eq(hunt.score_of(r).points, 0, "it starts without points")
@@ -282,26 +279,6 @@ func test_the_rare_object_is_worth_more() -> void:
 	eq(hunt.score_of(r).points, 30, "30 points for the rare object")
 
 
-func test_a_burst_object_comes_back_elsewhere() -> void:
-	var hunt := _fly(&"clouds")
-	var targets := hunt.targets
-	var thing := _first(0)
-	var all := targets.count()
-	var where := thing.centre
-	targets.burst(thing)
-	eq(targets.count(), all - 1, "one object fewer")
-	targets.tick(0.1)
-	ok(thing.node.visible, "it is seen bursting for a moment")
-	targets.tick(Targets.POP + 0.1)
-	ok(not thing.node.visible, "then it is gone")
-	targets.tick(Targets.RESPAWN)
-	ok(thing.there(), "after a few seconds it is back")
-	eq(targets.count(), all, "all objects are there again")
-	ok(thing.centre.distance_to(where) > 1.0, "at another place")
-	targets.tick(0.5)
-	ok(thing.node.visible, "and can be seen")
-
-
 func test_a_series_of_hits_counts_double_and_triple() -> void:
 	var hunt := _fly(&"clouds")
 	var r := scene.racers[0]
@@ -350,60 +327,7 @@ func test_the_pigeons_of_taubenstadt_give_points() -> void:
 	eq(world.roasted + world.frozen, score.objects, "they are the pigeons that fell")
 
 
-# ---------------------------------------------------------------- Rings and treats
-
-func test_flying_through_a_ring_gives_points() -> void:
-	var hunt := _fly(&"clouds")
-	var r := scene.racers[0]
-	for thing in hunt.targets.things:
-		hunt.targets.burst(thing)
-	var g := 3
-	var centre := scene.path.pos_at(scene.gate_offsets[g])
-	var along := scene.path.tan_at(scene.gate_offsets[g])
-	var score := hunt.score_of(r)
-	hunt._last[0] = centre - along * 5.0
-	r.position = centre + along * 5.0
-	hunt.tick(0.01)
-	eq(score.rings, 1, "through the ring")
-	eq(score.points, Hunt.RING_POINTS, "5 points for a ring")
-	# Straight back through the same ring: it rests.
-	hunt._last[0] = centre + along * 5.0
-	r.position = centre - along * 5.0
-	hunt.tick(0.01)
-	eq(score.rings, 1, "the same ring does not count again at once")
-	r.position = centre - along * 5.0
-	hunt.tick(Hunt.RING_REST + 0.1)
-	hunt._last[0] = centre - along * 5.0
-	r.position = centre + along * 5.0
-	hunt.tick(0.01)
-	eq(score.rings, 2, "after its rest the ring counts again")
-	# The other direction counts as well (another ring).
-	var centre2 := scene.path.pos_at(scene.gate_offsets[5])
-	var along2 := scene.path.tan_at(scene.gate_offsets[5])
-	hunt._last[0] = centre2 + along2 * 4.0
-	r.position = centre2 - along2 * 4.0
-	hunt.tick(0.01)
-	eq(score.rings, 3, "against the direction of the track counts too")
-
-
-func test_past_a_ring_and_jumps_do_not_count() -> void:
-	var hunt := _fly(&"clouds")
-	var r := scene.racers[0]
-	for thing in hunt.targets.things:
-		hunt.targets.burst(thing)
-	var g := 4
-	var centre := scene.path.pos_at(scene.gate_offsets[g])
-	var along := scene.path.tan_at(scene.gate_offsets[g])
-	var beside := scene.path.frame_at(scene.gate_offsets[g]).x * (scene.gate_radius_at(g) + 6.0)
-	hunt._last[0] = centre + beside - along * 5.0
-	r.position = centre + beside + along * 5.0
-	hunt.tick(0.01)
-	eq(hunt.score_of(r).rings, 0, "past the ring on the outside: no points")
-	hunt._last[0] = centre - along * 60.0
-	r.position = centre + along * 60.0
-	hunt.tick(0.01)
-	eq(hunt.score_of(r).rings, 0, "a jump across the ring (put back onto the track) is not a flight through it")
-
+# ---------------------------------------------------------------- Treats and rings
 
 func test_a_treat_gives_points_and_the_turbo() -> void:
 	var hunt := _fly(&"clouds")
@@ -412,12 +336,203 @@ func test_a_treat_gives_points_and_the_turbo() -> void:
 		hunt.targets.burst(thing)
 	ok(not scene.treats.is_empty(), "the treats stay in the world")
 	r.position = scene.treats[0].position
-	hunt._last[0] = r.position
 	step_race(scene)
 	var score := hunt.score_of(r)
 	eq(score.treats, 1, "the treat is eaten")
-	ok(score.points >= Hunt.TREAT_POINTS, "3 points for a treat")
+	eq(score.points, Hunt.TREAT_POINTS, "3 points for a treat")
 	ok(r.boost > 0.0, "and the turbo as always")
+	eq(hunt.fx.last_text, "+3", "the points rise into the air")
+	ok(hunt.fx.bursts_shown >= 1, "and sparks fly")
+
+
+func test_the_rings_play_no_role() -> void:
+	var hunt := _fly(&"clouds")
+	var r := scene.racers[0]
+	for thing in hunt.targets.things:
+		hunt.targets.burst(thing)
+	# Straight through three rings, one after the other.
+	for g: int in [2, 3, 4]:
+		var s := scene.gate_offsets[g]
+		for step in 12:
+			r.position = scene.path.pos_at(s - 12.0 + step * 2.0)
+			hunt.tick(0.02)
+	eq(hunt.score_of(r).points, 0, "flying through rings gives no points")
+	var racing := make_training(&"clouds", 1, false, false)
+	ok(racing.gates[0].visible, "in a race the rings are shown as always")
+	free_scene(racing)
+
+
+# ---------------------------------------------------------------- Easy to see
+
+func test_every_object_carries_a_ring_of_light() -> void:
+	var hunt := _fly(&"clouds")
+	var common := _first(0)
+	var rare := _first(1)
+	for thing: Targets.Thing in [common, rare]:
+		ok(thing.halo != null and thing.halo.get_parent() == thing.node, "the object has a halo")
+		var mat := thing.halo.material_override as StandardMaterial3D
+		eq(mat.billboard_mode, BaseMaterial3D.BILLBOARD_ENABLED, "it always faces the player")
+		eq(mat.blend_mode, BaseMaterial3D.BLEND_MODE_ADD, "it glows")
+	ok(common.halo.material_override != rare.halo.material_override, "common and rare objects have rings of different colors")
+	var gold := (rare.halo.material_override as StandardMaterial3D).albedo_color
+	ok(gold.r > gold.b + 0.3, "the ring of the rare object is golden")
+	hunt.targets.tick(0.4)
+	ok(common.halo.scale.x > common.size * 1.4, "the ring is clearly larger than the object")
+	var sizes := {}
+	for i in 12:
+		hunt.targets.tick(0.1)
+		sizes[snappedf(common.halo.scale.x, 0.01)] = true
+	ok(sizes.size() >= 4, "the ring pulses")
+	near(common.size, float(Targets.kinds_of(&"clouds")[0]["size"]) * Targets.BIGGER, 0.001, "the objects are larger than before")
+	ok(Targets.BIGGER >= 1.3, "by about a third")
+
+
+func test_points_rise_into_the_air_where_they_are_won() -> void:
+	var hunt := _fly(&"clouds")
+	var r := scene.racers[0]
+	var thing := _first(1)
+	_only(thing)
+	_aim(r, thing)
+	var at := thing.position()
+	r.breathing = true
+	hunt.tick(0.01)
+	eq(hunt.fx.labels.size(), 1, "a number appears")
+	var label: Label3D = hunt.fx.labels[0]["node"]
+	eq(label.text, "+30", "it says how many points")
+	ok(label.position.distance_to(at) < thing.size + 4.0, "at the place of the hit")
+	ok(label.billboard == BaseMaterial3D.BILLBOARD_ENABLED and label.no_depth_test, "it faces the player and nothing hides it")
+	var y := label.position.y
+	hunt.fx.tick(0.3)
+	ok(label.position.y > y + 0.5, "it rises")
+	hunt.fx.tick(HuntFx.LABEL_SECONDS)
+	eq(hunt.fx.labels.size(), 0, "and is gone after a moment")
+	# In a series the number says so.
+	var next := _first(0)
+	_only(next)
+	_aim(r, next)
+	hunt.tick(0.01)
+	eq(hunt.fx.last_text, "+20 ×2", "the factor of a series is shown")
+
+
+func test_a_touched_object_bursts_in_sparks() -> void:
+	var hunt := _fly(&"clouds")
+	var r := scene.racers[0]
+	var thing := _first(0)
+	_only(thing)
+	r.breathing = false
+	r.position = thing.position() + Vector3(2.0, 0, 0)
+	hunt.tick(0.01)
+	ok(not thing.by_breath, "(touched, not shot)")
+	ok(not thing.node.visible, "the object is gone at once")
+	eq(hunt.fx.bursts.size(), 1, "sparks fly")
+	eq(hunt.remains.made.size(), 0, "it does not turn into anything")
+	eq(hunt.fx.last_text, "+10", "the points are shown")
+	hunt.fx.tick(HuntFx.BURST_SECONDS + 0.4)
+	eq(hunt.fx.bursts.size(), 0, "the sparks are cleared away")
+
+
+func test_an_object_comes_back_elsewhere() -> void:
+	var hunt := _fly(&"clouds")
+	var targets := hunt.targets
+	var thing := _first(0)
+	var all := targets.count()
+	var where := thing.centre
+	targets.burst(thing)
+	eq(targets.count(), all - 1, "one object fewer")
+	ok(not thing.node.visible, "it is gone")
+	targets.tick(Targets.RESPAWN + 0.1)
+	ok(thing.there(), "after a few seconds it is back")
+	eq(targets.count(), all, "all objects are there again")
+	ok(thing.centre.distance_to(where) > 1.0, "at another place")
+	targets.tick(0.5)
+	ok(thing.node.visible, "and can be seen")
+
+
+# ---------------------------------------------------------------- Remains
+
+func test_every_kind_turns_into_something_by_fire_and_by_ice() -> void:
+	var sorts := Remains.all()
+	var used := {}
+	for track in Tracks.all():
+		for kind: Dictionary in Targets.kinds_of(track.id):
+			ok(kind.has("fire") and kind.has("ice"), "%s: the table says what it becomes" % kind["name"])
+			for fire: bool in [true, false]:
+				var what := Remains.of(kind, fire)
+				ok(sorts.has(what), "%s by %s becomes something the game knows (%s)" % [kind["name"], "fire" if fire else "ice", what])
+				used[what] = true
+			ok(Remains.of(kind, true) != Remains.of(kind, false), "%s: fire and ice give different remains" % kind["name"])
+	ok(used.size() >= 12, "the worlds have remains of their own (%d sorts)" % used.size())
+	for what in Remains.SHAPES:
+		var mesh := Remains.shape(what)
+		ok(mesh.get_surface_count() > 0, "%s has a shape" % what)
+		between(mesh.get_aabb().get_longest_axis_size(), 1.0, 4.5, "%s is about one meter in radius" % what)
+	var cock: Dictionary = Targets.kinds_of(&"medieval")[1]
+	eq([Remains.of(cock, true), Remains.of(cock, false)], [&"roast", &"pack"], "the weathercock becomes a roast chicken or a frozen pack")
+	var snowball: Dictionary = Targets.kinds_of(&"ice")[0]
+	eq(Remains.of(snowball, false), &"snowman", "ice turns the snowball into a snowman")
+	var balloon: Dictionary = Targets.kinds_of(&"berlin")[0]
+	eq([Remains.of(balloon, true), Remains.of(balloon, false)], [&"confetti", &"cone"], "a balloon bursts into confetti or becomes an ice-cream cone")
+
+
+func test_a_shot_object_turns_into_its_remains() -> void:
+	# The weathercock of the castle: Glut (fire) roasts it, Azur (ice) freezes it.
+	for fire: bool in [true, false]:
+		Game.dragon_ids[0] = &"ember" if fire else &"azur"
+		var hunt := _fly(&"medieval")
+		var r := scene.racers[0]
+		eq(r.def.breath == DragonDefinition.BreathKind.FIRE, fire, "(a dragon with %s)" % ("fire" if fire else "ice"))
+		var thing := _first(1)
+		_only(thing)
+		_aim(r, thing)
+		var at := thing.position()
+		r.breathing = true
+		hunt.tick(0.01)
+		ok(thing.by_breath, "the object was shot")
+		ok(not thing.node.visible, "the object itself is gone")
+		eq(hunt.remains.last, &"roast" if fire else &"pack", "it has turned into %s" % ("a roast chicken" if fire else "a frozen pack"))
+		eq(hunt.remains.falling.size(), 1, "the remains are in the air")
+		var node: Node3D = hunt.remains.falling[0]["node"]
+		ok(node.position.distance_to(at) < 1.0, "where the object was")
+		ok(node is MeshInstance3D and (node as MeshInstance3D).mesh == Remains.shape(hunt.remains.last), "with their own shape")
+		for i in 20:
+			hunt.remains.tick(0.05)
+		ok(node.position.y < at.y - 2.0, "they fall")
+		for i in 100:
+			hunt.remains.tick(0.05)
+		eq(hunt.remains.falling.size(), 0, "and are gone at the ground or after a few seconds")
+		free_scene(scene)
+		scene = null
+	Game.dragon_ids[0] = &"ember"
+
+
+func test_every_sort_of_remains_can_be_made() -> void:
+	var hunt := _fly(&"clouds")
+	var remains := hunt.remains
+	var thing := _first(0)
+	var at := Vector3(0, 300, 0)
+	for what in Remains.all():
+		var kind := {"fire": what, "ice": what, "color": Color.RED, "accent": Color.WHITE}
+		var falling := remains.falling.size()
+		var bursts := hunt.fx.bursts_shown
+		eq(remains.drop(kind, thing.node.mesh, thing.size, at, true, Vector3.ZERO), what, "%s is made" % what)
+		if Remains.BURSTS.has(what):
+			eq(remains.falling.size(), falling, "%s is a burst: nothing falls" % what)
+			ok(hunt.fx.bursts_shown > bursts, "%s: particles fly" % what)
+		else:
+			eq(remains.falling.size(), falling + 1, "%s falls" % what)
+			var node: Node3D = remains.falling[-1]["node"]
+			ok(node is MeshInstance3D and (node as MeshInstance3D).mesh != null, "%s has a shape" % what)
+	var charred: MeshInstance3D = null
+	var block: MeshInstance3D = null
+	for entry in remains.falling:
+		if entry["what"] == &"charred":
+			charred = entry["node"]
+		if entry["what"] == &"block":
+			block = entry["node"]
+	ok(charred.mesh == thing.node.mesh and charred.material_override != null, "charred: the object itself, blackened")
+	ok(charred.get_child_count() == 1 and charred.get_child(0) is GPUParticles3D, "and burning")
+	ok(block.mesh == thing.node.mesh and block.get_child(0) is MeshInstance3D, "block: the object inside a block of ice")
+	eq(int(remains.made[&"roast"]), 1, "the game counts what was made")
 
 
 # ---------------------------------------------------------------- End and result
@@ -426,7 +541,6 @@ func test_when_the_time_is_up_the_result_is_shown() -> void:
 	Game.opts["hunt-seconds"] = "2"
 	var hunt := _fly(&"clouds")
 	near(hunt.seconds, 2.0, 0.001, "(test helper: a short flight)")
-	_rest_rings()
 	hunt.scores[0].points = 77
 	hunt.scores[0].objects = 6
 	var t := 0.0
@@ -469,7 +583,6 @@ func test_two_players_hunt_against_each_other() -> void:
 	eq(scene.huds.size(), 2, "two displays")
 	for i in 2:
 		ok(scene.racers[i].free and scene.racers[i].player == i, "player %d flies freely" % (i + 1))
-	_rest_rings()
 	hunt.scores[1].points = 40
 	hunt.scores[0].points = 15
 	step_race(scene)

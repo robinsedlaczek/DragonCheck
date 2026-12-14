@@ -62,6 +62,9 @@ func _ready() -> void:
 		add_child(hunt)
 		hunt.setup(self)
 		hunt.time_up.connect(_on_time_up)
+		# The rings play no role in free flight: they are not shown.
+		for gate in gates:
+			gate.visible = false
 	_ui = Game.ui_layer(self)
 	_setup_views()
 	_setup_highlights()
@@ -593,12 +596,12 @@ func _show_hunt_results(order: Array) -> void:
 	var top := hunt.score_of(order[0]).points
 	for r: Racer in order:
 		var score := hunt.score_of(r)
-		print("Result: %d.   %s   %d points  (objects %d, rings %d, treats %d, best series %d)" % [
-			r.place, r.display_name(), score.points, score.objects, score.rings, score.treats, score.best_series])
+		print("Result: %d.   %s   %d points  (objects %d, treats %d, best series %d)" % [
+			r.place, r.display_name(), score.points, score.objects, score.treats, score.best_series])
 		rows.append({
 			"place": r.place, "name": r.display_name(), "time": "%d Punkte" % score.points, "color": r.def.body_color,
 			"winner": score.points == top and score.points > 0,
-			"lap": "Abgeschossen: %d  ·  Ringe: %d  ·  Leckerlis: %d" % [score.objects, score.rings, score.treats],
+			"lap": "Abgeschossen: %d  ·  Leckerlis: %d" % [score.objects, score.treats],
 			"detail": "Beste Serie: ×%d" % score.best_series if score.best_series > 1 else "",
 		})
 		Game.last_results.append({"place": r.place, "dragon": r.def.id, "points": score.points})
@@ -662,7 +665,7 @@ func _set_paused(paused: bool) -> void:
 		_pause.add_line("RT / A: Gas     B: Bremse", 26, Color(0.85, 0.88, 0.95))
 		_pause.add_line("LT: Feuer oder Eis speien     RB: Ansicht wechseln", 26, Color(0.85, 0.88, 0.95))
 		if hunt != null:
-			_pause.add_line("Freiflug: Flugobjekte abschießen, durch Ringe fliegen, Leckerlis fressen", 24, UiKit.GOLD)
+			_pause.add_line("Freiflug: Flugobjekte abschießen (die mit dem Lichtring), Leckerlis fressen", 24, UiKit.GOLD)
 		var menu := _pause.add_menu()
 		menu.add_item("resume", "Weiter")
 		menu.add_item("again", "Neu starten")

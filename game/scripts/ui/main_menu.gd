@@ -370,7 +370,7 @@ func _refresh() -> void:
 				_info.text = "Die besten Rennzeiten und die meisten Freiflug-Punkte jeder Strecke."
 		"kind":
 			if Game.free_flight:
-				_info.text = "Freiflug: %d Minuten frei durch die Welt fliegen und Punkte sammeln. Flugobjekte mit Feuer oder Eis abschießen (LT), durch Ringe fliegen, Leckerlis fressen. Treffer kurz nacheinander zählen doppelt und dreifach." % int(Hunt.SECONDS / 60.0)
+				_info.text = "Freiflug: %d Minuten frei durch die Welt fliegen und Punkte sammeln. Flugobjekte mit Lichtring mit Feuer oder Eis abschießen (LT) und Leckerlis fressen. Treffer kurz nacheinander zählen doppelt und dreifach. Bäume und Häuser fangen Feuer oder vereisen." % int(Hunt.SECONDS / 60.0)
 			else:
 				_info.text = "Rennen: die Runden der Strecke fliegen, ohne Computergegner."
 		"players":

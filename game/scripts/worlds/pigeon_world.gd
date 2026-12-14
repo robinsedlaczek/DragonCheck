@@ -560,6 +560,7 @@ func _breathe_on_pigeons(racer: Racer) -> void:
 	var direction := racer.forward()
 	var fire := racer.def.breath == DragonDefinition.BreathKind.FIRE
 	var hit := 0
+	var last_hit := Vector3.INF
 	for flock in flocks.size():
 		var f := flocks[flock]
 		# A flock too far from the stream is not looked at pigeon by pigeon.
@@ -575,8 +576,9 @@ func _breathe_on_pigeons(racer: Racer) -> void:
 			_pigeon_mm.set_instance_transform(index, Transform3D(Basis.IDENTITY.scaled(Vector3.ZERO), _fly_centre[index]))
 			_let_fall(at, fire, direction * racer.speed * 0.35)
 			hit += 1
+			last_hit = at
 	if hit > 0 and hunt != null:
-		hunt.shot(racer, Hunt.PIGEON_POINTS * hit, "Taube" if hit == 1 else "%d Tauben" % hit, false, hit)
+		hunt.shot(racer, Hunt.PIGEON_POINTS * hit, "Taube" if hit == 1 else "%d Tauben" % hit, false, hit, last_hit + Vector3(0, 3.0, 0))
 	if hit > 0 and racer.player >= 0:
 		Sfx.play("flap", -6.0, 0.7 if fire else 1.4)
 		if fire:

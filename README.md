@@ -34,6 +34,7 @@ computer, with two players in split screen, or in training. The game is played w
 | 1.21 A plain HUD (extended display as a setting); the track miniature in 3D that turns | [requirements-v1.21.md](docs/requirements/requirements-v1.21.md) | [implementation-plan-v1.21.md](docs/plan/implementation-plan-v1.21.md) |
 | 1.22 Two new tracks: Gletscherland (ice, polar bears, penguins) and Saturnringe (asteroids that hit the dragons) | [requirements-v1.22.md](docs/requirements/requirements-v1.22.md) | [implementation-plan-v1.22.md](docs/plan/implementation-plan-v1.22.md) |
 | 1.23 Free flight with a hunt for points (in the training), training for two players, a board of the best results that is kept | [requirements-v1.23.md](docs/requirements/requirements-v1.23.md) | [implementation-plan-v1.23.md](docs/plan/implementation-plan-v1.23.md) |
+| 1.24 Free flight without rings; flying objects with a ring of light, points shown where they are won; shot objects turn into something that fits the world; the breath sets trees and buildings on fire or ices them | [requirements-v1.24.md](docs/requirements/requirements-v1.24.md) | [implementation-plan-v1.24.md](docs/plan/implementation-plan-v1.24.md) |
 | 1.11 More photorealistic graphics, as far as performance allows | [requirements-v1.11.md](docs/requirements/requirements-v1.11.md) | [implementation-plan-v1.11.md](docs/plan/implementation-plan-v1.11.md) |
 | 1.10 Animated splash screen | [requirements-v1.10.md](docs/requirements/requirements-v1.10.md) | [implementation-plan-v1.10.md](docs/plan/implementation-plan-v1.10.md) |
 
@@ -89,17 +90,31 @@ Two minutes of flying freely through a world (up to about 300 m from the track) 
 - **Flying objects:** every world has two kinds of its own, a common one (10 points) and a rare one
   (30 points) – paper kites and a golden weathercock over the castle, balloons and a golden doughnut
   over Berlin, snowballs and ice crystals in Gletscherland, comets and satellites in the Saturnringe
-  and so on. The breath of the dragon (LT) shoots them down; flying into one counts as well. In
+  and so on. Each one carries a pulsing ring of light (white, the rare one golden), so that it is
+  seen from afar. The breath of the dragon (LT) shoots them down; flying into one counts as well. In
   Taubenstadt every pigeon of the flocks gives 5 points.
+- **Shot down:** an object that is shot turns into something else that falls from the sky – by fire
+  something else than by ice, fitting the world: the golden weathercock becomes a roast chicken or a
+  frozen pack, a balloon bursts into confetti or becomes an ice-cream cone, a snowball melts into
+  drops or becomes a snowman, a rocket goes off as fireworks or falls as a dud in a block of ice,
+  a comet becomes a shooting star or a lump of ice. An object that is only touched bursts in sparks.
+- **Points in the air:** where points are won, the number rises as glowing writing ("+30 ×2").
 - **Series:** objects shot down within 4 seconds of each other count double, from the third on triple.
-- **Rings:** flying through a ring of the track gives 5 points (the same ring again after 15 seconds).
 - **Treats:** 3 points and the turbo.
+- **The rings play no role** in free flight and are not shown.
+- **Fire and ice on the world:** trees, buildings and rocks in a stream of fire start to burn, in a
+  stream of ice they are iced over (for about 20 seconds; fire melts ice, ice puts out fire). It
+  gives no points – it is just for fun.
 
 Points and the time left are always on the screen; the miniature shows the flying objects as dots.
 For two players the flight runs on the split screen, and whoever has more points wins. Free flight is
 part of the training for now; it becomes a mode of the real game after it has been tried out.
 
-![The flying objects of the ten worlds](docs/images/free-flight-objects.png)
+![Flying objects with their ring of light, and what a shot one turns into](docs/images/free-flight-objects.png)
+
+![Balloon and golden doughnut turned into ice-cream cones by ice](docs/images/free-flight-remains.png)
+
+![Trees on fire and iced over](docs/images/free-flight-blaze.png)
 
 ## Rules of the game
 
@@ -376,10 +391,12 @@ tools/godot.sh -- --race=pigeons --autopilot --auto-scale=on --auto-scale-log
 # Without the moving background life of the worlds (to measure what it costs)
 tools/godot.sh -- --race=scifi --autopilot --no-life
 # Training for two players; free flight (--hunt-seconds=<s>: another length); --show-targets puts one
-# flying object of each kind in front of a camera
+# flying object of each kind in front of a camera, --show-remains=fire|ice hangs below each what it
+# turns into, --show-blaze=fire|ice|both sets what stands ahead of the dragon on fire or ices it
 tools/godot.sh -- --race=clouds --training --players=2
 tools/godot.sh -- --race=ice --free-flight --autopilot --split --breath
-tools/godot.sh -- --race=berlin --free-flight --autopilot --show-targets
+tools/godot.sh -- --race=berlin --free-flight --autopilot --show-targets --show-remains=ice --shot-delay=10
+tools/godot.sh -- --race=berlin --free-flight --show-blaze=both
 # A page of the main menu: --page=training|board|settings|race1|race2|licenses
 tools/godot.sh -- --no-splash --page=board
 # The HUD with (full) or without (plain) the extended display, whatever the setting says

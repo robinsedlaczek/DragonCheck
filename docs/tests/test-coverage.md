@@ -1,6 +1,6 @@
 # DragonCheck – Test coverage
 
-As of: 2026-12-14 · 343 tests in 34 files, about 11200 individual checks, run time roughly two minutes.
+As of: 2026-12-14 · 357 tests in 35 files, about 29200 individual checks, run time roughly two minutes.
 
 ## Running
 
@@ -63,7 +63,8 @@ Script errors in the output also count as a failure.
 | `test_result_banner` | 8 | result banner: right edge over the full height, no darkening, order and tidiness of the contents, emphasis of the winner, new best time, dragon look, real result after a race, training |
 | `test_benchmark` | 18 | benchmark run for the frame rate: metrics from frame times, traffic-light rating, detecting a cap, scene list, report, split screen with AI pilots, reduced 3D image, headless mini benchmark run |
 
-| `test_free_flight` | 24 | free flight: the training as a race or a free flight for one or two players, the dragons set free (territory, no laps, no ring rules), the clock, two kinds of flying objects in every world and where they fly, shooting down by breath and by touch, the rare object, bursting and coming back, the series, pigeons of Taubenstadt, rings (rest, both directions, jumps), treats, the end and the result banner, the board, two players against each other, the card with points and time, the dots in the miniature |
+| `test_free_flight` | 29 | free flight: the training as a race or a free flight for one or two players, the dragons set free (territory, no laps, no ring rules), the clock, two kinds of flying objects in every world and where they fly, shooting down by breath and by touch, the rare object, coming back, the series, pigeons of Taubenstadt, rings hidden and without points, treats, the ring of light of every object, points rising where they are won, sparks on touch, what every kind turns into by fire and by ice and that it falls, the end and the result banner, the board, two players against each other, the card with points and time, the dots in the miniature |
+| `test_blaze` | 9 | free flight: what can burn in the worlds (scattered things, obstacle boxes), a tree set on fire by fire breath and iced by ice breath, a building burning where the stream hits it, fire melts ice and ice puts out fire, both end after a while, the limit of fires, nothing of it in a race |
 | `test_board` | 9 | board of the best: race times ascending and points descending, five results per list, dragon and day, survives a restart, old best times taken over, read-only runs write nothing, the lines and the page of the menu |
 
 `test_tracks` and `test_worlds` automatically apply to every track that is added in `tracks.gd`.
@@ -303,6 +304,19 @@ Script errors in the output also count as a failure.
 | HS-03 kept, with dragon and day | `test_board.test_the_board_survives_a_restart`, `test_old_best_times_are_taken_over`, `test_trial_runs_do_not_write_the_board` |
 | HS-04 shown in the main menu | `test_board.test_board_page_of_the_menu`, `test_lines_of_the_board`; `docs/images/menu-board.png` |
 
+### Version 1.24
+
+| Requirement | Tests |
+|-------------|-------|
+| FR-01 rings give no points | `test_free_flight.test_the_rings_play_no_role` |
+| FR-02 rings hidden | `test_free_flight.test_free_flight_sets_the_dragons_free`, `test_the_rings_play_no_role` (shown in a race) |
+| FS-01 objects easy to recognise | `test_free_flight.test_every_object_carries_a_ring_of_light`; by eye: `docs/images/free-flight-objects.png` |
+| FS-02 collecting is visible | `test_free_flight.test_points_rise_into_the_air_where_they_are_won`, `test_a_touched_object_bursts_in_sparks`, `test_a_treat_gives_points_and_the_turbo` |
+| FS-03 shot objects turn into something that falls | `test_free_flight.test_a_shot_object_turns_into_its_remains`, `test_every_sort_of_remains_can_be_made` |
+| FS-04 fitting every world | `test_free_flight.test_every_kind_turns_into_something_by_fire_and_by_ice`; by eye: `docs/images/free-flight-remains.png` |
+| FB-01 things in fire burn | `test_blaze.test_fire_sets_a_tree_on_fire`, `test_a_building_burns_where_the_stream_hits_it`, `test_the_worlds_have_things_that_can_burn` |
+| FB-02 things in ice are iced | `test_blaze.test_ice_ices_a_tree_over`, `test_fire_melts_ice_and_ice_puts_out_fire`, `test_fire_goes_out_and_ice_melts_after_a_while`, `test_there_are_never_too_many_fires`, `test_in_a_race_nothing_burns`; by eye: `docs/images/free-flight-blaze.png` |
+
 ## What the tests do not check
 
 | Area | Why not | What instead |
@@ -310,6 +324,7 @@ Script errors in the output also count as a failure.
 | Appearance (S-04, K-10, A-36, S-23 …) | Whether something looks beautiful, gloomy or fitting can only be judged by a human. | Screenshots via `--shot`, playtest |
 | Flight feel, difficulty for children | A matter of taste | Playtest with a controller |
 | Free flight (FF-02 to FF-05): whether two minutes, the points and the number of flying objects are fun | A matter of taste; nobody has flown it by hand yet | Playtest in the training – that is what the training stage is for |
+| Free flight effects (FS-01 to FS-04, FB-01, FB-02): how the rising points, sparks, falling remains, flames and ice look in motion, and what the fires cost in frame rate | The tests check that they are made, where and for how long; motion was only seen in stills, the frame rate with 40 fires was not measured | Playtest; `--show-remains`, `--show-blaze` |
 | Sound | The tests run without sound output. | Playtest |
 | Frame rate (N-01, N-02) | Without rendering, no frame rate can be measured. The tests only check the evaluation of the benchmark run. | Benchmark run with rendering: `run-benchmark.bat`, reports in [benchmarks/](benchmarks/); see [Concept for performance tests](performance-concept.md) |
 | Real controllers | There is no device in the test run; menu inputs are fed in as actions. | Playtest; `--press-a` simulates the A button in the real game |
