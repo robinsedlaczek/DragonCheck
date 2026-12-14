@@ -17,6 +17,8 @@ func after_each() -> void:
 		menu = null
 	Game.opts.erase("roulette-track")
 	Game.mode = Game.Mode.SINGLE
+	Game.free_flight = false
+	Game.training_players = 1
 	Game.track_id = &"medieval"
 	Players.assign(1)
 
@@ -94,7 +96,7 @@ func test_menu_list_navigation() -> void:
 
 func test_home_page() -> void:
 	_open_menu()
-	eq(_ids(menu.menu), ["race1", "race2", "training", "settings", "quit"] as Array[String], "main menu: sections")
+	eq(_ids(menu.menu), ["race1", "race2", "training", "board", "settings", "quit"] as Array[String], "main menu: sections")
 	ok(menu._info.text != "", "every row has an explanation")
 	ok(not menu._preview.visible, "no track preview in the main menu")
 
@@ -153,7 +155,8 @@ func test_training_page() -> void:
 	_open_menu()
 	menu._show_page("training")
 	eq(Game.mode, Game.Mode.TRAINING, "mode training")
-	eq(_ids(menu.menu), ["p1", "track", "go", "back"] as Array[String], "rows: dragon, track, start, back")
+	eq(_ids(menu.menu), ["kind", "players", "p1", "p2", "track", "go", "back"] as Array[String], "rows: kind, players, dragons, track, start, back")
+	ok(not menu.menu._rows[3].visible, "alone there is no row for a second dragon")
 	ok(menu._preview.visible, "track preview visible")
 	menu.menu.select("track")
 	var seen := {}
@@ -168,6 +171,58 @@ func test_training_page() -> void:
 	menu.menu.select("go")
 	_press(menu.menu, "ui_accept")
 	eq([got["race"], got["training"]], [0, 1], "start signals: training without a draw")
+
+
+func test_training_as_free_flight() -> void:
+	_open_menu()
+	menu._show_page("training")
+	ok(not Game.free_flight, "the training starts as a race")
+	ok(menu.menu._values[0].text.contains("Rennen"), "the row shows 'Rennen'")
+	menu.menu.select("kind")
+	_press(menu.menu, "ui_right")
+	ok(Game.free_flight and Game.is_free_flight(), "right switches to free flight")
+	ok(menu.menu._values[0].text.contains("Freiflug"), "the row shows 'Freiflug'")
+	ok(menu._info.text.contains("Punkte"), "free flight is explained")
+	eq(menu.menu._titles[5].text, "Freiflug starten", "the start row says what starts")
+	ok(menu._preview_info.text.contains("Rekord"), "the preview shows the record instead of the best time")
+	menu.menu.select("track")
+	menu._refresh()
+	var kinds := Targets.kinds_of(Game.track_id)
+	ok(menu._info.text.contains(String(kinds[0]["name"])) and menu._info.text.contains(String(kinds[1]["name"])), "the track row names the flying objects of the world")
+	var got := {"training": 0}
+	menu.training_requested.connect(func() -> void: got["training"] += 1)
+	menu.menu.select("go")
+	_press(menu.menu, "ui_accept")
+	eq(got["training"], 1, "the free flight starts like a training")
+	menu.menu.select("kind")
+	_press(menu.menu, "ui_left")
+	ok(not Game.free_flight, "and back to the race")
+
+
+func test_training_for_two_players() -> void:
+	_open_menu()
+	menu._show_page("training")
+	eq(Game.player_count(), 1, "the training starts for one player")
+	eq(Players.slots.size(), 1, "one device")
+	menu.menu.select("players")
+	_press(menu.menu, "ui_right")
+	eq(Game.training_players, 2, "right switches to two players")
+	eq(Game.player_count(), 2, "the game counts two players")
+	eq(Players.slots.size(), 2, "two devices assigned")
+	ok(menu.menu._rows[3].visible, "the row of the second dragon appears")
+	eq(menu.menu._titles[2].text, "Spieler 1", "the first dragon row is now player 1")
+	ok(menu._devices.text.contains("Spieler 2"), "both devices are shown")
+	menu.menu.select("p2")
+	var before := Game.dragon_ids[1]
+	_press(menu.menu, "ui_right")
+	ok(Game.dragon_ids[1] != before, "player 2 chooses a dragon")
+	_press(menu.menu, "ui_left")
+	menu.menu.select("players")
+	_press(menu.menu, "ui_right")
+	eq(Game.player_count(), 1, "and back to one player")
+	ok(not menu.menu._rows[3].visible, "the second row is gone again")
+	_press(menu.menu, "ui_cancel")
+	eq(Players.slots.size(), 1, "the main menu needs one device")
 
 
 func test_settings_page() -> void:

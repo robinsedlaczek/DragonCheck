@@ -28,6 +28,13 @@ var _map: TrackView3D
 var name_tag: Label
 ## The cards that only the extended display shows.
 var details: Array[Control] = []
+## Free flight: the hunt for points and its card (points and time left), which is always shown.
+var hunt: Hunt
+var hunt_card: PanelContainer
+var _points: Label
+var _clock: Label
+var _rival: Label
+var _race_cards: Array[Control] = []
 var _map_angle := 0.0
 var _map_turned := false
 var _msg_time := 0.0
@@ -59,6 +66,7 @@ func setup(r: Racer, all_racers: Array[Racer], track: TrackDefinition, narrow: b
 	left_row.add_child(_stat(UiKit.caption("Runde", 18), _lap))
 	add_child(left)
 	details.append(left)
+	_race_cards.append(left)
 	UiKit.pin(left, 0.0, 0.0, Vector2(pad, pad))
 
 	# Top right: time
@@ -78,6 +86,7 @@ func setup(r: Racer, all_racers: Array[Racer], track: TrackDefinition, narrow: b
 	right_col.add_child(_best)
 	add_child(right)
 	details.append(right)
+	_race_cards.append(right)
 	UiKit.pin(right, 1.0, 0.0, Vector2(-pad, pad))
 
 	# Bottom center: speed and boost
@@ -161,12 +170,38 @@ func set_details(on: bool) -> void:
 		card.visible = on
 
 
+## Free flight: place, lap and race time make way for a card with the points and the time left.
+## It belongs to the flight itself and is shown with the plain display too.
+func set_hunt(the_hunt: Hunt) -> void:
+	hunt = the_hunt
+	for card in _race_cards:
+		details.erase(card)
+		card.visible = false
+	hunt_card = UiKit.card(UiKit.PANEL, 18, 12)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 30)
+	hunt_card.add_child(row)
+	_points = UiKit.label("0", 52, UiKit.GOLD, true)
+	_points.custom_minimum_size = Vector2(110, 0)
+	var points_col := _stat(UiKit.caption("Punkte", 18), _points)
+	row.add_child(points_col)
+	_clock = UiKit.label("2:00", 52, UiKit.TEXT, true)
+	_clock.custom_minimum_size = Vector2(120, 0)
+	row.add_child(_stat(UiKit.caption("Zeit", 18), _clock))
+	_rival = UiKit.label("", 20, UiKit.MUTED)
+	points_col.add_child(_rival)
+	_rival.visible = racers.size() > 1
+	add_child(hunt_card)
+	UiKit.pin(hunt_card, 0.5, 0.0, Vector2(0, 18))
+
+
 ## Turns the miniature so that the direction of the track at the own dragon points up. The first
 ## time at once, then smoothly, so that a jump back onto the track does not flip the picture.
 func _turn_map(delta: float) -> void:
 	if racer.path == null:
 		return
-	var along := racer.path.tan_at(racer.offset)
+	# In a race the direction of the track points up, in free flight the nose of the dragon.
+	var along := racer.forward() if racer.free else racer.path.tan_at(racer.offset)
 	var flat := Vector2(along.x, along.z)
 	if flat.length() < 0.05:
 		return
@@ -213,6 +248,15 @@ func _process(delta: float) -> void:
 	_boost.value = clampf(racer.boost / Racer.BOOST_SECONDS, 0.0, 1.0)
 
 	var marks: Array[Dictionary] = []
+	if hunt != null:
+		var score := hunt.score_of(racer)
+		_points.text = str(score.points)
+		_clock.text = hunt.clock()
+		_clock.add_theme_color_override("font_color", UiKit.DANGER if hunt.time_left <= 10.0 else UiKit.TEXT)
+		for other in racers:
+			if other != racer:
+				_rival.text = "%s: %d" % [other.def.display_name, hunt.score_of(other).points]
+		marks.append_array(hunt.targets.marks())
 	for other in racers:
 		if other != racer and is_instance_valid(other):
 			marks.append({"pos": other.position, "color": other.def.body_color.lightened(0.2), "radius": 4.5})
@@ -222,7 +266,7 @@ func _process(delta: float) -> void:
 
 	_msg_time -= delta
 	if racer.off_track > 0.4 and _msg_time <= 0.0:
-		show_message("Zurück zur Strecke!", 0.5, UiKit.DANGER)
+		show_message("Zurück ins Revier!" if racer.free else "Zurück zur Strecke!", 0.5, UiKit.DANGER)
 	_msg_card.modulate.a = clampf(_msg_time * 3.0, 0.0, 1.0)
 	_big_time -= delta
 	_big.modulate.a = clampf(_big_time * 3.0, 0.0, 1.0)

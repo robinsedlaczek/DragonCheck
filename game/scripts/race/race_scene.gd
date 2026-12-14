@@ -27,6 +27,8 @@ var state: State = State.COUNTDOWN
 var ceremony: Ceremony
 ## The result banner at the right edge, once the result is shown.
 var results: ResultBanner
+## The hunt for points, if this is a free flight (null in a race).
+var hunt: Hunt
 
 var _countdown := 4.3
 var _last_tick := 5
@@ -39,6 +41,8 @@ var _autopilot := false
 var _split_layer: CanvasLayer
 ## True after jump_to_ceremony(): the times are made up and must not count as best times.
 var _invented_times := false
+## Length of the step that is being worked on.
+var _step := 0.0
 
 
 func _ready() -> void:
@@ -53,6 +57,11 @@ func _ready() -> void:
 	world.decorate_track()
 	_build_course()
 	_spawn_racers()
+	if Game.is_free_flight():
+		hunt = Hunt.new()
+		add_child(hunt)
+		hunt.setup(self)
+		hunt.time_up.connect(_on_time_up)
 	_ui = Game.ui_layer(self)
 	_setup_views()
 	_setup_highlights()
@@ -114,8 +123,8 @@ func gate_radius_at(i: int) -> float:
 func _spawn_racers() -> void:
 	_autopilot = Game.opts.has("autopilot")
 	var humans := 0 if _autopilot else Game.player_count()
-	# In training the player flies alone.
-	var count := 1 if Game.mode == Game.Mode.TRAINING and not _autopilot else 2
+	# In training no computer dragon flies along: one dragon per player.
+	var count := humans if Game.mode == Game.Mode.TRAINING and not _autopilot else 2
 	for i in count:
 		var r := Racer.new()
 		r.index = i
@@ -273,6 +282,8 @@ func _add_hud(r: Racer, left: float, right: float) -> void:
 	hud.anchor_bottom = 1.0
 	_ui.add_child(hud)
 	hud.setup(r, racers, def, right - left < 0.99)
+	if hunt != null:
+		hud.set_hunt(hunt)
 	huds.append(hud)
 
 
@@ -280,6 +291,9 @@ func _add_hud(r: Racer, left: float, right: float) -> void:
 
 ## One glow ring per watched dragon that always sits at the next ring.
 func _setup_highlights() -> void:
+	if hunt != null:
+		# In free flight no ring is the next one.
+		return
 	for i in watched.size():
 		var glow := world.make_highlight(def.gate_radius)
 		# In split screen each highlight lies on its own layer.
@@ -307,6 +321,7 @@ func _update_highlights() -> void:
 # ---------------------------------------------------------------- Flow
 
 func _process(delta: float) -> void:
+	_step = delta
 	match state:
 		State.COUNTDOWN:
 			_countdown -= delta
@@ -321,6 +336,8 @@ func _process(delta: float) -> void:
 					Sfx.play("go")
 					Music.play(ChipSongs.for_track(def.id), 0.3)
 					state = State.RACING
+					if hunt != null:
+						hunt.start()
 					for r in racers:
 						r.active = true
 						r.speed = r.def.cruise_speed * 0.5
@@ -349,6 +366,8 @@ func _process(delta: float) -> void:
 
 func _update_race() -> void:
 	world.tick(racers, get_process_delta_time())
+	if hunt != null:
+		hunt.tick(_step)
 	for r in racers:
 		var push := Vector3.ZERO
 		for w in winds:
@@ -357,6 +376,8 @@ func _update_race() -> void:
 		for t in treats:
 			if t.try_collect(r):
 				r.eat_treat()
+				if hunt != null:
+					hunt.treat(r)
 		if r.player >= 0 and state != State.RESULTS:
 			Sfx.set_wind(r.player, clampf((r.speed - 15.0) / 65.0, 0.05, 1.0) + (0.3 if r.in_wind else 0.0))
 	# Ranking: whoever has finished comes first by finish time, otherwise progress counts.
@@ -367,6 +388,8 @@ func _update_race() -> void:
 		if a.is_finished():
 			return a.finish_time < b.finish_time
 		return a.progress > b.progress)
+	if hunt != null:
+		order = hunt.ranking()
 	for i in order.size():
 		order[i].place = i + 1
 	_update_breath()
@@ -417,6 +440,17 @@ func _on_finished(r: Racer) -> void:
 			_timeout = 45.0
 	else:
 		_end_race()
+
+
+## Free flight: the time is up. The dragons stop where they are, then the result is shown.
+func _on_time_up() -> void:
+	_big("ZEIT UM!", 2.5, Color(1.0, 0.85, 0.25))
+	Sfx.play("finish")
+	for r in racers:
+		r.active = false
+		r.breathing = false
+		r.breath_fx.set_active(false)
+	_end_race()
 
 
 func _end_race() -> void:
@@ -527,6 +561,9 @@ func _show_results() -> void:
 	Game.last_results.clear()
 	var new_best := false
 	var rows: Array = []
+	if hunt != null:
+		_show_hunt_results(order)
+		return
 	for r: Racer in order:
 		var time_text := Save.format_time(r.finish_time) if r.is_finished() else "nicht im Ziel"
 		var line := "%d.   %s   %s" % [r.place, r.display_name(), time_text]
@@ -540,15 +577,45 @@ func _show_results() -> void:
 			"detail": "Abgeprallt: %d  ·  Ringe verpasst: %d" % [r.bounces, r.penalties] if Game.ring_rules() and r.player >= 0 else "",
 		})
 		Game.last_results.append({"place": r.place, "dragon": r.def.id, "time": r.finish_time})
-		if r.player >= 0 and r.is_finished() and not _invented_times and Save.submit_time(def.id, r.finish_time):
+		if r.player >= 0 and r.is_finished() and not _invented_times and Save.submit_time(def.id, r.finish_time, r.def.id):
 			new_best = true
-	results = ResultBanner.new()
-	_ui.add_child(results)
-	results.setup({
+	_open_banner({
 		"heading": "Training beendet" if Game.mode == Game.Mode.TRAINING else "Ergebnis",
 		"track": def.display_name, "difficulty": "Schwierigkeit: %s" % Game.DIFFICULTY_NAMES[Game.difficulty],
 		"rows": rows, "best": Save.format_time(Save.best_time(def.id)), "new_best": new_best,
 	})
+
+
+## Result of a free flight: points instead of times.
+func _show_hunt_results(order: Array) -> void:
+	var record := false
+	var rows: Array = []
+	var top := hunt.score_of(order[0]).points
+	for r: Racer in order:
+		var score := hunt.score_of(r)
+		print("Result: %d.   %s   %d points  (objects %d, rings %d, treats %d, best series %d)" % [
+			r.place, r.display_name(), score.points, score.objects, score.rings, score.treats, score.best_series])
+		rows.append({
+			"place": r.place, "name": r.display_name(), "time": "%d Punkte" % score.points, "color": r.def.body_color,
+			"winner": score.points == top and score.points > 0,
+			"lap": "Abgeschossen: %d  ·  Ringe: %d  ·  Leckerlis: %d" % [score.objects, score.rings, score.treats],
+			"detail": "Beste Serie: ×%d" % score.best_series if score.best_series > 1 else "",
+		})
+		Game.last_results.append({"place": r.place, "dragon": r.def.id, "points": score.points})
+		if r.player >= 0 and not _invented_times and Save.submit_points(def.id, score.points, r.def.id):
+			record = true
+	_open_banner({
+		"heading": "Freiflug beendet", "track": def.display_name,
+		"difficulty": "Freiflug  ·  %s" % ("%d Minuten" % int(hunt.seconds / 60.0) if hunt.seconds >= 120.0 else "%d Sekunden" % int(hunt.seconds)),
+		"rows": rows, "best": "%d Punkte" % Save.best_points(def.id), "new_best": record,
+		"best_title": "Rekord", "new_best_title": "Neuer Rekord!",
+	})
+
+
+func _open_banner(content: Dictionary) -> void:
+	results = ResultBanner.new()
+	_ui.add_child(results)
+	results.setup(content)
 	results.menu.lock_time = 1.5
 	results.menu.add_item("again", "Nochmal fliegen")
 	results.menu.add_item("meadow", "Zur Drachenwiese")
@@ -594,6 +661,8 @@ func _set_paused(paused: bool) -> void:
 		_pause.add_line("Linker Stick: lenken, steigen, sinken", 26, Color(0.85, 0.88, 0.95))
 		_pause.add_line("RT / A: Gas     B: Bremse", 26, Color(0.85, 0.88, 0.95))
 		_pause.add_line("LT: Feuer oder Eis speien     RB: Ansicht wechseln", 26, Color(0.85, 0.88, 0.95))
+		if hunt != null:
+			_pause.add_line("Freiflug: Flugobjekte abschießen, durch Ringe fliegen, Leckerlis fressen", 24, UiKit.GOLD)
 		var menu := _pause.add_menu()
 		menu.add_item("resume", "Weiter")
 		menu.add_item("again", "Neu starten")

@@ -33,6 +33,7 @@ computer, with two players in split screen, or in training. The game is played w
 | 1.20 Burg Drachenfels: the castle is the track; moving life on all tracks | [requirements-v1.20.md](docs/requirements/requirements-v1.20.md) | [implementation-plan-v1.20.md](docs/plan/implementation-plan-v1.20.md) |
 | 1.21 A plain HUD (extended display as a setting); the track miniature in 3D that turns | [requirements-v1.21.md](docs/requirements/requirements-v1.21.md) | [implementation-plan-v1.21.md](docs/plan/implementation-plan-v1.21.md) |
 | 1.22 Two new tracks: Gletscherland (ice, polar bears, penguins) and Saturnringe (asteroids that hit the dragons) | [requirements-v1.22.md](docs/requirements/requirements-v1.22.md) | [implementation-plan-v1.22.md](docs/plan/implementation-plan-v1.22.md) |
+| 1.23 Free flight with a hunt for points (in the training), training for two players, a board of the best results that is kept | [requirements-v1.23.md](docs/requirements/requirements-v1.23.md) | [implementation-plan-v1.23.md](docs/plan/implementation-plan-v1.23.md) |
 | 1.11 More photorealistic graphics, as far as performance allows | [requirements-v1.11.md](docs/requirements/requirements-v1.11.md) | [implementation-plan-v1.11.md](docs/plan/implementation-plan-v1.11.md) |
 | 1.10 Animated splash screen | [requirements-v1.10.md](docs/requirements/requirements-v1.10.md) | [implementation-plan-v1.10.md](docs/plan/implementation-plan-v1.10.md) |
 
@@ -72,11 +73,33 @@ The scripts look for the engine installed with `winget install GodotEngine.Godot
 
 - **"Rennen · 1 Spieler":** against a dragon controlled by the computer.
 - **"Rennen · 2 Spieler":** two players in split screen.
-- **"Training":** alone, with a free choice of track and dragon.
+- **"Training":** without a computer dragon, alone or for two players ("Spieler"), with a free choice
+  of track and dragon. "Art" chooses between a race and the free flight ("Freiflug").
+- **"Bestenliste":** the five best race times and the five best free-flight results of every track,
+  each with the dragon and the day. They are kept in the save file.
 - **"Einstellungen":** difficulty level and "Stick nach oben" (climb or descend), separately for player 1 and player 2.
 
 In a race the track is drawn at random: before the start, a wheel of fortune shows all tracks as small
 cards and stops on one of them.
+
+### Free flight ("Freiflug")
+
+Two minutes of flying freely through a world (up to about 300 m from the track) to collect points:
+
+- **Flying objects:** every world has two kinds of its own, a common one (10 points) and a rare one
+  (30 points) – paper kites and a golden weathercock over the castle, balloons and a golden doughnut
+  over Berlin, snowballs and ice crystals in Gletscherland, comets and satellites in the Saturnringe
+  and so on. The breath of the dragon (LT) shoots them down; flying into one counts as well. In
+  Taubenstadt every pigeon of the flocks gives 5 points.
+- **Series:** objects shot down within 4 seconds of each other count double, from the third on triple.
+- **Rings:** flying through a ring of the track gives 5 points (the same ring again after 15 seconds).
+- **Treats:** 3 points and the turbo.
+
+Points and the time left are always on the screen; the miniature shows the flying objects as dots.
+For two players the flight runs on the split screen, and whoever has more points wins. Free flight is
+part of the training for now; it becomes a mode of the real game after it has been tried out.
+
+![The flying objects of the ten worlds](docs/images/free-flight-objects.png)
 
 ## Rules of the game
 
@@ -352,6 +375,13 @@ tools/godot.sh -- --race=pigeons --autopilot --pigeon-things=0,120,0 --cam=0,121
 tools/godot.sh -- --race=pigeons --autopilot --auto-scale=on --auto-scale-log
 # Without the moving background life of the worlds (to measure what it costs)
 tools/godot.sh -- --race=scifi --autopilot --no-life
+# Training for two players; free flight (--hunt-seconds=<s>: another length); --show-targets puts one
+# flying object of each kind in front of a camera
+tools/godot.sh -- --race=clouds --training --players=2
+tools/godot.sh -- --race=ice --free-flight --autopilot --split --breath
+tools/godot.sh -- --race=berlin --free-flight --autopilot --show-targets
+# A page of the main menu: --page=training|board|settings|race1|race2|licenses
+tools/godot.sh -- --no-splash --page=board
 # The HUD with (full) or without (plain) the extended display, whatever the setting says
 tools/godot.sh -- --race=medieval --autopilot --hud=full
 # Jump straight to the victory ceremony (--ceremony=2: the second dragon wins); --no-ceremony switches it off

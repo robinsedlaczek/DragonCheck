@@ -22,6 +22,9 @@ var highlight_style := 0
 ## Moving background life (people, vehicles, animals), see Life. Null until begin_life().
 var life: Life
 
+## The hunt for points of a free flight (null in a race). A world gives it the points for
+## whatever of its own a dragon shoots down.
+var hunt: Hunt
 var _obstacles: Dictionary = {}
 var _gate_proto: Node3D
 var _treat_proto: Node3D

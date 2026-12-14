@@ -17,7 +17,11 @@ func test_modes() -> void:
 	Game.mode = Game.Mode.TWO_PLAYER
 	eq(Game.player_count(), 2, "two-player mode: two players")
 	Game.mode = Game.Mode.TRAINING
+	Game.training_players = 1
 	eq(Game.player_count(), 1, "training: one player")
+	Game.training_players = 2
+	eq(Game.player_count(), 2, "training for two: two players")
+	Game.training_players = 1
 
 
 func test_command_line_options_are_parsed() -> void:

@@ -575,6 +575,8 @@ func _breathe_on_pigeons(racer: Racer) -> void:
 			_pigeon_mm.set_instance_transform(index, Transform3D(Basis.IDENTITY.scaled(Vector3.ZERO), _fly_centre[index]))
 			_let_fall(at, fire, direction * racer.speed * 0.35)
 			hit += 1
+	if hit > 0 and hunt != null:
+		hunt.shot(racer, Hunt.PIGEON_POINTS * hit, "Taube" if hit == 1 else "%d Tauben" % hit, false, hit)
 	if hit > 0 and racer.player >= 0:
 		Sfx.play("flap", -6.0, 0.7 if fire else 1.4)
 		if fire:

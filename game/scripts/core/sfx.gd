@@ -77,6 +77,14 @@ func _ready() -> void:
 		var f := lerpf(1900.0, 260.0, pow(k, 0.45))
 		return (sin(TAU * f * t * (1.0 - 0.35 * k)) + 0.4 * sin(TAU * f * 1.5 * t)) * pow(1.0 - k, 1.4) * 0.4)
 	_streams["space_hum"] = _hum(4.0)
+	# Free flight: a flying object bursts (pop), a rare one rings (chime).
+	_streams["pop"] = _make(0.16, func(t: float, k: float) -> float:
+		var f := lerpf(620.0, 1500.0, pow(k, 0.5))
+		return sin(TAU * f * t) * pow(1.0 - k, 1.5) * 0.45)
+	_streams["chime"] = _make(0.6, func(t: float, k: float) -> float:
+		var notes := [1046.0, 1318.0, 1568.0, 2093.0]
+		var f: float = notes[mini(int(k * 4.0), 3)]
+		return (sin(TAU * f * t) + 0.35 * sin(TAU * f * 2.0 * t)) * _env(fmod(k * 4.0, 1.0), 0.08) * (1.0 - 0.5 * k) * 0.35)
 	_streams["wind_loop"] = _noise(2.0, 0.08, func(_k: float) -> float: return 0.6, 0.0, 0.0, true)
 	for i in 10:
 		var p := AudioStreamPlayer.new()

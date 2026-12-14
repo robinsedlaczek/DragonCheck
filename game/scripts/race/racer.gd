@@ -22,6 +22,11 @@ var laps := 3
 ## From difficulty "Normal" upwards the ring rules apply (hard). Track meters of all rings and
 ## the clear radius of each ring (in "Schwer" alternating large and small).
 var hard := false
+## Free flight: no laps and no rules of the rings; the dragon may leave the track as far as
+## `corridor` allows.
+var free := false
+## How far from the track the dragon may fly before it is put back onto it.
+var corridor := CORRIDOR
 var gates := PackedFloat32Array()
 var gate_radii := PackedFloat32Array()
 
@@ -72,6 +77,7 @@ var _steer := Vector2.ZERO
 var _throttle := 0.0
 var _was_chilled := false
 var _breath_sound := 0.0
+var _search := 0.0
 
 
 func setup(definition: DragonDefinition, track: TrackPath, world_node: WorldBase, start_offset: float, lateral: Vector2) -> void:
@@ -257,20 +263,29 @@ func _step(dt: float) -> void:
 
 func _track(dt: float, fwd: Vector3) -> void:
 	var s := path.closest(position, offset, 80.0)
+	if free:
+		# Far from the track the nearest point may lie anywhere on it: look along all of it now
+		# and then.
+		_search -= dt
+		if _search <= 0.0:
+			_search = 0.2
+			s = path.closest(position, offset, path.length * 0.5)
 	var before := offset
 	progress += path.delta(offset, s)
 	offset = s
 	if hard and not is_finished() and _check_gates(before, s):
 		return
 	var dist := position.distance_to(path.pos_at(s))
-	if dist < CORRIDOR:
+	if dist < corridor:
 		off_track = 0.0
-		_safe_progress = maxf(_safe_progress, progress - 25.0)
+		_safe_progress = progress if free else maxf(_safe_progress, progress - 25.0)
 	else:
 		off_track += dt
 		if off_track > 4.0:
 			respawn()
 			return
+	if free:
+		return
 	if fwd.dot(path.tan_at(s)) < -0.35:
 		_wrong_way += dt
 		if _wrong_way > 1.5 and player >= 0:

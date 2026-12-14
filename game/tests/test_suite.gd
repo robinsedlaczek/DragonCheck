@@ -61,6 +61,14 @@ func make_race(track: StringName, difficulty: int = 0, mode: int = Game.Mode.SIN
 	return scene
 
 
+## Builds a training: a race or a free flight, for one player or two, without computer dragons
+## (with autopilot: two computer dragons, as in the trial runs).
+func make_training(track: StringName, players: int = 1, free_flight: bool = false, autopilot: bool = false, difficulty: int = 0) -> RaceScene:
+	Game.training_players = players
+	Game.free_flight = free_flight
+	return make_race(track, difficulty, Game.Mode.TRAINING, autopilot)
+
+
 ## Advances a race by dt (race flow, dragons, treats, displays).
 func step_race(scene: RaceScene, dt: float = STEP) -> void:
 	scene._process(dt)
@@ -104,6 +112,9 @@ func free_scene(scene: Node) -> void:
 	scene.free()
 	Game.opts.erase("autopilot")
 	Game.opts.erase("no-ceremony")
+	Game.opts.erase("hunt-seconds")
+	Game.free_flight = false
+	Game.training_players = 1
 	Engine.time_scale = 1.0
 	get_tree().root.disable_3d = false
 

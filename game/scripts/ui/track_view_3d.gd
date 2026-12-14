@@ -121,16 +121,20 @@ func draw_order() -> Array[int]:
 	return order
 
 
-## The markers in the order they are drawn: the own dragon first, the others on top.
+## The markers in the order they are drawn: plain dots (flying objects) at the bottom, then the
+## own dragon, the other dragons on top.
 func marker_order() -> Array[Dictionary]:
+	var plain: Array[Dictionary] = []
 	var own: Array[Dictionary] = []
 	var others: Array[Dictionary] = []
 	for m in markers:
-		if m.get("own", false):
+		if m.get("plain", false):
+			plain.append(m)
+		elif m.get("own", false):
 			own.append(m)
 		else:
 			others.append(m)
-	return own + others
+	return plain + own + others
 
 
 func _draw() -> void:
@@ -170,6 +174,10 @@ func _draw() -> void:
 		var foot := project(ground(world))
 		var r: float = m.get("radius", 6.0)
 		var color: Color = m["color"]
+		if m.get("plain", false):
+			# A flying object: just a dot, without a post.
+			draw_circle(c, r, color)
+			continue
 		draw_line(foot, c, Color(color, 0.7), 1.5, true)
 		draw_circle(foot, 2.5, Color(0, 0, 0, 0.6))
 		if m.get("own", false):

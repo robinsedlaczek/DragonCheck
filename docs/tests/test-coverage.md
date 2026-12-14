@@ -1,6 +1,6 @@
 # DragonCheck – Test coverage
 
-As of: 2026-12-06 · 308 tests in 32 files, about 8900 individual checks, run time roughly two minutes.
+As of: 2026-12-14 · 343 tests in 34 files, about 11200 individual checks, run time roughly two minutes.
 
 ## Running
 
@@ -51,7 +51,7 @@ Script errors in the output also count as a failure.
 | `test_worlds` | 2 | **every** track: build the world, course clear of ground and obstacles, complete race in "Einfach", "Normal" and "Schwer" |
 | `test_new_tracks` | 9 | Todesstern (trenches, exhaust port, dish, gloomy) and Taubenstadt (pigeons, market, fountain) |
 | `test_meadow` | 20 | layout, pathfinding, 15 to 60 game minutes of meadow life, ball, fish, birds, lake monster, village, lake, stable sign |
-| `test_ui` | 14 | menu list, all menu pages, wheel of fortune, overlays, track map, design; page with the licenses (text, scrolling, way back) |
+| `test_ui` | 16 | menu list, all menu pages, wheel of fortune, overlays, track map, design; page with the licenses (text, scrolling, way back) |
 | `test_game` | 4 | game modes, scene change meadow ↔ race, menu starts race and training |
 | `test_ceremony` | 18 | victory ceremony: race flow with cross-fade and result panel, skipping, podium, hopping and cheering winner with crown and garland, crestfallen loser, fireworks, split screen taken down, platform free of obstacles on every track, cases without a ceremony (training, VR) |
 | `test_camera` | 8 | four camera perspectives in the right order, where each one sits, following the dragon, own rider hidden on the dragon, RB / keys per player, split screen, remembered choice, training |
@@ -63,7 +63,11 @@ Script errors in the output also count as a failure.
 | `test_result_banner` | 8 | result banner: right edge over the full height, no darkening, order and tidiness of the contents, emphasis of the winner, new best time, dragon look, real result after a race, training |
 | `test_benchmark` | 18 | benchmark run for the frame rate: metrics from frame times, traffic-light rating, detecting a cap, scene list, report, split screen with AI pilots, reduced 3D image, headless mini benchmark run |
 
+| `test_free_flight` | 24 | free flight: the training as a race or a free flight for one or two players, the dragons set free (territory, no laps, no ring rules), the clock, two kinds of flying objects in every world and where they fly, shooting down by breath and by touch, the rare object, bursting and coming back, the series, pigeons of Taubenstadt, rings (rest, both directions, jumps), treats, the end and the result banner, the board, two players against each other, the card with points and time, the dots in the miniature |
+| `test_board` | 9 | board of the best: race times ascending and points descending, five results per list, dragon and day, survives a restart, old best times taken over, read-only runs write nothing, the lines and the page of the menu |
+
 `test_tracks` and `test_worlds` automatically apply to every track that is added in `tracks.gd`.
+`test_free_flight` applies to every track too: one without flying objects of its own fails the test.
 
 ## Requirements and tests
 
@@ -281,12 +285,31 @@ Script errors in the output also count as a failure.
 | F-01 to F-03 A button | `test_players.test_menu_buttons_on_controller`, `test_ui` |
 | C-01 credits | `test_ui.test_credits_are_shown` |
 
+### Version 1.23
+
+| Requirement | Tests |
+|-------------|-------|
+| FF-01 flying freely | `test_free_flight.test_free_flight_sets_the_dragons_free`, `test_the_dragon_may_leave_the_track_but_not_the_territory`, `test_no_laps_and_no_finish_in_free_flight` |
+| FF-02 points within a fixed time | `test_free_flight.test_the_clock_before_and_after_the_start`, `test_when_the_time_is_up_the_result_is_shown` |
+| FF-03 shooting down flying objects | `test_free_flight.test_the_breath_shoots_an_object_down`, `test_out_of_reach_and_beside_the_stream_nothing_is_hit`, `test_touching_an_object_counts_too`, `test_a_burst_object_comes_back_elsewhere`, `test_the_pigeons_of_taubenstadt_give_points` |
+| FF-04 objects of their own in every world | `test_free_flight.test_every_world_has_two_kinds_of_flying_objects`, `test_the_objects_fly_near_the_track_of_every_world`, `test_the_rare_object_is_worth_more`; how they look: by eye, `docs/images/free-flight-objects.png` |
+| FF-05 further ways to win points | `test_free_flight.test_flying_through_a_ring_gives_points`, `test_past_a_ring_and_jumps_do_not_count`, `test_a_treat_gives_points_and_the_turbo`, `test_a_series_of_hits_counts_double_and_triple` |
+| FF-06 offered in the training | `test_ui.test_training_as_free_flight`, `test_free_flight.test_what_the_training_can_be` |
+| FF-07 points and time always shown | `test_free_flight.test_points_and_time_are_always_on_the_screen`, `test_the_miniature_shows_the_flying_objects`; `docs/images/free-flight-split.png` |
+| FF-08 mode of the real game | not built yet (later version) |
+| TT-01 training race for two players | `test_ui.test_training_for_two_players`, `test_free_flight.test_training_race_for_two_players`, `test_two_players_hunt_against_each_other`, `test_game.test_modes` |
+| HS-01 points on the board | `test_board.test_points_are_kept_highest_first`, `test_free_flight.test_when_the_time_is_up_the_result_is_shown`, `test_computer_dragons_do_not_get_onto_the_board` |
+| HS-02 best race times on the board | `test_board.test_race_times_are_kept_best_first`, `test_the_board_keeps_five_results` |
+| HS-03 kept, with dragon and day | `test_board.test_the_board_survives_a_restart`, `test_old_best_times_are_taken_over`, `test_trial_runs_do_not_write_the_board` |
+| HS-04 shown in the main menu | `test_board.test_board_page_of_the_menu`, `test_lines_of_the_board`; `docs/images/menu-board.png` |
+
 ## What the tests do not check
 
 | Area | Why not | What instead |
 |---------|-------------|-----------------|
 | Appearance (S-04, K-10, A-36, S-23 …) | Whether something looks beautiful, gloomy or fitting can only be judged by a human. | Screenshots via `--shot`, playtest |
 | Flight feel, difficulty for children | A matter of taste | Playtest with a controller |
+| Free flight (FF-02 to FF-05): whether two minutes, the points and the number of flying objects are fun | A matter of taste; nobody has flown it by hand yet | Playtest in the training – that is what the training stage is for |
 | Sound | The tests run without sound output. | Playtest |
 | Frame rate (N-01, N-02) | Without rendering, no frame rate can be measured. The tests only check the evaluation of the benchmark run. | Benchmark run with rendering: `run-benchmark.bat`, reports in [benchmarks/](benchmarks/); see [Concept for performance tests](performance-concept.md) |
 | Real controllers | There is no device in the test run; menu inputs are fed in as actions. | Playtest; `--press-a` simulates the A button in the real game |

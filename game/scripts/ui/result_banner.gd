@@ -130,7 +130,8 @@ func share() -> float:
 ##   heading: "Ergebnis", track: name of the track, difficulty: name of the difficulty level,
 ##   rows: one Dictionary per dragon in the order of the places with
 ##         place, name, time (text), color, winner (bool), lap (text or ""), detail (text or ""),
-##   best: text of the best-time line, new_best (bool).
+##   best: text of the best-time line, new_best (bool),
+##   best_title / new_best_title: captions of that line (default "Bestzeit" / "Neue Bestzeit!").
 func setup(content: Dictionary) -> void:
 	data = content
 	_box.add_child(UiKit.caption(String(content.get("heading", "Ergebnis")), 24, UiKit.GOLD))
@@ -150,7 +151,8 @@ func setup(content: Dictionary) -> void:
 	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_box.add_child(spacer)
 	var new_best: bool = content.get("new_best", false)
-	_box.add_child(UiKit.caption("Neue Bestzeit!" if new_best else "Bestzeit", 22, UiKit.GOLD if new_best else UiKit.CYAN))
+	var best_title := String(content.get("new_best_title", "Neue Bestzeit!")) if new_best else String(content.get("best_title", "Bestzeit"))
+	_box.add_child(UiKit.caption(best_title, 22, UiKit.GOLD if new_best else UiKit.CYAN))
 	if not new_best:
 		_box.add_child(UiKit.label(String(content.get("best", "")), 34, UiKit.TEXT, true))
 	_gap(4)

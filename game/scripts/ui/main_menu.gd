@@ -1,7 +1,8 @@
 class_name MainMenu
 extends Control
-## Main menu with pages: start, race (1 or 2 players), training, settings, and the licenses of the
-## components from others (reached from the settings).
+## Main menu with pages: start, race (1 or 2 players), training (race or free flight, for one
+## or two), the board of the best results, settings, and the licenses of the components from
+## others (reached from the settings).
 ## Fully operable with the controller (A = confirm, B = back).
 
 ## Which dragon is currently being looked at in the menu (-1 = none).
@@ -16,6 +17,7 @@ const PAGE_TITLES := {
 	"race1": "Rennen · 1 Spieler",
 	"race2": "Rennen · 2 Spieler",
 	"training": "Training",
+	"board": "Bestenliste",
 	"settings": "Einstellungen",
 	"licenses": "Lizenzen",
 }
@@ -39,6 +41,9 @@ var _preview_map: TrackMap
 var _preview_name: Label
 var _preview_info: Label
 var _hint: Label
+## The board of the best results of the chosen track (page "board").
+var _board: PanelContainer
+var _board_box: VBoxContainer
 var _licenses: PanelContainer
 var _license_text: RichTextLabel
 var _scroll_held := 0.0
@@ -110,6 +115,16 @@ func _ready() -> void:
 	pv.add_child(_preview_info)
 	add_child(_preview)
 	UiKit.pin(_preview, 1.0, 0.0, Vector2(-36, 36))
+
+	# Right of the menu: the board of the best results of the chosen track (page "board")
+	_board = UiKit.card(UiKit.PANEL, 26, 22)
+	_board.offset_left = 36 + 620 + 28
+	_board.offset_top = 36
+	_board.visible = false
+	_board_box = VBoxContainer.new()
+	_board_box.add_theme_constant_override("separation", 6)
+	_board.add_child(_board_box)
+	add_child(_board)
 
 	# Right: the licenses of the components from others (page "licenses"), a long text to scroll
 	_licenses = UiKit.card(Color(0.03, 0.045, 0.085, 0.9), 22, 22)
@@ -199,9 +214,20 @@ func _show_page(page: String) -> void:
 			menu.select("go")
 		"training":
 			Game.mode = Game.Mode.TRAINING
+			if Game.vr_active:
+				Game.training_players = 1
+			menu.add_item("kind", "Art", true)
+			menu.add_item("players", "Spieler", true)
 			menu.add_item("p1", "Drache", true)
+			menu.add_item("p2", "Spieler 2", true)
 			menu.add_item("track", "Strecke", true)
 			menu.add_item("go", "Training starten")
+			menu.add_item("back", "Zurück")
+			if Game.vr_active:
+				menu.set_item_visible("players", false)
+			menu.select("track")
+		"board":
+			menu.add_item("track", "Strecke", true)
 			menu.add_item("back", "Zurück")
 			menu.select("track")
 		"settings":
@@ -229,13 +255,20 @@ func _show_page(page: String) -> void:
 			menu.add_item("race1", "Rennen · 1 Spieler")
 			menu.add_item("race2", "Rennen · 2 Spieler")
 			menu.add_item("training", "Training")
+			menu.add_item("board", "Bestenliste")
 			menu.add_item("settings", "Einstellungen")
 			menu.add_item("quit", "Beenden")
 			if Game.vr_active:
 				menu.set_item_visible("race2", false)
 	# In the settings and in the two-player game show both controller assignments.
-	Players.assign(2 if _page == "race2" or _page == "settings" else 1)
+	_assign_players()
 	_refresh()
+
+
+## In the settings and wherever two play, both controller assignments are shown.
+func _assign_players() -> void:
+	var two := _page == "race2" or _page == "settings" or (_page == "training" and Game.player_count() == 2)
+	Players.assign(2 if two else 1)
 
 
 func _on_back() -> void:
@@ -260,6 +293,11 @@ func _on_changed(id: String, direction: int) -> void:
 			var tracks := Tracks.all()
 			var t := Tracks.index_of(Game.track_id)
 			Game.track_id = tracks[(t + direction + tracks.size()) % tracks.size()].id
+		"kind":
+			Game.free_flight = not Game.free_flight
+		"players":
+			Game.training_players = 1 if Game.training_players == 2 else 2
+			_assign_players()
 		"difficulty":
 			var count := Game.DIFFICULTY_NAMES.size()
 			Game.set_difficulty((Game.difficulty + direction + count) % count)
@@ -280,7 +318,7 @@ func _on_changed(id: String, direction: int) -> void:
 
 func _on_chosen(id: String) -> void:
 	match id:
-		"race1", "race2", "training", "settings", "licenses":
+		"race1", "race2", "training", "board", "settings", "licenses":
 			_show_page(id)
 		"back":
 			_on_back()
@@ -302,6 +340,13 @@ func _refresh() -> void:
 	menu.set_value("p1", d1.display_name)
 	menu.set_value("p2", d2.display_name)
 	menu.set_value("track", track.display_name)
+	var two_train := _page == "training" and Game.player_count() == 2
+	if _page == "training":
+		menu.set_value("kind", "Freiflug" if Game.free_flight else "Rennen")
+		menu.set_value("players", str(Game.player_count()))
+		menu.set_text("p1", "Spieler 1" if two_train else "Drache")
+		menu.set_item_visible("p2", two_train)
+		menu.set_text("go", "Freiflug starten" if Game.free_flight else "Training starten")
 	menu.set_value("difficulty", Game.DIFFICULTY_NAMES[Game.difficulty])
 	menu.set_value("inv1", "sinken" if Players.invert[0] else "steigen")
 	menu.set_value("inv2", "sinken" if Players.invert[1] else "steigen")
@@ -317,7 +362,19 @@ func _refresh() -> void:
 		"race2":
 			_info.text = "Zwei Spieler fliegen am geteilten Bildschirm gegeneinander. Die Strecke wird ausgelost."
 		"training":
-			_info.text = "Allein üben: Du wählst Strecke und Drachen selbst und fliegst ohne Gegner."
+			_info.text = "Üben ohne Computergegner, allein oder zu zweit: Du wählst Strecke und Drachen selbst. Als Rennen oder als Freiflug mit Punktejagd."
+		"board":
+			if _page == "board":
+				_info.text = ""
+			else:
+				_info.text = "Die besten Rennzeiten und die meisten Freiflug-Punkte jeder Strecke."
+		"kind":
+			if Game.free_flight:
+				_info.text = "Freiflug: %d Minuten frei durch die Welt fliegen und Punkte sammeln. Flugobjekte mit Feuer oder Eis abschießen (LT), durch Ringe fliegen, Leckerlis fressen. Treffer kurz nacheinander zählen doppelt und dreifach." % int(Hunt.SECONDS / 60.0)
+			else:
+				_info.text = "Rennen: die Runden der Strecke fliegen, ohne Computergegner."
+		"players":
+			_info.text = "Zu zweit am geteilten Bildschirm." if two_train else "Allein üben."
 		"settings":
 			_info.text = "Schwierigkeit, Steuerung für Spieler 1 und Spieler 2, Musik, Grafik, flüssiges Bild und Lizenzen."
 		"quit":
@@ -330,9 +387,16 @@ func _refresh() -> void:
 			focus = DragonRegistry.index_of(d2.id)
 		"track":
 			_info.text = track.description
+			if _page == "training" and Game.free_flight:
+				var kinds := Targets.kinds_of(track.id)
+				_info.text += "\nFlugobjekte: %s (%d Punkte), %s (%d Punkte)." % [kinds[0]["name"], kinds[0]["points"], kinds[1]["name"], kinds[1]["points"]]
 		"go":
-			if _page == "training":
-				_info.text = "%s auf der Strecke „%s“. Schwierigkeit: %s." % [d1.display_name, track.display_name, Game.DIFFICULTY_NAMES[Game.difficulty]]
+			if _page == "training" and Game.free_flight:
+				var who := "%s und %s" % [d1.display_name, d2.display_name] if two_train else d1.display_name
+				_info.text = "%s im Freiflug über „%s“: %d Minuten Punktejagd." % [who, track.display_name, int(Hunt.SECONDS / 60.0)]
+			elif _page == "training":
+				var who := "%s und %s" % [d1.display_name, d2.display_name] if two_train else d1.display_name
+				_info.text = "%s auf der Strecke „%s“. Schwierigkeit: %s." % [who, track.display_name, Game.DIFFICULTY_NAMES[Game.difficulty]]
 			else:
 				_info.text = "Gleich wird die Strecke ausgelost. Schwierigkeit: %s." % Game.DIFFICULTY_NAMES[Game.difficulty]
 		"difficulty":
@@ -357,6 +421,8 @@ func _refresh() -> void:
 		"back":
 			if _page == "licenses":
 				_info.text = "Zurück zu den Einstellungen. Der Text rechts lässt sich mit dem Stick nach oben und unten blättern."
+			elif _page == "board":
+				_info.text = "Zurück zum Hauptmenü. Mit links und rechts blätterst du durch die Strecken."
 			else:
 				_info.text = "Zurück zum Hauptmenü."
 		_:
@@ -375,5 +441,71 @@ func _refresh() -> void:
 		_preview_map.line_color = track.color
 		_preview_map.set_outline(track.outline(6))
 		_preview_name.text = track.display_name
-		_preview_info.text = "%s  ·  %s  ·  Bestzeit %s" % [
-			track.theme, "1 Runde" if track.laps == 1 else "%d Runden" % track.laps, Save.format_time(Save.best_time(track.id))]
+		if Game.free_flight:
+			_preview_info.text = "%s  ·  Freiflug  ·  Rekord %d Punkte" % [track.theme, Save.best_points(track.id)]
+		else:
+			_preview_info.text = "%s  ·  %s  ·  Bestzeit %s" % [
+				track.theme, "1 Runde" if track.laps == 1 else "%d Runden" % track.laps, Save.format_time(Save.best_time(track.id))]
+	_board.visible = _page == "board"
+	if _board.visible:
+		_fill_board(track)
+
+
+## Writes the board of a track: the best race times on the left, the most points of the free
+## flight on the right, each with the dragon and the day.
+func _fill_board(track: TrackDefinition) -> void:
+	for child in _board_box.get_children():
+		_board_box.remove_child(child)
+		child.queue_free()
+	_board_box.add_child(UiKit.caption("Bestenliste", 20))
+	_board_box.add_child(UiKit.label(track.display_name, 40, UiKit.TEXT, true))
+	_board_box.add_child(UiKit.label(track.theme, 21, UiKit.MUTED))
+	_board_box.add_child(_gap(6))
+	_board_box.add_child(UiKit.divider())
+	_board_box.add_child(_gap(6))
+	var columns := HBoxContainer.new()
+	columns.add_theme_constant_override("separation", 56)
+	_board_box.add_child(columns)
+	columns.add_child(_board_list("Rennen · beste Zeiten", board_lines(track.id, Save.RACE)))
+	columns.add_child(_board_list("Freiflug · meiste Punkte", board_lines(track.id, Save.HUNT)))
+	_board.reset_size()
+
+
+## The rows of one list of the board as texts: [rank, result, dragon, day]; empty ranks are
+## filled with dashes.
+static func board_lines(track: StringName, kind: String) -> Array:
+	var lines: Array = []
+	var entries := Save.board(track, kind)
+	for i in Save.BOARD_SIZE:
+		if i >= entries.size():
+			lines.append(["%d." % (i + 1), "–", "", ""])
+			continue
+		var entry: Dictionary = entries[i]
+		var value := Save.format_time(float(entry["value"])) if kind == Save.RACE else "%d" % int(entry["value"])
+		var dragon := String(entry.get("dragon", ""))
+		var known := false
+		for d in DragonRegistry.all():
+			if String(d.id) == dragon:
+				known = true
+		lines.append(["%d." % (i + 1), value, DragonRegistry.by_id(StringName(dragon)).display_name if known else "", Save.format_date(String(entry.get("date", "")))])
+	return lines
+
+
+func _board_list(title: String, lines: Array) -> Control:
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 8)
+	col.add_child(UiKit.caption(title, 20, UiKit.CYAN))
+	var grid := GridContainer.new()
+	grid.columns = 4
+	grid.add_theme_constant_override("h_separation", 18)
+	grid.add_theme_constant_override("v_separation", 6)
+	col.add_child(grid)
+	for line: Array in lines:
+		var first: bool = line[0] == "1." and line[1] != "–"
+		grid.add_child(UiKit.label(line[0], 26, UiKit.MUTED))
+		var value := UiKit.label(line[1], 30, UiKit.GOLD if first else UiKit.TEXT, true)
+		value.custom_minimum_size = Vector2(120, 0)
+		grid.add_child(value)
+		grid.add_child(UiKit.label(line[2], 24, UiKit.TEXT))
+		grid.add_child(UiKit.label(line[3], 20, UiKit.MUTED))
+	return col

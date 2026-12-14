@@ -19,13 +19,14 @@ var active := false
 
 
 ## True if a point lies inside the stream that starts at origin and points along direction.
-static func hits(origin: Vector3, direction: Vector3, point: Vector3) -> bool:
+## size: radius of the thing at the point; it is hit as soon as its edge is in the stream.
+static func hits(origin: Vector3, direction: Vector3, point: Vector3, size: float = 0.0) -> bool:
 	var to := point - origin
 	var along := to.dot(direction)
-	if along < 0.0 or along > RANGE:
+	if along < -size or along > RANGE + size:
 		return false
 	var beside := (to - direction * along).length()
-	return beside <= START_RADIUS + along * SPREAD
+	return beside <= START_RADIUS + maxf(along, 0.0) * SPREAD + size
 
 
 func setup(breath_kind: DragonDefinition.BreathKind) -> void:

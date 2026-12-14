@@ -2,7 +2,8 @@ extends Node
 ## Central game state and scene switching (meadow <-> race).
 
 ## SINGLE: race against the computer. TWO_PLAYER: race for two on a split screen.
-## TRAINING: one player alone, track freely chosen.
+## TRAINING: no computer dragon, track freely chosen; for one player or two (training_players),
+## as a race or as a free flight (free_flight).
 enum Mode { SINGLE, TWO_PLAYER, TRAINING }
 
 const DIFFICULTY_NAMES := ["Einfach", "Normal", "Schwer"]
@@ -11,6 +12,10 @@ const DIFFICULTY_NAMES := ["Einfach", "Normal", "Schwer"]
 const SPLASH_OPTIONS: Array[String] = ["splash", "windowed", "easy", "hard", "expert", "difficulty", "render-scale", "gfx", "gfx-pixels"]
 
 var mode: Mode = Mode.SINGLE
+## Training: how many players fly (1 or 2).
+var training_players := 1
+## Training: free flight (hunt for points within a fixed time) instead of a race.
+var free_flight := false
 ## Chosen dragon per player slot. In single player, slot 2 flies along as the opponent.
 var dragon_ids: Array[StringName] = [&"ember", &"azur"]
 var track_id: StringName = &"medieval"
@@ -91,8 +96,11 @@ func boot(host: Node) -> void:
 		Engine.time_scale = float(opts["timescale"])
 	if opts.has("players") and int(opts["players"]) == 2 and not vr_active:
 		mode = Mode.TWO_PLAYER
-	if opts.has("training"):
+	if opts.has("training") or opts.has("free-flight"):
+		# Test helpers: --training [--players=2] [--free-flight]
+		training_players = 2 if mode == Mode.TWO_PLAYER else 1
 		mode = Mode.TRAINING
+		free_flight = opts.has("free-flight")
 	if opts.has("p1"):
 		dragon_ids[0] = StringName(opts["p1"])
 	if opts.has("p2"):
@@ -165,7 +173,14 @@ func boot(host: Node) -> void:
 
 
 func player_count() -> int:
+	if mode == Mode.TRAINING:
+		return 2 if training_players == 2 and not vr_active else 1
 	return 2 if mode == Mode.TWO_PLAYER else 1
+
+
+## Is the game that is chosen a free flight (points within a fixed time) and not a race?
+func is_free_flight() -> bool:
+	return free_flight and mode == Mode.TRAINING
 
 
 ## From "Normal" up: you bounce off the ring frame, skipped rings cost 100 m.
